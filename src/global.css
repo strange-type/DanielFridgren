@@ -1142,3 +1142,53 @@ span.metadata {
 
 
 }
+
+/* _____________________ Smooth scroll (Lenis) _____________________ */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+html.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+html.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* _____________________ Scroll reveals _____________________ */
+/* Headings stay hidden until SplitText has built the masked lines */
+.js:not(.reveal-off) [data-split] {
+  visibility: hidden;
+}
+
+/* Hairlines draw in from the left, driven by scroll */
+.rule {
+  height: 1px;
+  width: 100%;
+  background: var(--color-fg);
+  opacity: 0.9;
+  transform-origin: left center;
+}
+
+.js:not(.reveal-off) .rule {
+  transform: scaleX(0);
+}
+
+/* Section index label: number and name above a hairline */
+.index-label {
+  display: flex;
+  gap: var(--space-s);
+  margin: 0 0 var(--space-m);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+.index-label span {
+  color: var(--accent, var(--color-orange));
+}

@@ -28,10 +28,12 @@ const posts = workItems
   <PageWrapper>
     <section id="work" class="section">
       <Spacer size="xl" />
+      <div class="rule" data-rule></div>
+      <Spacer size="small" />
       <div class="grid-columns-2">
         <p class="title-section"></p>
         <div>
-          <h1 class="title-display fadeup-st">Selected case studies</h1>
+          <h1 class="title-display" data-split>Selected case studies</h1>
           <div class="text fadeup-st">
             Selected examples from healthcare, digital products, service design
             and organisational transformation.
@@ -41,12 +43,12 @@ const posts = workItems
             {
               posts.map((p) => (
                 <a
-                  class="portfolio-item link-unstyled fadeup-st"
+                  class="portfolio-item link-unstyled"
                   href={p.url}
                   aria-label={`Open case study about ${p.title || p.slug}`}
                 >
                   {p.heroImage ? (
-                    <figure class="portfolio-figure">
+                    <figure class="portfolio-figure" data-reveal-image>
                       <img
                         src={p.heroImage || "/images/og-image.png"}
                         alt={p.title || ""}
