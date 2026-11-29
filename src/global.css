@@ -1192,3 +1192,8 @@ html.lenis.lenis-stopped {
 .index-label span {
   color: var(--accent, var(--color-orange));
 }
+
+/* Numerals slide up out of a mask; hidden until the script has set them up */
+.js:not(.reveal-off) [data-num] > span {
+  visibility: hidden;
+}
