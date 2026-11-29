@@ -143,27 +143,27 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 				</h1>
 				<ul class="service-list">
 							<li class="service-row">
-								<span class="service-num">01</span>
+								<span class="service-num" data-num><span>01</span></span>
 								<p class="heading-sub-lg">Product & service design</p>
 								<p class="text service-desc">From discovery to delivery, shaping products and services that balance user needs, organisational realities and technical constraints.</p>
 							</li>
 							<li class="service-row">
-								<span class="service-num">02</span>
+								<span class="service-num" data-num><span>02</span></span>
 								<p class="heading-sub-lg">User research</p>
 								<p class="text service-desc">Research that helps teams understand people, contexts and behaviours, and make better decisions with greater confidence.</p>
 							</li>
 							<li class="service-row">
-								<span class="service-num">03</span>
+								<span class="service-num" data-num><span>03</span></span>
 								<p class="heading-sub-lg">Prototyping & validation</p>
 								<p class="text service-desc">Making ideas tangible through prototypes, so teams can learn faster, test assumptions and reduce risk before committing to change.</p>
 							</li>
 							<li class="service-row">
-								<span class="service-num">04</span>
+								<span class="service-num" data-num><span>04</span></span>
 								<p class="heading-sub-lg">Strategy & systems thinking</p>
 								<p class="text service-desc">Helping teams understand the system around the service, find direction in ambiguity and connect user needs with organisational goals.</p>
 							</li>
 							<li class="service-row">
-								<span class="service-num">05</span>
+								<span class="service-num" data-num><span>05</span></span>
 								<p class="heading-sub-lg">Design team enablement</p>
 								<p class="text service-desc">Supporting healthier design practices through coaching, capability building and practical ways of working that teams can sustain over time.</p>
 							</li>
@@ -311,10 +311,6 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 		align-items: baseline;
 		padding: var(--space-m) 0;
 		border-bottom: 1px solid var(--color-subtle);
-		transition: padding-left 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
-	}
-	.service-row:hover {
-		padding-left: var(--space-s);
 	}
 	.service-num {
 		font-size: var(--fs-xs);
@@ -322,6 +318,10 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 		font-variant-numeric: tabular-nums;
 		letter-spacing: 0.08em;
 		color: var(--accent);
+		overflow: hidden;
+	}
+	.service-num > span {
+		display: block;
 	}
 	.service-row .heading-sub-lg,
 	.service-desc {

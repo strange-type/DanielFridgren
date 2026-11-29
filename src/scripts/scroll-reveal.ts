@@ -14,6 +14,25 @@ document.addEventListener("astro:before-swap", (event) => {
 
 let ctx: ReturnType<typeof window.gsap.context> | null = null;
 let initToken = 0;
+let refreshCall: ReturnType<typeof window.gsap.delayedCall> | null = null;
+
+/**
+ * Lazy images change the page height after load, which leaves ScrollTrigger
+ * positions stale. Recalculate (debounced) whenever one of them finishes.
+ */
+function refreshOnLazyImages(): void {
+  const schedule = () => {
+    refreshCall?.kill();
+    refreshCall = window.gsap.delayedCall(0.2, () =>
+      window.ScrollTrigger.refresh(),
+    );
+  };
+  document
+    .querySelectorAll<HTMLImageElement>('img[loading="lazy"]')
+    .forEach((img) => {
+      if (!img.complete) img.addEventListener("load", schedule, { once: true });
+    });
+}
 
 /**
  * Returns true when the visitor has asked for reduced motion.
@@ -94,6 +113,23 @@ export function initScrollReveal(): void {
         );
       });
 
+      gsap.utils.toArray<HTMLElement>("[data-num]").forEach((el) => {
+        gsap.fromTo(
+          el.firstElementChild,
+          { yPercent: 110, visibility: "visible" },
+          {
+            yPercent: 0,
+            duration: 0.9,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: el.parentElement,
+              start: "top 90%",
+              once: true,
+            },
+          },
+        );
+      });
+
       images.forEach((el) => {
         const img = el.querySelector("img");
         gsap.fromTo(
@@ -130,5 +166,6 @@ export function initScrollReveal(): void {
     });
 
     window.ScrollTrigger.refresh();
+    refreshOnLazyImages();
   });
 }
