@@ -68,7 +68,7 @@ const { title, desc, type, coverImage } = Astro.props;
     <script is:inline>
       document.documentElement.classList.add("js");
       // Failsafe: show headings and lines if the animation script never runs
-      setTimeout(function () {
+      window.__revealFailsafe = setTimeout(function () {
         document.documentElement.classList.add("reveal-off");
       }, 4000);
     </script>

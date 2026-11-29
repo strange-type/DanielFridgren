@@ -49,7 +49,7 @@ const playbackId = frontmatter.playbackId as string | undefined;
       <section class="section-hero">
         <Spacer />
         <div>
-          <h1 class="title-page prose fadeup-st">{title}</h1>
+          <h1 class="title-page prose" data-split>{title}</h1>
           <div class="title-section fadeup-st">
             {client}
           </div>
@@ -66,7 +66,7 @@ const playbackId = frontmatter.playbackId as string | undefined;
             autoplay={frontmatter.autoplay || undefined}
           />
         ) : frontmatter.heroImage ? (
-          <figure class="portfolio-figure fadeup-st">
+          <figure class="portfolio-figure" data-reveal-image>
             <img src={frontmatter.heroImage} alt={title} loading="lazy" />
           </figure>
         ) : null
@@ -84,8 +84,8 @@ const playbackId = frontmatter.playbackId as string | undefined;
         </div>
       </section>
 
-      <section class="fadeup-st">
-        <figure class="portfolio-figure">
+      <section>
+        <figure class="portfolio-figure" data-reveal-image>
           <img src={frontmatter.secondaryImage} alt={title} loading="lazy" />
         </figure>
       </section>

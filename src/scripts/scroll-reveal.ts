@@ -51,6 +51,7 @@ export function initScrollReveal(): void {
 	document.fonts.ready.then(() => {
 		// A newer init has started while fonts were loading
 		if (token !== initToken) return;
+		clearTimeout((window as Window & { __revealFailsafe?: number }).__revealFailsafe);
 		ctx = gsap.context(() => {
 			splits.forEach((el) => {
 				SplitText.create(el, {
@@ -102,7 +103,7 @@ export function initScrollReveal(): void {
 						scrollTrigger: {
 							trigger: el,
 							start: "top 95%",
-							end: "top 40%",
+							end: "top 50%",
 							scrub: true,
 						},
 					},
@@ -117,7 +118,7 @@ export function initScrollReveal(): void {
 							scrollTrigger: {
 								trigger: el,
 								start: "top 95%",
-								end: "top 40%",
+								end: "top 50%",
 								scrub: true,
 							},
 						},
