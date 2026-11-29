@@ -65,6 +65,14 @@ const { title, desc, type, coverImage } = Astro.props;
       )
     }
 
+    <script is:inline>
+      document.documentElement.classList.add("js");
+      // Failsafe: show headings and lines if the animation script never runs
+      setTimeout(function () {
+        document.documentElement.classList.add("reveal-off");
+      }, 4000);
+    </script>
+
     <slot name="head" />
 
     <ClientRouter />
@@ -110,6 +118,8 @@ const { title, desc, type, coverImage } = Astro.props;
   import { initFadeUpAnimations } from "../scripts/fadeup-animations";
   import { initFooterAnimation } from "../scripts/footer-animation";
   import { initNavbar } from "../scripts/navbar";
+  import { initScrollReveal } from "../scripts/scroll-reveal";
+  import { initSmoothScroll } from "../scripts/smooth-scroll";
   import { initNavScrim } from "../scripts/nav-scrim";
   import { initMobileMenuLinks } from "../scripts/mobile-menu";
 
@@ -130,6 +140,8 @@ const { title, desc, type, coverImage } = Astro.props;
 
   function initAllAnimations() {
     initFadeUpAnimations();
+    initScrollReveal();
+    initSmoothScroll();
     initFooterAnimation();
     initNavbar();
     initNavScrim();
