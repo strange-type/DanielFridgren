@@ -4,12 +4,12 @@ import { SplitText } from "gsap/SplitText";
 // (hides headings until they are split, so they don't flash) and Lenis' own
 // classes (its CSS depends on them until the next scroll event re-adds them).
 document.addEventListener("astro:before-swap", (event) => {
-	const next = (event as Event & { newDocument: Document }).newDocument
-		.documentElement;
-	next.classList.add("js");
-	document.documentElement.classList.forEach((name) => {
-		if (name.startsWith("lenis")) next.classList.add(name);
-	});
+  const next = (event as Event & { newDocument: Document }).newDocument
+    .documentElement;
+  next.classList.add("js");
+  document.documentElement.classList.forEach((name) => {
+    if (name.startsWith("lenis")) next.classList.add(name);
+  });
 });
 
 let ctx: ReturnType<typeof window.gsap.context> | null = null;
@@ -19,7 +19,7 @@ let initToken = 0;
  * Returns true when the visitor has asked for reduced motion.
  */
 function prefersReducedMotion(): boolean {
-	return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /**
@@ -30,103 +30,105 @@ function prefersReducedMotion(): boolean {
  * Everything is reverted before the next init so page transitions stay clean.
  */
 export function initScrollReveal(): void {
-	const { gsap } = window;
-	gsap.registerPlugin(SplitText);
+  const { gsap } = window;
+  gsap.registerPlugin(SplitText);
 
-	const token = ++initToken;
-	ctx?.revert();
-	ctx = null;
+  const token = ++initToken;
+  ctx?.revert();
+  ctx = null;
 
-	const root = document.documentElement;
-	const splits = gsap.utils.toArray<HTMLElement>("[data-split]");
-	const rules = gsap.utils.toArray<HTMLElement>("[data-rule]");
-	const images = gsap.utils.toArray<HTMLElement>("[data-reveal-image]");
+  const root = document.documentElement;
+  const splits = gsap.utils.toArray<HTMLElement>("[data-split]");
+  const rules = gsap.utils.toArray<HTMLElement>("[data-rule]");
+  const images = gsap.utils.toArray<HTMLElement>("[data-reveal-image]");
 
-	if (prefersReducedMotion()) {
-		root.classList.add("reveal-off");
-		return;
-	}
-	root.classList.remove("reveal-off");
+  if (prefersReducedMotion()) {
+    root.classList.add("reveal-off");
+    return;
+  }
+  root.classList.remove("reveal-off");
 
-	document.fonts.ready.then(() => {
-		// A newer init has started while fonts were loading
-		if (token !== initToken) return;
-		clearTimeout((window as Window & { __revealFailsafe?: number }).__revealFailsafe);
-		ctx = gsap.context(() => {
-			splits.forEach((el) => {
-				SplitText.create(el, {
-					type: "lines",
-					mask: "lines",
-					autoSplit: true,
-					onSplit(self) {
-						el.style.visibility = "visible";
-						return gsap.from(self.lines, {
-							yPercent: 110,
-							duration: 1,
-							ease: "power4.out",
-							stagger: 0.09,
-							scrollTrigger: {
-								trigger: el,
-								start: "top 88%",
-								once: true,
-							},
-						});
-					},
-				});
-			});
+  document.fonts.ready.then(() => {
+    // A newer init has started while fonts were loading
+    if (token !== initToken) return;
+    clearTimeout(
+      (window as Window & { __revealFailsafe?: number }).__revealFailsafe,
+    );
+    ctx = gsap.context(() => {
+      splits.forEach((el) => {
+        SplitText.create(el, {
+          type: "lines",
+          mask: "lines",
+          autoSplit: true,
+          onSplit(self) {
+            el.style.visibility = "visible";
+            return gsap.from(self.lines, {
+              yPercent: 110,
+              duration: 1,
+              ease: "power4.out",
+              stagger: 0.09,
+              scrollTrigger: {
+                trigger: el,
+                start: "top 88%",
+                once: true,
+              },
+            });
+          },
+        });
+      });
 
-			rules.forEach((el) => {
-				gsap.fromTo(
-					el,
-					{ scaleX: 0 },
-					{
-						scaleX: 1,
-						ease: "none",
-						scrollTrigger: {
-							trigger: el,
-							start: "top 92%",
-							end: "top 55%",
-							scrub: 0.6,
-						},
-					},
-				);
-			});
+      rules.forEach((el) => {
+        gsap.fromTo(
+          el,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 92%",
+              end: "top 55%",
+              scrub: 0.6,
+            },
+          },
+        );
+      });
 
-			images.forEach((el) => {
-				const img = el.querySelector("img");
-				gsap.fromTo(
-					el,
-					{ clipPath: "inset(14% 14% 14% 14%)" },
-					{
-						clipPath: "inset(0% 0% 0% 0%)",
-						ease: "none",
-						scrollTrigger: {
-							trigger: el,
-							start: "top 95%",
-							end: "top 50%",
-							scrub: true,
-						},
-					},
-				);
-				if (img) {
-					gsap.fromTo(
-						img,
-						{ scale: 1.15 },
-						{
-							scale: 1,
-							ease: "none",
-							scrollTrigger: {
-								trigger: el,
-								start: "top 95%",
-								end: "top 50%",
-								scrub: true,
-							},
-						},
-					);
-				}
-			});
-		});
+      images.forEach((el) => {
+        const img = el.querySelector("img");
+        gsap.fromTo(
+          el,
+          { clipPath: "inset(14% 14% 14% 14%)" },
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            ease: "none",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 95%",
+              end: "top 50%",
+              scrub: true,
+            },
+          },
+        );
+        if (img) {
+          gsap.fromTo(
+            img,
+            { scale: 1.15 },
+            {
+              scale: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: el,
+                start: "top 95%",
+                end: "top 50%",
+                scrub: true,
+              },
+            },
+          );
+        }
+      });
+    });
 
-		window.ScrollTrigger.refresh();
-	});
+    window.ScrollTrigger.refresh();
+  });
 }

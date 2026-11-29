@@ -8,7 +8,7 @@ let bodyObserver: MutationObserver | null = null;
  * Returns true when the visitor has asked for reduced motion.
  */
 function prefersReducedMotion(): boolean {
-	return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /**
@@ -19,51 +19,51 @@ function prefersReducedMotion(): boolean {
  * disables smooth scroll entirely.
  */
 export function initSmoothScroll(): void {
-	if (prefersReducedMotion()) {
-		destroySmoothScroll();
-		return;
-	}
+  if (prefersReducedMotion()) {
+    destroySmoothScroll();
+    return;
+  }
 
-	if (lenis) {
-		// Same instance after a client-side navigation: reset position and recalc
-		lenis.scrollTo(0, { immediate: true, force: true });
-		lenis.resize();
-		return;
-	}
+  if (lenis) {
+    // Same instance after a client-side navigation: reset position and recalc
+    lenis.scrollTo(0, { immediate: true, force: true });
+    lenis.resize();
+    return;
+  }
 
-	const { gsap, ScrollTrigger } = window;
+  const { gsap, ScrollTrigger } = window;
 
-	lenis = new Lenis({
-		lerp: 0.1,
-		anchors: { offset: -100 },
-	});
+  lenis = new Lenis({
+    lerp: 0.1,
+    anchors: { offset: -100 },
+  });
 
-	lenis.on("scroll", ScrollTrigger.update);
+  lenis.on("scroll", ScrollTrigger.update);
 
-	tickerCallback = (time: number) => lenis?.raf(time * 1000);
-	gsap.ticker.add(tickerCallback);
-	gsap.ticker.lagSmoothing(0);
+  tickerCallback = (time: number) => lenis?.raf(time * 1000);
+  gsap.ticker.add(tickerCallback);
+  gsap.ticker.lagSmoothing(0);
 
-	// The mobile menu locks scroll with body overflow, which Lenis ignores
-	bodyObserver = new MutationObserver(() => {
-		if (document.body.style.overflow === "hidden") lenis?.stop();
-		else lenis?.start();
-	});
-	bodyObserver.observe(document.body, {
-		attributes: true,
-		attributeFilter: ["style"],
-	});
+  // The mobile menu locks scroll with body overflow, which Lenis ignores
+  bodyObserver = new MutationObserver(() => {
+    if (document.body.style.overflow === "hidden") lenis?.stop();
+    else lenis?.start();
+  });
+  bodyObserver.observe(document.body, {
+    attributes: true,
+    attributeFilter: ["style"],
+  });
 }
 
 /**
  * Tears down Lenis and its ticker hook.
  */
 export function destroySmoothScroll(): void {
-	if (!lenis) return;
-	if (tickerCallback) window.gsap.ticker.remove(tickerCallback);
-	bodyObserver?.disconnect();
-	lenis.destroy();
-	lenis = null;
-	tickerCallback = null;
-	bodyObserver = null;
+  if (!lenis) return;
+  if (tickerCallback) window.gsap.ticker.remove(tickerCallback);
+  bodyObserver?.disconnect();
+  lenis.destroy();
+  lenis = null;
+  tickerCallback = null;
+  bodyObserver = null;
 }
