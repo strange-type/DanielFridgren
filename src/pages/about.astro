@@ -4,7 +4,7 @@ import Seo from "../components/seo.astro";
 import PageWrapper from "../components/layouts/PageWrapper.astro";
 import Spacer from "../components/Spacer.astro";
 import ContactSection from "../components/layouts/ContactSection.astro";
-import danielImage from "../assets/images/daniel-fridgren.png";
+import danielImage from "../assets/images/daniel-fridgren.webp";
 ---
 
 <Layout>
@@ -19,17 +19,20 @@ import danielImage from "../assets/images/daniel-fridgren.png";
         <main>
             <div>
                 <div class="about-content">
-                    <div class="about-image-mobile fadeup-st">
-                        <img src={danielImage.src} alt="Daniel Fridgren" />
-                    </div>
-                    <div class="about-image-desktop fadeup-st">
-                        <img src={danielImage.src} alt="Daniel Fridgren" />
-                    </div>
-                    <div class="about-text-wrapper">
-                        <h1 class="title-display about-title-desktop" data-split>
-                            A bit about me
-                        </h1>
-                        
+                    <div class="rule" data-rule></div>
+                    <p class="index-label fadeup-st"><span>01</span>About</p>
+                    <h1 class="title-display" data-split>A bit about me</h1>
+                    <figure class="about-figure" data-reveal-image>
+                        <img
+                            src={danielImage.src}
+                            width={danielImage.width}
+                            height={danielImage.height}
+                            alt="Daniel Fridgren"
+                        />
+                    </figure>
+                    <div class="grid-columns-2">
+                        <span></span>
+                        <div class="about-text-wrapper">
                         <div class="text prose fadeup-st">
                             <Spacer size="xs" />
                         <p class="text">
@@ -80,10 +83,11 @@ import danielImage from "../assets/images/daniel-fridgren.png";
                             </p>
                             <Spacer size="large" />
                         </div>
-                        <div class="rule" data-rule></div>
-                        <Spacer size="xs" />
-                        <h1 data-split>Selected experience</h1>
+                        </div>
                     </div>
+                    <div class="rule" data-rule></div>
+                    <Spacer size="xs" />
+                    <h1 data-split>Selected experience</h1>
                 </div>
             </div>
 
