@@ -113,23 +113,6 @@ export function initScrollReveal(): void {
         );
       });
 
-      gsap.utils.toArray<HTMLElement>("[data-num]").forEach((el) => {
-        gsap.fromTo(
-          el.firstElementChild,
-          { yPercent: 110, visibility: "visible" },
-          {
-            yPercent: 0,
-            duration: 0.9,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: el.parentElement,
-              start: "top 90%",
-              once: true,
-            },
-          },
-        );
-      });
-
       images.forEach((el) => {
         const img = el.querySelector("img");
         gsap.fromTo(

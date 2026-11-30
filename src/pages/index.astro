@@ -59,7 +59,7 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 		<Seo
 		slot="head"
 		title="Daniel Fridgren - UX and service design for complex digital services"
-		description="Daniel Fridgren is a UX and service designer based in Malmö, Sweden. He helps organisations make sense of interconnected services, products and ways of working, turning that into clearer digital experiences."
+		description="Daniel Fridgren is a UX and service designer in Malmö, Sweden. He helps organisations see how services, products and ways of working fit together, and turns that into digital services that are easier to use."
 		pathname={Astro.url.pathname}
 		keywords={[
 			"user experience",
@@ -117,13 +117,13 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 					<span></span>
 					<div class="prose">
 						<div class="text fadeup-st">
-							I help organisations make sense of interconnected services, products and ways of working, and turn that understanding into clearer digital experiences.
+							I help organisations see how their services, products and ways of working fit together, and turn that into digital services that are easier to use.
 							<Spacer size="xs" />
-							My work sits between strategy and delivery: framing the problem, understanding people and constraints, shaping flows, prototyping, and supporting teams through implementation.
+							My work runs from framing the problem to supporting the team that builds the solution: user research, prototyping and testing, service and product design, and coaching design teams along the way.
 							<Spacer size="xs" />
-							Over the last two decades, I've worked across healthcare, product companies and design agencies, from early Android UX to digital care journeys, medical devices and service design in public healthcare.
+							Over two decades I've worked at product companies and design agencies, from early Android UX to digital care journeys, connected devices and service design in public healthcare.
 							<Spacer size="xs" />
-							I'm drawn to work where the challenge isn't just improving a user experience, but understanding the relationships and decisions that shape it.
+							I start with the big picture, because people only get value from a service when everything behind the screen works too.
 						</div>
 						<Spacer size="small" />
 						<a
@@ -135,49 +135,14 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 				</div>
 			</section>
 			<Spacer size="xl" />
-			<section id="services" class="section section-index">
-				<div class="rule" data-rule></div>
-				<p class="index-label fadeup-st"><span>02</span>How I help</p>
-				<h1 class="display" data-split>
-					Helping teams navigate complexity and create better services
-				</h1>
-				<ul class="service-list">
-							<li class="service-row">
-								<span class="service-num" data-num><span>01</span></span>
-								<p class="heading-sub-lg">Product & service design</p>
-								<p class="text service-desc">From discovery to delivery, shaping products and services that balance user needs, organisational realities and technical constraints.</p>
-							</li>
-							<li class="service-row">
-								<span class="service-num" data-num><span>02</span></span>
-								<p class="heading-sub-lg">User research</p>
-								<p class="text service-desc">Research that helps teams understand people, contexts and behaviours, and make better decisions with greater confidence.</p>
-							</li>
-							<li class="service-row">
-								<span class="service-num" data-num><span>03</span></span>
-								<p class="heading-sub-lg">Prototyping & validation</p>
-								<p class="text service-desc">Making ideas tangible through prototypes, so teams can learn faster, test assumptions and reduce risk before committing to change.</p>
-							</li>
-							<li class="service-row">
-								<span class="service-num" data-num><span>04</span></span>
-								<p class="heading-sub-lg">Strategy & systems thinking</p>
-								<p class="text service-desc">Helping teams understand the system around the service, find direction in ambiguity and connect user needs with organisational goals.</p>
-							</li>
-							<li class="service-row">
-								<span class="service-num" data-num><span>05</span></span>
-								<p class="heading-sub-lg">Design team enablement</p>
-								<p class="text service-desc">Supporting healthier design practices through coaching, capability building and practical ways of working that teams can sustain over time.</p>
-							</li>
-				</ul>
-			</section>
-			<Spacer size="xl" />
 			<section id="work" class="section section-index">
 				<div class="rule" data-rule></div>
-				<p class="index-label fadeup-st"><span>03</span>Work</p>
+				<p class="index-label fadeup-st"><span>02</span>Work</p>
 				<div class="service-item">
 					<h1 class="display" data-split>Selected case studies</h1>
 					<div class="text fadeup-st">
-						Selected examples from healthcare, digital products,
-						service design and organisational transformation.
+						Work from healthcare, digital products, service design and
+						organisational change.
 					</div>
 					<Spacer size="small" />
 					<div class="portfolio">
@@ -230,12 +195,11 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 			
 				<section id="blog-featured" class="section section-index">
 				<div class="rule" data-rule></div>
-				<p class="index-label fadeup-st"><span>04</span>Writing</p>
+				<p class="index-label fadeup-st"><span>03</span>Writing</p>
 				<div class="service-item">
 					<h1 class="display" data-split>Latest from the blog</h1>
 					<div class="text fadeup-st">
-						Reflections on design, healthcare, complexity,
-						technology and the systems we live inside.
+						Notes on design, healthcare and the systems we work inside.
 					</div>
 					<Spacer size="small" />
 					
@@ -297,47 +261,7 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 		margin-bottom: var(--space-s);
 	}
 
-	/* Services as a hairline index */
-	.service-list {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		border-top: 1px solid var(--color-subtle);
-	}
-	.service-row {
-		display: grid;
-		grid-template-columns: 1fr 2fr 3fr;
-		gap: var(--space-m);
-		align-items: baseline;
-		padding: var(--space-m) 0;
-		border-bottom: 1px solid var(--color-subtle);
-	}
-	.service-num {
-		font-size: var(--fs-xs);
-		font-weight: 500;
-		font-variant-numeric: tabular-nums;
-		letter-spacing: 0.08em;
-		color: var(--accent);
-		overflow: hidden;
-	}
-	.service-num > span {
-		display: block;
-	}
-	.service-row .heading-sub-lg,
-	.service-desc {
-		margin: 0;
-	}
-	.service-desc {
-		color: var(--color-muted);
-		max-width: 52ch;
-	}
 	@media (max-width: 768px) {
-		.service-row {
-			grid-template-columns: 2.5rem 1fr;
-		}
-		.service-desc {
-			grid-column: 2;
-		}
 		h1.display {
 			max-width: none;
 		}
