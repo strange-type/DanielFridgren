@@ -32,6 +32,14 @@
     text-decoration: none;
   }
 
+  /* The navbar is drawn with mix-blend-mode: difference in light mode, which
+     makes the text read heavier than its weight, so use Regular there */
+  @media (prefers-color-scheme: light) {
+    .navLinks a {
+      font-weight: 400;
+    }
+  }
+
   .docked a {
     text-decoration: none;
   }
