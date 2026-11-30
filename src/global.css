@@ -286,6 +286,7 @@ iframe {
 /* _____________________ Base styles _____________________ */
 
 body {
+  font-synthesis: none;
   background: var(--color-bg);
   color: var(--color-fg);
   font-family: var(--font-body);
@@ -965,7 +966,7 @@ mux-player {
 
 .title-section {
   font-size: var(--fs-xs);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-subtle);
   margin-bottom: var(--space-m);
   text-transform: uppercase;

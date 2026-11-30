@@ -44,14 +44,6 @@ const teasers = [
   />
   <PageWrapper>
     <Spacer size="xl" />
-    <div class="nf-meta">
-      <span>Sheet 404</span>
-      <span>Status: Not found</span>
-      <span>Scale 1:1</span>
-      <span>Malmö</span>
-    </div>
-    <div class="rule" data-rule></div>
-
     <h1 class="nf-title" data-split>Not on<br />the map.</h1>
 
     <div class="grid-columns-2">
@@ -59,7 +51,7 @@ const teasers = [
       <div>
         <p class="text prose fadeup-st">
           This page was moved, or it never existed. These are good places to
-          start.
+          start:
         </p>
         <Spacer size="small" />
         <ul class="nf-teasers">
@@ -84,20 +76,6 @@ const teasers = [
 </Layout>
 
 <style>
-  .nf-meta {
-    font-size: var(--fs-xs);
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-muted);
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: var(--space-s);
-    padding-bottom: var(--space-s);
-  }
-  .nf-meta span:last-child {
-    text-align: right;
-  }
   .nf-title {
     font-size: clamp(3.5rem, 13vw, 10.5rem);
     font-weight: 300;
@@ -144,12 +122,6 @@ const teasers = [
     }
   }
   @media (max-width: 768px) {
-    .nf-meta {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .nf-meta span:nth-child(even) {
-      text-align: right;
-    }
     .nf-title {
       margin: var(--space-xl) 0;
     }
