@@ -1,5 +1,5 @@
 ---
-title: "Building Discovery Capability Across the Organisation"
+title: "Teaching a company to do discovery without more process"
 slug: "refined"
 date: "2024-09-03"
 type: "case"
