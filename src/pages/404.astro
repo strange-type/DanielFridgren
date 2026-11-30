@@ -2,37 +2,162 @@
 import Layout from "../layouts/Layout.astro";
 import Seo from "../components/seo.astro";
 import PageWrapper from "../components/layouts/PageWrapper.astro";
+import Spacer from "../components/Spacer.astro";
+import { getCollection } from "astro:content";
+
+/** Essay shown as the writing teaser; falls back to the latest post if it is removed. */
+const FEATURED_POST = "the-fallacy-of-scalability";
+
+const posts = (await getCollection("blog"))
+  .filter((post) => import.meta.env.DEV || !post.data.draft)
+  .sort(
+    (a, b) =>
+      new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime(),
+  );
+const post = posts.find((p) => p.id === FEATURED_POST) ?? posts[0];
+
+const [work] = (await getCollection("work")).sort(
+  (a, b) => (Date.parse(b.data.date || "") || 0) - (Date.parse(a.data.date || "") || 0),
+);
+
+const teasers = [
+  post && {
+    kind: "Writing",
+    href: `/blog/${post.id}/`,
+    title: post.data.title,
+    text: post.data.description,
+  },
+  work && {
+    kind: "Work",
+    href: `/work/${work.id}/`,
+    title: work.data.title,
+    text: work.data.description,
+  },
+].filter((teaser) => teaser !== undefined);
 ---
 
 <Layout>
-    <Seo
-        slot="head"
-        title="404 - Page Not Found"
-        description="The page you're looking for doesn't exist or has been moved."
-    />
-    <PageWrapper>
-        <div class="not-found-container">
-            <div class="not-found-content">
-                <h1 class="title-display">404</h1>
-                <p class="text prose">
-                    The page you're looking for doesn't exist or has been moved.
-                </p>
-            </div>
-        </div>
-    </PageWrapper>
+  <Seo
+    slot="head"
+    title="404 - Page Not Found"
+    description="The page you're looking for doesn't exist or has been moved."
+  />
+  <PageWrapper>
+    <Spacer size="xl" />
+    <div class="nf-meta">
+      <span>Sheet 404</span>
+      <span>Status: Not found</span>
+      <span>Scale 1:1</span>
+      <span>Malmö</span>
+    </div>
+    <div class="rule" data-rule></div>
+
+    <h1 class="nf-title" data-split>Not on<br />the map.</h1>
+
+    <div class="grid-columns-2">
+      <span></span>
+      <div>
+        <p class="text prose fadeup-st">
+          This page was moved, or it never existed. These are good places to
+          start.
+        </p>
+        <Spacer size="small" />
+        <ul class="nf-teasers">
+          {
+            teasers.map((teaser) => (
+              <li>
+                <a class="nf-teaser link-unstyled fadeup-st" href={teaser.href}>
+                  <span class="nf-kind">{teaser.kind}</span>
+                  <span class="nf-body">
+                    <span class="heading-sub-lg">{teaser.title}</span>
+                    <span class="text nf-text">{teaser.text}</span>
+                  </span>
+                  <span class="nf-arrow" aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </PageWrapper>
 </Layout>
 
 <style>
-    .not-found-container {
-        min-height: calc(100vh - 200px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 2rem;
+  .nf-meta {
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-s);
+    padding-bottom: var(--space-s);
+  }
+  .nf-meta span:last-child {
+    text-align: right;
+  }
+  .nf-title {
+    font-size: clamp(3.5rem, 13vw, 10.5rem);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.06em;
+    margin: var(--space-xl) 0;
+  }
+  .nf-teasers {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-subtle);
+  }
+  .nf-teaser {
+    display: grid;
+    grid-template-columns: 5rem 1fr auto;
+    gap: var(--space-m);
+    align-items: baseline;
+    padding: var(--space-m) 0;
+    border-bottom: 1px solid var(--color-subtle);
+  }
+  .nf-kind {
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-orange);
+  }
+  .nf-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+  }
+  .nf-text {
+    color: var(--color-muted);
+    max-width: 52ch;
+  }
+  .nf-arrow {
+    transition: transform 0.25s ease;
+  }
+  @media (hover: hover) {
+    .nf-teaser:hover .nf-arrow {
+      transform: translateX(var(--space-2xs));
     }
-
-    .not-found-content {
-        text-align: center;
-        max-width: 600px;
+  }
+  @media (max-width: 768px) {
+    .nf-meta {
+      grid-template-columns: repeat(2, 1fr);
     }
+    .nf-meta span:nth-child(even) {
+      text-align: right;
+    }
+    .nf-title {
+      margin: var(--space-xl) 0;
+    }
+    .nf-teaser {
+      grid-template-columns: 1fr auto;
+    }
+    .nf-kind {
+      grid-column: 1 / -1;
+    }
+  }
 </style>

@@ -1072,75 +1072,33 @@ span.metadata {
 */
 
 /* About page layout */
-.about-content {
-  position: relative;
-  max-width: 70%;
-}
-
 .about-text-wrapper {
   width: 100%;
   max-width: var(--measure-preferred);
-
 }
 
-.about-image-desktop {
-  width: 250px;
-  height: 250px;
-  border-radius: 50%;
+.about-figure {
+  margin: var(--space-xl) 0;
   overflow: hidden;
-  float: right;
-  margin-left: var(--space-xxl);
-  margin-bottom: var(--space-m);
-  margin-top: var(--space-128);
-  margin-right: var(--space-m);
-  shape-outside: circle(50%);
+  aspect-ratio: 3 / 1;
 }
 
-.about-image-desktop img {
+.about-figure img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.about-image-mobile {
-  display: none;
+  object-position: 50% 38%;
 }
 
 @media (max-width: 768px) {
-  .about-content {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-    padding-top: var(--space-xs);
-    padding-bottom: var(--space-xs);
-    align-items: center;
-    max-width: 100%;
+  .about-figure {
+    margin: var(--space-l) 0;
+    aspect-ratio: 4 / 3;
+    }
+
+  .about-figure img {
+    object-position: 55% 40%;
   }
-
-  .about-image-desktop {
-    display: none;
-  }
-
-  .about-title-desktop {
-    display: none;
-  }
-
-  .about-image-mobile {
-    display: block;
-    width: 200px;
-    height: 200px;
-    border-radius: 50%;
-    overflow: hidden;
-    margin-bottom: var(--space-sm);
-  }
-
-  .about-image-mobile img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-
 }
 
 /* _____________________ Smooth scroll (Lenis) _____________________ */
@@ -1191,9 +1149,4 @@ html.lenis.lenis-stopped {
 
 .index-label span {
   color: var(--accent, var(--color-orange));
-}
-
-/* Numerals slide up out of a mask; hidden until the script has set them up */
-.js:not(.reveal-off) [data-num] > span {
-  visibility: hidden;
 }

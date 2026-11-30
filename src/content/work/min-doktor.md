@@ -1,5 +1,5 @@
 ---
-title: "Refining Digiphysical Care Pathways"
+title: "Care that moves within digiphysical pathways"
 slug: "min-doktor"
 date: "2020-08-16"
 type: "case"

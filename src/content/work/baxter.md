@@ -1,10 +1,10 @@
 ---
-title: "Exploring Interaction Models Through Prototyping"
+title: "Prototyping how clinicians read a machine"
 slug: "baxter"
 date: "2015-03-14"
 type: "case"
 client: "Baxter"
-description: "Using interactive prototypes to explore how clinicians understand machine state, risk and treatment progress."
+description: "How do you show clinicians what a machine is doing, what the risks are and how treatment is going?"
 heroImage: "/images/baxter.png"
 ogImage: "/images/baxter.png"
 secondaryImage: "/images/baxter1.png"

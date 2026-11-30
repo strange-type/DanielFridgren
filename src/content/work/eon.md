@@ -1,5 +1,5 @@
 ---
-title: "Designing a Smart Home Ecosystem"
+title: "Making a smart home understandable"
 slug: "eon"
 date: "2014-10-13"
 type: "case"
