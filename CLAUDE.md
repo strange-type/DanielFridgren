@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a personal website built with Astro, TypeScript, and MDX. The site features a blog, work/case studies portfolio, and contact functionality. It's deployed on Netlify with serverless functions.
 
-**Tech Stack**: Astro 5.16+, TypeScript (strict mode), MDX, React components
+**Tech Stack**: Astro 7, TypeScript (strict mode), MDX, React components
 **Package Manager**: pnpm 10.28.1+
 **Site URL**: https://fridgren.se
 
