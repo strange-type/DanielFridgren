@@ -3,6 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import Seo from "../components/seo.astro";
 import PageWrapper from "../components/layouts/PageWrapper.astro";
 import Spacer from "../components/Spacer.astro";
+import LinkRows from "../components/layouts/LinkRows.astro";
 import { getCollection } from "astro:content";
 
 /** Essay shown as the writing teaser; falls back to the latest post if it is removed. */
@@ -20,15 +21,15 @@ const [work] = (await getCollection("work")).sort(
   (a, b) => (Date.parse(b.data.date || "") || 0) - (Date.parse(a.data.date || "") || 0),
 );
 
-const teasers = [
+const rows = [
   post && {
-    kind: "Writing",
+    label: "Writing",
     href: `/blog/${post.id}/`,
     title: post.data.title,
     text: post.data.description,
   },
   work && {
-    kind: "Work",
+    label: "Work",
     href: `/work/${work.id}/`,
     title: work.data.title,
     text: work.data.description,
@@ -54,22 +55,7 @@ const teasers = [
           start:
         </p>
         <Spacer size="small" />
-        <ul class="nf-teasers">
-          {
-            teasers.map((teaser) => (
-              <li>
-                <a class="nf-teaser link-unstyled fadeup-st" href={teaser.href}>
-                  <span class="nf-kind">{teaser.kind}</span>
-                  <span class="nf-body">
-                    <span class="heading-sub-lg">{teaser.title}</span>
-                    <span class="text nf-text">{teaser.text}</span>
-                  </span>
-                  <span class="nf-arrow" aria-hidden="true">→</span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
+        <LinkRows rows={rows} />
       </div>
     </div>
   </PageWrapper>
@@ -82,54 +68,5 @@ const teasers = [
     line-height: 0.95;
     letter-spacing: -0.06em;
     margin: var(--space-xl) 0;
-  }
-  .nf-teasers {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--color-subtle);
-  }
-  .nf-teaser {
-    display: grid;
-    grid-template-columns: 5rem 1fr auto;
-    gap: var(--space-m);
-    align-items: baseline;
-    padding: var(--space-m) 0;
-    border-bottom: 1px solid var(--color-subtle);
-  }
-  .nf-kind {
-    font-size: var(--fs-xs);
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-orange);
-  }
-  .nf-body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3xs);
-  }
-  .nf-text {
-    color: var(--color-muted);
-    max-width: 52ch;
-  }
-  .nf-arrow {
-    transition: transform 0.25s ease;
-  }
-  @media (hover: hover) {
-    .nf-teaser:hover .nf-arrow {
-      transform: translateX(var(--space-2xs));
-    }
-  }
-  @media (max-width: 768px) {
-    .nf-title {
-      margin: var(--space-xl) 0;
-    }
-    .nf-teaser {
-      grid-template-columns: 1fr auto;
-    }
-    .nf-kind {
-      grid-column: 1 / -1;
-    }
   }
 </style>

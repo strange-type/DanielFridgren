@@ -5,6 +5,7 @@ import Spacer from "../components/Spacer.astro";
 import PageWrapper from "../components/layouts/PageWrapper.astro";
 import ContactSection from "../components/layouts/ContactSection.astro";
 import WorkGrid from "../components/layouts/WorkGrid.astro";
+import LinkRows from "../components/layouts/LinkRows.astro";
 import { getCollection } from "astro:content";
 import { formatDate } from "../utils/date";
 import fs from "fs";
@@ -167,27 +168,18 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 					</div>
 				</div>
 				<Spacer size="small" />
-				<div class="grid-12 blog-grid">
-					{featuredPosts.map((post, i) => (
-						<a
-							href={`/blog/${post.id}/`}
-							class="blog-card fadeup-st"
-							style={i === 0 ? "--col: 1 / 7" : "--col: 8 / 13; --offset: var(--space-xl)"}
-						>
-							<div class="blog-card-content">
-								<time class="blog-card-date" datetime={post.data.pubDate}>
-									{formatDate(post.data.pubDate)}
-								</time>
-								<h3 class="heading-sub-lg">{post.data.title}</h3>
-								{post.data.description && (
-									<p class="blog-card-description">
-										{post.data.description}
-									</p>
-								)}
-							</div>
-						</a>
-					))}
-					<div style="--col: 8 / 13; --offset: var(--space-s)">
+				<div class="grid-12">
+					<div style="--col: 5 / 13">
+						<LinkRows
+							labelWidth="8rem"
+							rows={featuredPosts.map((post) => ({
+								label: formatDate(post.data.pubDate),
+								href: `/blog/${post.id}/`,
+								title: post.data.title,
+								text: post.data.description,
+							}))}
+						/>
+						<Spacer size="small" />
 						<a
 							href="/blog/"
 							class="button fadeup-st"
@@ -279,64 +271,6 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 			max-width: 120px;
 		}
 	}
-
-	.blog-grid {
-		--row-gap: var(--space-m);
-	}
-
-	.blog-card {
-		display: flex;
-		flex-direction: column;
-		padding: var(--space-l);
-		text-decoration: none;
-		color: var(--color-fg);
-		background: #FAFAFA;
-		border: 2px solid transparent;
-		border-radius: 4px;
-		transition: background 0.2s ease, color 0.2s ease;
-	}
-
-	@media (prefers-color-scheme: dark) {
-		.blog-card {
-			background: #050505;
-		}
-	}
-
-	.blog-card:hover {
-		background: var(--color-fg);
-		color: var(--color-bg);
-	}
-
-	.blog-card:hover .blog-card-date,
-	.blog-card:hover .blog-card-description {
-		color: var(--color-bg);
-	}
-
-	.blog-card-content {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-xs);
-		height: 100%;
-	}
-
-	.blog-card-date {
-		font-size: var(--fs-xs);
-		color: var(--color-muted);
-		font-weight: 500;
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
-	}
-
-
-	.blog-card-description {
-		font-size: var(--fs-base);
-		line-height: var(--leading-base);
-		color: var(--color-muted);
-		margin: 0;
-		margin-top: var(--spaces-xs);
-		flex-grow: 1;
-	}
-
 
 	.portfolio-card-stacked {
 		display: flex;
