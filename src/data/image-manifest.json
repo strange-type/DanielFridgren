@@ -1,5 +1,6 @@
 {
   "/images/baxter.png": {
+    "hash": "7c6438bd5d43",
     "width": 1925,
     "height": 1084,
     "variants": [
@@ -22,6 +23,7 @@
     ]
   },
   "/images/baxter1.png": {
+    "hash": "97a06fc3c51c",
     "width": 2024,
     "height": 1184,
     "variants": [
@@ -44,6 +46,7 @@
     ]
   },
   "/images/blog-images/armillaria-fungi.jpg": {
+    "hash": "621525673e03",
     "width": 1536,
     "height": 864,
     "variants": [
@@ -62,6 +65,7 @@
     ]
   },
   "/images/blog-images/dolphin-embassy-ant-farm.jpg": {
+    "hash": "a77943079650",
     "width": 800,
     "height": 653,
     "variants": [
@@ -73,6 +77,7 @@
     "useOriginal": true
   },
   "/images/blog-images/fingeravtryck.jpg": {
+    "hash": "1579b1786f0d",
     "width": 700,
     "height": 998,
     "variants": [
@@ -87,6 +92,7 @@
     ]
   },
   "/images/blog-images/half-man-kai-ziehl.jpg": {
+    "hash": "68eda03488cb",
     "width": 1108,
     "height": 622,
     "variants": [
@@ -105,6 +111,7 @@
     ]
   },
   "/images/blog-images/kier-in-sight-archives-bdEVC3OwrkQ-unsplash.jpg": {
+    "hash": "24bfc9ad7151",
     "width": 2600,
     "height": 3469,
     "variants": [
@@ -127,6 +134,7 @@
     ]
   },
   "/images/blog-images/postnord-paketbox.jpg": {
+    "hash": "de28451258ec",
     "width": 1920,
     "height": 1280,
     "variants": [
@@ -149,6 +157,7 @@
     ]
   },
   "/images/blog-images/priyank-gajera-zUYLqaCqpmw-unsplash.jpg": {
+    "hash": "5397c68bcddd",
     "width": 3024,
     "height": 4032,
     "variants": [
@@ -171,6 +180,7 @@
     ]
   },
   "/images/blog-images/storm-series-horizontal-43.jpg": {
+    "hash": "6a21286f11b2",
     "width": 1964,
     "height": 1000,
     "variants": [
@@ -193,6 +203,7 @@
     ]
   },
   "/images/blog-images/the-rational-man.jpg": {
+    "hash": "26809d716c98",
     "width": 965,
     "height": 1217,
     "variants": [
@@ -207,6 +218,7 @@
     ]
   },
   "/images/blog-images/wiki-sinaloa-3TUgnpxL3sc-unsplash.jpg": {
+    "hash": "57776deeb0b2",
     "width": 3312,
     "height": 2700,
     "variants": [
@@ -229,6 +241,7 @@
     ]
   },
   "/images/blog-images/wiki-sinaloa-raJrSL-LfVg-unsplash.jpg": {
+    "hash": "ef3a0c192fff",
     "width": 1920,
     "height": 1530,
     "variants": [
@@ -251,6 +264,7 @@
     ]
   },
   "/images/eon.png": {
+    "hash": "705864a84ead",
     "width": 1920,
     "height": 1080,
     "variants": [
@@ -273,6 +287,7 @@
     ]
   },
   "/images/eon1.png": {
+    "hash": "1922e81bc03a",
     "width": 1920,
     "height": 1080,
     "variants": [
@@ -295,6 +310,7 @@
     ]
   },
   "/images/md-journey.png": {
+    "hash": "d7edfec86366",
     "width": 1904,
     "height": 798,
     "variants": [
@@ -317,6 +333,7 @@
     ]
   },
   "/images/md1.png": {
+    "hash": "66fec83bc234",
     "width": 1920,
     "height": 1080,
     "variants": [
@@ -339,6 +356,7 @@
     ]
   },
   "/images/min-doktor.png": {
+    "hash": "286ce332e256",
     "width": 1920,
     "height": 1080,
     "variants": [
@@ -361,6 +379,7 @@
     ]
   },
   "/images/playbook-1.png": {
+    "hash": "8b61766388e2",
     "width": 1920,
     "height": 1080,
     "variants": [
@@ -383,6 +402,7 @@
     ]
   },
   "/images/playbook-2.png": {
+    "hash": "4dcdf021a1f1",
     "width": 1083,
     "height": 330,
     "variants": [
@@ -401,6 +421,7 @@
     ]
   },
   "/images/refined-product-discovery.png": {
+    "hash": "9b405c396f67",
     "width": 1920,
     "height": 1080,
     "variants": [
