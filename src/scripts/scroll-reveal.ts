@@ -30,6 +30,9 @@ function refreshOnLazyImages(): void {
   document
     .querySelectorAll<HTMLImageElement>('img[loading="lazy"]')
     .forEach((img) => {
+      // Images in a figure with a fixed aspect ratio never change the page height
+      const figure = img.closest("[data-reveal-image]");
+      if (figure && getComputedStyle(figure).aspectRatio !== "auto") return;
       // `complete` is already true for lazy images that have not started loading
       img.addEventListener("load", schedule, { once: true });
     });
@@ -61,6 +64,12 @@ export function initScrollReveal(): void {
   const splits = gsap.utils.toArray<HTMLElement>("[data-split]");
   const rules = gsap.utils.toArray<HTMLElement>("[data-rule]");
   const images = gsap.utils.toArray<HTMLElement>("[data-reveal-image]");
+  // Scroll runs on its own thread on a phone and the animation a frame behind it, which
+  // looks like shaking. A little smoothing hides that. Desktop keeps the direct link.
+  const imageScrub = window.matchMedia("(hover: none) and (pointer: coarse)")
+    .matches
+    ? 0.4
+    : true;
 
   if (prefersReducedMotion()) {
     root.classList.add("reveal-off");
@@ -126,7 +135,7 @@ export function initScrollReveal(): void {
               trigger: el,
               start: "top 95%",
               end: "top 50%",
-              scrub: true,
+              scrub: imageScrub,
             },
           },
         );
@@ -141,7 +150,7 @@ export function initScrollReveal(): void {
                 trigger: el,
                 start: "top 95%",
                 end: "top 50%",
-                scrub: true,
+                scrub: imageScrub,
               },
             },
           );

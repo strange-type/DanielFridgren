@@ -1,0 +1,425 @@
+{
+  "/images/baxter.png": {
+    "width": 1925,
+    "height": 1084,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/baxter-640.webp"
+      },
+      {
+        "width": 1024,
+        "url": "/images/optimized/baxter-1024.webp"
+      },
+      {
+        "width": 1536,
+        "url": "/images/optimized/baxter-1536.webp"
+      },
+      {
+        "width": 1925,
+        "url": "/images/optimized/baxter-1925.webp"
+      }
+    ]
+  },
+  "/images/baxter1.png": {
+    "width": 2024,
+    "height": 1184,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/baxter1-640.webp"
+      },
+      {
+        "width": 1024,
+        "url": "/images/optimized/baxter1-1024.webp"
+      },
+      {
+        "width": 1536,
+        "url": "/images/optimized/baxter1-1536.webp"
+      },
+      {
+        "width": 2024,
+        "url": "/images/optimized/baxter1-2024.webp"
+      }
+    ]
+  },
+  "/images/blog-images/armillaria-fungi.jpg": {
+    "width": 1536,
+    "height": 864,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/blog-images/armillaria-fungi-640.webp"
+      },
+      {
+        "width": 1024,
+        "url": "/images/optimized/blog-images/armillaria-fungi-1024.webp"
+      },
+      {
+        "width": 1536,
+        "url": "/images/optimized/blog-images/armillaria-fungi-1536.webp"
+      }
+    ]
+  },
+  "/images/blog-images/dolphin-embassy-ant-farm.jpg": {
+    "width": 800,
+    "height": 653,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/blog-images/dolphin-embassy-ant-farm-640.webp"
+      }
+    ],
+    "useOriginal": true
+  },
+  "/images/blog-images/fingeravtryck.jpg": {
+    "width": 700,
+    "height": 998,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/blog-images/fingeravtryck-640.webp"
+      },
+      {
+        "width": 700,
+        "url": "/images/optimized/blog-images/fingeravtryck-700.webp"
+      }
+    ]
+  },
+  "/images/blog-images/half-man-kai-ziehl.jpg": {
+    "width": 1108,
+    "height": 622,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/blog-images/half-man-kai-ziehl-640.webp"
+      },
+      {
+        "width": 1024,
+        "url": "/images/optimized/blog-images/half-man-kai-ziehl-1024.webp"
+      },
+      {
+        "width": 1108,
+        "url": "/images/optimized/blog-images/half-man-kai-ziehl-1108.webp"
+      }
+    ]
+  },
+  "/images/blog-images/kier-in-sight-archives-bdEVC3OwrkQ-unsplash.jpg": {
+    "width": 2600,
+    "height": 3469,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/blog-images/kier-in-sight-archives-bdEVC3OwrkQ-unsplash-640.webp"
+      },
+      {
+        "width": 1024,
+        "url": "/images/optimized/blog-images/kier-in-sight-archives-bdEVC3OwrkQ-unsplash-1024.webp"
+      },
+      {
+        "width": 1536,
+        "url": "/images/optimized/blog-images/kier-in-sight-archives-bdEVC3OwrkQ-unsplash-1536.webp"
+      },
+      {
+        "width": 2048,
+        "url": "/images/optimized/blog-images/kier-in-sight-archives-bdEVC3OwrkQ-unsplash-2048.webp"
+      }
+    ]
+  },
+  "/images/blog-images/postnord-paketbox.jpg": {
+    "width": 1920,
+    "height": 1280,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/blog-images/postnord-paketbox-640.webp"
+      },
+      {
+        "width": 1024,
+        "url": "/images/optimized/blog-images/postnord-paketbox-1024.webp"
+      },
+      {
+        "width": 1536,
+        "url": "/images/optimized/blog-images/postnord-paketbox-1536.webp"
+      },
+      {
+        "width": 1920,
+        "url": "/images/optimized/blog-images/postnord-paketbox-1920.webp"
+      }
+    ]
+  },
+  "/images/blog-images/priyank-gajera-zUYLqaCqpmw-unsplash.jpg": {
+    "width": 3024,
+    "height": 4032,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/blog-images/priyank-gajera-zUYLqaCqpmw-unsplash-640.webp"
+      },
+      {
+        "width": 1024,
+        "url": "/images/optimized/blog-images/priyank-gajera-zUYLqaCqpmw-unsplash-1024.webp"
+      },
+      {
+        "width": 1536,
+        "url": "/images/optimized/blog-images/priyank-gajera-zUYLqaCqpmw-unsplash-1536.webp"
+      },
+      {
+        "width": 2048,
+        "url": "/images/optimized/blog-images/priyank-gajera-zUYLqaCqpmw-unsplash-2048.webp"
+      }
+    ]
+  },
+  "/images/blog-images/storm-series-horizontal-43.jpg": {
+    "width": 1964,
+    "height": 1000,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/blog-images/storm-series-horizontal-43-640.webp"
+      },
+      {
+        "width": 1024,
+        "url": "/images/optimized/blog-images/storm-series-horizontal-43-1024.webp"
+      },
+      {
+        "width": 1536,
+        "url": "/images/optimized/blog-images/storm-series-horizontal-43-1536.webp"
+      },
+      {
+        "width": 1964,
+        "url": "/images/optimized/blog-images/storm-series-horizontal-43-1964.webp"
+      }
+    ]
+  },
+  "/images/blog-images/the-rational-man.jpg": {
+    "width": 965,
+    "height": 1217,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/blog-images/the-rational-man-640.webp"
+      },
+      {
+        "width": 965,
+        "url": "/images/optimized/blog-images/the-rational-man-965.webp"
+      }
+    ]
+  },
+  "/images/blog-images/wiki-sinaloa-3TUgnpxL3sc-unsplash.jpg": {
+    "width": 3312,
+    "height": 2700,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/blog-images/wiki-sinaloa-3TUgnpxL3sc-unsplash-640.webp"
+      },
+      {
+        "width": 1024,
+        "url": "/images/optimized/blog-images/wiki-sinaloa-3TUgnpxL3sc-unsplash-1024.webp"
+      },
+      {
+        "width": 1536,
+        "url": "/images/optimized/blog-images/wiki-sinaloa-3TUgnpxL3sc-unsplash-1536.webp"
+      },
+      {
+        "width": 2048,
+        "url": "/images/optimized/blog-images/wiki-sinaloa-3TUgnpxL3sc-unsplash-2048.webp"
+      }
+    ]
+  },
+  "/images/blog-images/wiki-sinaloa-raJrSL-LfVg-unsplash.jpg": {
+    "width": 1920,
+    "height": 1530,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/blog-images/wiki-sinaloa-raJrSL-LfVg-unsplash-640.webp"
+      },
+      {
+        "width": 1024,
+        "url": "/images/optimized/blog-images/wiki-sinaloa-raJrSL-LfVg-unsplash-1024.webp"
+      },
+      {
+        "width": 1536,
+        "url": "/images/optimized/blog-images/wiki-sinaloa-raJrSL-LfVg-unsplash-1536.webp"
+      },
+      {
+        "width": 1920,
+        "url": "/images/optimized/blog-images/wiki-sinaloa-raJrSL-LfVg-unsplash-1920.webp"
+      }
+    ]
+  },
+  "/images/eon.png": {
+    "width": 1920,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/eon-640.webp"
+      },
+      {
+        "width": 1024,
+        "url": "/images/optimized/eon-1024.webp"
+      },
+      {
+        "width": 1536,
+        "url": "/images/optimized/eon-1536.webp"
+      },
+      {
+        "width": 1920,
+        "url": "/images/optimized/eon-1920.webp"
+      }
+    ]
+  },
+  "/images/eon1.png": {
+    "width": 1920,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/eon1-640.webp"
+      },
+      {
+        "width": 1024,
+        "url": "/images/optimized/eon1-1024.webp"
+      },
+      {
+        "width": 1536,
+        "url": "/images/optimized/eon1-1536.webp"
+      },
+      {
+        "width": 1920,
+        "url": "/images/optimized/eon1-1920.webp"
+      }
+    ]
+  },
+  "/images/md-journey.png": {
+    "width": 1904,
+    "height": 798,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/md-journey-640.webp"
+      },
+      {
+        "width": 1024,
+        "url": "/images/optimized/md-journey-1024.webp"
+      },
+      {
+        "width": 1536,
+        "url": "/images/optimized/md-journey-1536.webp"
+      },
+      {
+        "width": 1904,
+        "url": "/images/optimized/md-journey-1904.webp"
+      }
+    ]
+  },
+  "/images/md1.png": {
+    "width": 1920,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/md1-640.webp"
+      },
+      {
+        "width": 1024,
+        "url": "/images/optimized/md1-1024.webp"
+      },
+      {
+        "width": 1536,
+        "url": "/images/optimized/md1-1536.webp"
+      },
+      {
+        "width": 1920,
+        "url": "/images/optimized/md1-1920.webp"
+      }
+    ]
+  },
+  "/images/min-doktor.png": {
+    "width": 1920,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/min-doktor-640.webp"
+      },
+      {
+        "width": 1024,
+        "url": "/images/optimized/min-doktor-1024.webp"
+      },
+      {
+        "width": 1536,
+        "url": "/images/optimized/min-doktor-1536.webp"
+      },
+      {
+        "width": 1920,
+        "url": "/images/optimized/min-doktor-1920.webp"
+      }
+    ]
+  },
+  "/images/playbook-1.png": {
+    "width": 1920,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/playbook-1-640.webp"
+      },
+      {
+        "width": 1024,
+        "url": "/images/optimized/playbook-1-1024.webp"
+      },
+      {
+        "width": 1536,
+        "url": "/images/optimized/playbook-1-1536.webp"
+      },
+      {
+        "width": 1920,
+        "url": "/images/optimized/playbook-1-1920.webp"
+      }
+    ]
+  },
+  "/images/playbook-2.png": {
+    "width": 1083,
+    "height": 330,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/playbook-2-640.webp"
+      },
+      {
+        "width": 1024,
+        "url": "/images/optimized/playbook-2-1024.webp"
+      },
+      {
+        "width": 1083,
+        "url": "/images/optimized/playbook-2-1083.webp"
+      }
+    ]
+  },
+  "/images/refined-product-discovery.png": {
+    "width": 1920,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/refined-product-discovery-640.webp"
+      },
+      {
+        "width": 1024,
+        "url": "/images/optimized/refined-product-discovery-1024.webp"
+      },
+      {
+        "width": 1536,
+        "url": "/images/optimized/refined-product-discovery-1536.webp"
+      },
+      {
+        "width": 1920,
+        "url": "/images/optimized/refined-product-discovery-1920.webp"
+      }
+    ]
+  }
+}

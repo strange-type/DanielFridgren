@@ -836,17 +836,26 @@ mux-player {
 .portfolio-figure {
   margin: 0 0 0 0;
   overflow: hidden;
+  position: relative;
 }
 
 .portfolio-figure img {
   width: 100%;
   height: auto;
   display: block;
-  filter: brightness(0.80);
-  transition:
-    transform 240ms ease,
-    opacity 240ms ease,
-    filter 240ms ease;
+}
+
+/* The dim is a 20 % black overlay, the same as brightness(0.8). A filter on an image
+   that is also being scaled by the scroll reveal is re-rendered on every frame, which
+   is heavy on phones, while an overlay costs almost nothing. */
+.portfolio-figure::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0.2;
+  pointer-events: none;
+  transition: opacity 240ms ease;
 }
 
 .portfolio-card-header {
@@ -915,10 +924,10 @@ mux-player {
 }
 
 /* hover */
-.portfolio .portfolio-item:hover .portfolio-figure img {
-  transform: scale(1.03);
-  opacity: 0.98;
-  filter: brightness(1);
+@media (hover: hover) {
+  .portfolio-item:hover .portfolio-figure::after {
+    opacity: 0;
+  }
 }
 
 

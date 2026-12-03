@@ -43,7 +43,7 @@ The result was a combination of interventions. Patients could complete forms and
 This way, we ensured that clinical time was spent where it created the most value.
 
 <figure class="figure-inline">
-<img src="/images/md-journey.png" alt="A simple user journey" />
+<img src="/images/optimized/md-journey-1024.webp" srcset="/images/optimized/md-journey-640.webp 640w, /images/optimized/md-journey-1024.webp 1024w, /images/optimized/md-journey-1536.webp 1536w, /images/optimized/md-journey-1904.webp 1904w" sizes="(max-width: 768px) 100vw, 900px" width="1904" height="798" alt="A simple user journey" loading="lazy" decoding="async" />
 </figure>
 
 A recurring challenge was translating clinical intent into interactions that ordinary people could understand and act on. Medical guidelines are precise, but human behaviour more often is not.

@@ -57,7 +57,7 @@ Consider the <a href="https://www.science.org/content/article/humongous-fungus-a
 
 What counts as an event for such a being? What counts as a neighbour? What counts as a lifetime? These categories themselves may no longer apply.
 
-![The Armillaria fungi](/images/blog-images/armillaria-fungi.jpg)
+![The Armillaria fungi](/images/optimized/blog-images/armillaria-fungi-1536.webp)
 *The Armillaria fungi (Credit: Reddit/Megalophobia)*
 
 We share this planet with forms of life whose Umwelt barely overlap with our own. Not because they are hidden, but because they operate at scales of space, time and perception that differ radically from ours.
