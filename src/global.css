@@ -525,12 +525,15 @@ picture {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  transition:
-    transform var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94),
-    background var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94),
-    border-color var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94),
-    color var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94),
-    padding var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  /* The text colour flips instantly instead of fading: a fade passes through a
+     grey that matches the background and the label flickers out. When it flips is
+     set per variant (--flip-in on the way to hover, --flip-out on the way back). */
+  --flip-in: var(--transition-speed);
+  --flip-out: 0s;
+  transition-property: transform, background, border-color, color, padding;
+  transition-duration: var(--transition-speed), var(--transition-speed), var(--transition-speed), 0s, var(--transition-speed);
+  transition-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition-delay: 0s, 0s, 0s, var(--flip-out), 0s;
 }
 
 .button::after {
@@ -548,6 +551,17 @@ picture {
 .button--outline {
   background: transparent;
   color: var(--color-fg);
+  /* The fill passes the grey where text and background have equal contrast at
+     40ms or 62ms of the 180ms curve, depending on which colour it grows into */
+  --flip-in: 62ms;
+  --flip-out: 40ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  .button--outline {
+    --flip-in: 40ms;
+    --flip-out: 62ms;
+  }
 }
 
 @media (hover: hover) {
@@ -555,6 +569,7 @@ picture {
     background: var(--color-orange);
     border-color: var(--color-orange);
     color: #fff;
+    transition-delay: 0s, 0s, 0s, var(--flip-in), 0s;
   }
 
   .button:hover {
@@ -573,6 +588,7 @@ picture {
   color: #fff;
   outline: 2px solid var(--color-orange);
   outline-offset: 3px;
+  transition-delay: 0s, 0s, 0s, var(--flip-in), 0s;
 }
 
 .button:focus-visible {
@@ -604,7 +620,9 @@ picture {
   border-color: var(--color-orange-dark);
   color: #fff;
   transform: scale(0.98);
-  transition-duration: 80ms;
+  transition-duration: 80ms, 80ms, 80ms, 0s, 80ms;
+  /* Flip where the dark orange is as bright as the text switch point, 42ms into 80ms */
+  transition-delay: 0s, 0s, 0s, 42ms, 0s;
 }
 
 .button:disabled {
@@ -615,10 +633,7 @@ picture {
 
 /* Respect users who prefer reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .button {
-    transition: background-color var(--transition-speed) linear, color var(--transition-speed) linear;
-  }
-
+  .button,
   .button::after {
     transition: none;
   }
