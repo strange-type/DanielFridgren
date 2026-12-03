@@ -163,9 +163,11 @@
   --color-orange: #BC5215;
   --color-orange-dark: #8F3D0F;
 
-  /* Hairline arrow, 28 x 11 (odd, so it centres on a whole pixel): a long thin shaft with an open head. Used as a mask,
-     so it takes the text colour and can be swapped in one place. */
-  --arrow-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 11' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M0 5.5h27M22 .75 27 5.5l-5 4.75'/%3E%3C/svg%3E");
+  /* Arrow head only: a thin chevron, 7 x 11 (odd height, so it centres on a whole
+     pixel). Used as a mask, so it takes the text colour and can be swapped here. */
+  --arrow-w: 0.4375rem;
+  --arrow-h: 0.6875rem;
+  --arrow-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 11' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M1 .75 5.75 5.5 1 10.25'/%3E%3C/svg%3E");
   --color-magenta: #A02F6F;
   --color-red: #AF3029;
   --color-sea-blue: #205EA6;
@@ -485,18 +487,28 @@ picture {
 
 /*
  * Buttons: filled by default for the main action, .button--outline for the rest.
- * Hover turns the accent colour and the arrow glides right. Hover only applies on
+ * The text starts centred. On hover it glides left while the arrow fades in and
+ * lands on the right, and the button keeps its width. Hover only applies on
  * devices that can hover, so it does not stick after a tap on touch screens.
  */
 .button {
   /* Caps are 9px tall at 13px, an odd number, so an odd 57px box centres them
      exactly (24px above and below). An even height is always half a pixel off.
      The size is fixed, because a fluid size changes the cap height with the width. */
+  --pad-x: 2.25rem;
+  --arrow-gap: 0.625rem;
+  /* Padding moves from one side to the other, so the text starts this far to the
+     right of its final position (centred) and the width never changes. */
+  --arrow-shift: calc((var(--arrow-w) + var(--arrow-gap)) / 2);
+  /* Letter spacing is also added after the last letter, which pulls centred text
+     slightly left. Half of it, 0.025em, puts the visible letters in the middle. */
+  --spacing-fix: 0.025em;
+
   display: inline-flex;
   align-items: center;
-  gap: 0.875rem;
+  gap: var(--arrow-gap);
   min-height: 3.5625rem;
-  padding: 0.9375rem 2.25rem;
+  padding: 0.9375rem calc(var(--pad-x) - var(--arrow-shift) - var(--spacing-fix)) 0.9375rem calc(var(--pad-x) + var(--arrow-shift) + var(--spacing-fix));
   border-radius: 3px;
   border: 2px solid var(--color-fg);
   background: var(--color-fg);
@@ -517,18 +529,20 @@ picture {
     transform var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94),
     background var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94),
     border-color var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94),
-    color var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    color var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    padding var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
 .button::after {
   content: "";
   flex: none;
-  width: 1.75rem;
-  height: 0.6875rem;
+  width: var(--arrow-w);
+  height: var(--arrow-h);
   background: currentColor;
   -webkit-mask: var(--arrow-mask) center / contain no-repeat;
   mask: var(--arrow-mask) center / contain no-repeat;
-  transition: transform var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  opacity: 0;
+  transition: opacity var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
 .button--outline {
@@ -543,8 +557,12 @@ picture {
     color: #fff;
   }
 
+  .button:hover {
+    padding-inline: var(--pad-x);
+  }
+
   .button:hover::after {
-    transform: translateX(5px);
+    opacity: 1;
   }
 }
 
@@ -557,8 +575,12 @@ picture {
   outline-offset: 3px;
 }
 
+.button:focus-visible {
+  padding-inline: var(--pad-x);
+}
+
 .button:focus-visible::after {
-  transform: translateX(5px);
+  opacity: 1;
 }
 
 /* The outline button fills with the text colour instead of the accent */
@@ -599,11 +621,6 @@ picture {
 
   .button::after {
     transition: none;
-  }
-
-  .button:hover::after,
-  .button:focus-visible::after {
-    transform: none;
   }
 
   .button:active {
