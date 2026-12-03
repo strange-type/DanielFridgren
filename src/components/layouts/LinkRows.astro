@@ -29,9 +29,7 @@ const { rows } = Astro.props;
                 <span class="text link-row-text">{row.text}</span>
               ) : null}
             </span>
-            <span class="link-row-arrow" aria-hidden="true">
-              →
-            </span>
+            <span class="link-row-arrow" aria-hidden="true"></span>
           </span>
         </a>
       </li>
@@ -77,6 +75,12 @@ const { rows } = Astro.props;
     max-width: 52ch;
   }
   .link-row-arrow {
+    flex: none;
+    width: 1.75rem;
+    height: 0.6875rem;
+    background: currentColor;
+    -webkit-mask: var(--arrow-mask) center / contain no-repeat;
+    mask: var(--arrow-mask) center / contain no-repeat;
     transition: transform 0.25s ease;
   }
   @media (hover: hover) {
