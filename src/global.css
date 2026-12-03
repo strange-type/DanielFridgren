@@ -161,6 +161,7 @@
 
   --color-yellow: #AD8301;
   --color-orange: #BC5215;
+  --color-orange-dark: #8F3D0F;
   --color-magenta: #A02F6F;
   --color-red: #AF3029;
   --color-sea-blue: #205EA6;
@@ -478,66 +479,119 @@ picture {
   --scale-hover: 1.04;
 }
 
+/*
+ * Buttons: filled by default for the main action, .button--outline for the rest.
+ * Hover turns the accent colour and the arrow glides right. Hover only applies on
+ * devices that can hover, so it does not stick after a tap on touch screens.
+ */
 .button {
-  display: inline-block;
-  padding: var(--space-xs) var(--space-l);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 1.0625rem 2.25rem;
   border-radius: 3px;
   border: 2px solid var(--color-fg);
-  background: var(--color-bg);
-  color: var(--color-fg);
+  background: var(--color-fg);
+  color: var(--color-bg);
   font-weight: 500;
   font-size: var(--fs-xs);
   line-height: var(--leading-base);
   letter-spacing: 0.05em;
   text-transform: uppercase;
+  text-decoration: none;
   cursor: pointer;
 
   /* smoothing */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-decoration: none;
 
-  /* transitions */
   transition:
     transform var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94),
     background var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    border-color var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94),
     color var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  transform-origin: center;
-  will-change: transform, background, color;
 }
 
-/* Hover and keyboard focus (use focus-visible for keyboard users) */
-.button:hover,
+.button::after {
+  content: "→";
+  transition: transform var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.button--outline {
+  background: transparent;
+  color: var(--color-fg);
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background: var(--color-orange);
+    border-color: var(--color-orange);
+    color: #fff;
+  }
+
+  .button:hover::after {
+    transform: translateX(5px);
+  }
+}
+
+/* Keyboard focus looks like hover, plus a visible ring */
 .button:focus-visible {
-  transform: scale(1.05);
+  background: var(--color-orange);
+  border-color: var(--color-orange);
+  color: #fff;
+  outline: 2px solid var(--color-orange);
+  outline-offset: 3px;
+}
+
+.button:focus-visible::after {
+  transform: translateX(5px);
+}
+
+/* The outline button fills with the text colour instead of the accent */
+@media (hover: hover) {
+  .button--outline:hover {
+    background: var(--color-fg);
+    border-color: var(--color-fg);
+    color: var(--color-bg);
+  }
+}
+
+.button--outline:focus-visible {
   background: var(--color-fg);
+  border-color: var(--color-fg);
   color: var(--color-bg);
-  outline: none;
 }
 
 /* Pressed state */
 .button:active {
+  background: var(--color-orange-dark);
+  border-color: var(--color-orange-dark);
+  color: #fff;
   transform: scale(0.98);
-  background: var(--color-fg);
-  color: var(--color-bg);
   transition-duration: 80ms;
 }
 
-/* Accessible visible focus ring for keyboard users */
-.button:focus-visible {
-  outline: 3px solid rgba(100, 150, 255, 0.3);
-  outline-offset: 2px;
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
 }
 
 /* Respect users who prefer reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .button {
     transition: background-color var(--transition-speed) linear, color var(--transition-speed) linear;
+  }
+
+  .button::after {
+    transition: none;
+  }
+
+  .button:hover::after,
+  .button:focus-visible::after {
     transform: none;
   }
 
-  .button:hover,
-  .button:focus-visible,
   .button:active {
     transform: none;
   }
