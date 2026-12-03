@@ -517,6 +517,7 @@ picture {
   --press-bg: var(--color-orange-dark);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --duration: 260ms;
+  --fade-out: 80ms;
 
   display: inline-flex;
   align-items: center;
@@ -553,10 +554,13 @@ picture {
   }
 }
 
-/* The arrow starts to the left, hidden. The padding glide carries it left by
-   --arrow-shift while this moves it right by that plus --arrow-travel, so it
-   travels left to right by --arrow-travel and lands on the right. Same duration
-   and curve as the padding keeps the path smooth. */
+/* The arrow starts to the left, hidden. On the way in, the padding glide carries
+   it left by --arrow-shift while the transform moves it right by that plus
+   --arrow-travel, so it travels left to right by --arrow-travel and lands on the
+   right. Same duration and curve as the padding keeps the path smooth.
+   On the way out it must not run back into the text: it fades quickly in place,
+   kept at its distance from the text by the padding glide, and only jumps back
+   to its start position once it is invisible. */
 .button::after {
   content: "";
   flex: none;
@@ -568,8 +572,8 @@ picture {
   opacity: 0;
   transform: translateX(calc(-1 * (var(--arrow-shift) + var(--arrow-travel))));
   transition:
-    transform var(--duration) var(--ease),
-    opacity calc(var(--duration) * 0.7) ease-out calc(var(--duration) * 0.2);
+    opacity var(--fade-out) ease-out,
+    transform 0s linear var(--fade-out);
 }
 
 .button--outline {
@@ -588,6 +592,9 @@ picture {
   .button:hover::after {
     opacity: 1;
     transform: none;
+    transition:
+      transform var(--duration) var(--ease),
+      opacity calc(var(--duration) * 0.7) ease-out calc(var(--duration) * 0.2);
   }
 
   /* Outline: a soft tint and an accent border, text unchanged */
@@ -609,6 +616,9 @@ picture {
 .button:focus-visible::after {
   opacity: 1;
   transform: none;
+  transition:
+    transform var(--duration) var(--ease),
+    opacity calc(var(--duration) * 0.7) ease-out calc(var(--duration) * 0.2);
 }
 
 .button--outline:focus-visible {
@@ -637,7 +647,9 @@ picture {
 /* Respect users who prefer reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .button,
-  .button::after {
+  .button::after,
+  .button:hover::after,
+  .button:focus-visible::after {
     transition: none;
   }
 
