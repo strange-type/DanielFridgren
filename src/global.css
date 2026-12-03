@@ -861,7 +861,7 @@ mux-player {
 .portfolio-card-header {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--space-2xs);
   width: 100%;
 }
 
@@ -878,7 +878,7 @@ mux-player {
 
 .portfolio-card-title {
   font-size: var(--fs-base);
-  line-height: var(--leading-base);
+  line-height: var(--leading-snug);
   color: var(--color-muted);
   transition: color 220ms ease;
   margin: 0;
