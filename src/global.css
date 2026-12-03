@@ -260,6 +260,8 @@ a:not([class]) {
 img,
 picture {
   max-width: 100%;
+  /* Width and height attributes are kept for layout, so height must follow the width */
+  height: auto;
   display: block;
 }
 
