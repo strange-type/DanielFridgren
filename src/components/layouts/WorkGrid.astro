@@ -22,8 +22,8 @@ const { posts, caption = "title" } = Astro.props;
  */
 const placements = [
   { col: "3 / 13", offset: "0" },
-  { col: "1 / 6", offset: "var(--space-xl)" },
-  { col: "8 / 13", offset: "var(--space-80)" },
+  { col: "1 / 7", offset: "var(--space-xl)" },
+  { col: "7 / 13", offset: "var(--space-xl)" },
   { col: "3 / 9", offset: "var(--space-xl)" },
 ];
 ---
@@ -65,7 +65,15 @@ const placements = [
     flex-wrap: nowrap;
     width: 100%;
   }
+  /* Reserve the image space up front: lazy images otherwise grow the page after
+     the scroll animations have measured it, and the reveal is skipped */
   .work-grid .portfolio-figure {
     width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+  .work-grid .portfolio-figure img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 </style>

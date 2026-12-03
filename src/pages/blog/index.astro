@@ -37,11 +37,10 @@ const visible = posts
         >
           Writing
         </h1>
-        <div style="--col: 5 / 13; --offset: var(--space-xs)">
-          <p class="text prose fadeup-st">
-            Essays on technology, culture and the ideas that shape what we build.
-          </p>
-          <Spacer size="small" />
+        <p class="text fadeup-st" style="--col: 1 / 8">
+          Essays on technology, culture and the ideas that shape what we build.
+        </p>
+        <div style="--col: 5 / 13; --offset: var(--space-xl)">
           <ul class="post-list prose" aria-live="polite">
             {
               visible.map((post: any) => (
