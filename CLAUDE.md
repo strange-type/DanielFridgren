@@ -146,6 +146,7 @@ The site uses **custom CSS with design tokens** (CSS custom properties), not Tai
 
 - Put originals in `public/images/`. After adding or replacing one, run `node scripts/optimize-images.mjs`: it writes WebP versions at several widths to `public/images/optimized/` and the list `src/data/image-manifest.json`. Commit both.
 - Render images with `responsiveImage(src, sizes)` from `src/utils/images.ts` (spread it on an `<img>`), which builds `srcset`, `sizes` and dimensions. Frontmatter keeps the original path (it is also used for social previews). Images written directly in markdown point at an optimized file by hand.
+- Blog hero images uploaded through Keystatic land in `public/images/blog-images` without going through the script, so they are served as the original until someone runs it and commits the result.
 
 ## Code Style
 
