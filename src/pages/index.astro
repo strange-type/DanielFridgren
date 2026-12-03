@@ -169,9 +169,8 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 				</div>
 				<Spacer size="small" />
 				<div class="grid-12">
-					<div style="--col: 3 / 13">
+					<div style="--col: 1 / 13">
 						<LinkRows
-							labelWidth="8rem"
 							rows={featuredPosts.map((post) => ({
 								label: formatDate(post.data.pubDate),
 								href: `/blog/${post.id}/`,
@@ -179,7 +178,8 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 								text: post.data.description,
 							}))}
 						/>
-						<Spacer size="small" />
+					</div>
+					<div style="--col: 3 / 13; --offset: var(--space-s)">
 						<a
 							href="/blog/"
 							class="button fadeup-st"

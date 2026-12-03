@@ -1157,6 +1157,10 @@ html.lenis.lenis-stopped {
    --col (e.g. "7 / 13") and can sit lower with --offset. Below 768px the grid
    has 4 columns and every child spans all of them. */
 .grid-12 {
+  /* Custom properties inherit, so reset them or a nested grid picks up its parent's */
+  --col: initial;
+  --offset: initial;
+  --offset-sm: initial;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--space-m);
@@ -1176,7 +1180,7 @@ html.lenis.lenis-stopped {
 
   .grid-12 > * {
     grid-column: 1 / -1;
-    margin-top: 0;
+    margin-top: var(--offset-sm, 0);
   }
 }
 
@@ -1197,4 +1201,40 @@ html.lenis.lenis-stopped {
 /* Sections get their space from the grid gap; plain wrappers need it here */
 :not(.section) > .rule + .index-label {
   margin-top: var(--space-s);
+}
+
+/* _____________________ Grid axis and hanging elements _____________________ */
+/* Left edge of column 3 as a share of a full 12 column width. The percentage is
+   resolved where the variable is used, so it works for padding, margin and left. */
+:root {
+  --axis: calc(2 * ((100% - 11 * var(--space-m)) / 12 + var(--space-m)));
+}
+
+/* Experience: titles sit on the axis, dates, line and dots hang outside it */
+@media (min-width: 769px) {
+  .about-content > h1.display--section {
+    margin-left: var(--axis);
+  }
+
+  .timeline-line {
+    left: calc(var(--axis) - var(--space-m) / 2 - 1px);
+  }
+
+  .timeline-item {
+    padding-left: var(--axis);
+  }
+
+  .timeline-marker {
+    left: calc(var(--axis) - var(--space-m) / 2 - 5px);
+  }
+
+  .timeline-year {
+    position: absolute;
+    left: 0;
+    top: 0.45rem;
+  }
+
+  .timeline-description {
+    max-width: 56ch;
+  }
 }
