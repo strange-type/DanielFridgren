@@ -1,13 +1,22 @@
 ---
 import Spacer from "../Spacer.astro";
+
+interface Props {
+  /** Section number shown in the label, left out on pages without numbering */
+  number?: string;
+}
+
+const { number = "" } = Astro.props;
 ---
 
 <section id="contact" class="section">
   <div class="rule" data-rule></div>
-  <div class="grid-columns-2">
-    <p class="title-section fadeup-st">Contact</p>
-    <div class="prose">
-      <h1 data-split>
+  <p class="index-label fadeup-st">
+    {number ? <span>{number}</span> : null}Contact
+  </p>
+  <div class="grid-12">
+    <div style="--col: 3 / 13">
+      <h1 class="display display--section" data-split>
         Have a project in mind, or want to talk about working together?
       </h1>
       <Spacer size="small" />
@@ -20,3 +29,9 @@ import Spacer from "../Spacer.astro";
     </div>
   </div>
 </section>
+
+<style>
+  h1 {
+    text-wrap: balance;
+  }
+</style>

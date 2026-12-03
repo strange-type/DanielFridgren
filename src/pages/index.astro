@@ -4,6 +4,8 @@ import Seo from "../components/seo.astro";
 import Spacer from "../components/Spacer.astro";
 import PageWrapper from "../components/layouts/PageWrapper.astro";
 import ContactSection from "../components/layouts/ContactSection.astro";
+import WorkGrid from "../components/layouts/WorkGrid.astro";
+import LinkRows from "../components/layouts/LinkRows.astro";
 import { getCollection } from "astro:content";
 import { formatDate } from "../utils/date";
 import fs from "fs";
@@ -110,12 +112,11 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 			<section id="about" class="section section-index">
 				<div class="rule" data-rule></div>
 				<p class="index-label fadeup-st"><span>01</span>UX and service design</p>
-				<h1 class="display" data-split>
-					Design the whole, not just the screen
-				</h1>
-				<div class="grid-columns-2">
-					<span></span>
-					<div class="prose">
+				<div class="grid-12">
+					<h1 class="display" data-split style="--col: 1 / 11">
+						Design the whole,<br />not just the screen
+					</h1>
+					<div style="--col: 7 / 13; --offset: var(--space-m)">
 						<div class="text fadeup-st">
 							I help organisations see how their services, products and ways of working fit together, and turn that into digital services that are easier to use.
 							<Spacer size="xs" />
@@ -138,94 +139,47 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 			<section id="work" class="section section-index">
 				<div class="rule" data-rule></div>
 				<p class="index-label fadeup-st"><span>02</span>Work</p>
-				<div class="service-item">
-					<h1 class="display" data-split>Selected case studies</h1>
-					<div class="text fadeup-st">
+				<div class="grid-12">
+					<h1 class="display display--section" data-split style="--col: 3 / 13">Selected case studies</h1>
+					<div class="text fadeup-st" style="--col: 3 / 9">
 						Work from healthcare, digital products, service design and
 						organisational change.
 					</div>
-					<Spacer size="small" />
-					<div class="portfolio">
-						{
-							posts.map((p) => (
-								<a
-									class="portfolio-item link-unstyled"
-									href={p.url}
-									aria-label={`Open case study about ${p.title || p.slug}`}
-								>
-									{p.heroImage ? (
-										<figure class="portfolio-figure" data-reveal-image>
-											<img
-												src={
-													p.heroImage ||
-													"/images/og-image.png"
-												}
-												alt={p.title || ""}
-												loading="lazy"
-											/>
-										</figure>
-									) : null}
-
-									<div class="portfolio-card-header">
-										<div class="portfolio-card-title">
-											{p.description || ""}
-										</div>
-										<h3 class="portfolio-card-subtitle">
-											{p.client || p.slug}
-										</h3>
-									</div>
-								</a>
-								<Spacer size="xs" />
-							))
-						}
-					</div>
-
-					{
-						posts.length === 0 ? (
-								<div class="text">
-								<p>
-									No case posts found.
-								</p>
-							</div>
-						) : null
-					}
 				</div>
+				<Spacer size="small" />
+				<WorkGrid posts={posts} caption="description" />
+				{
+					posts.length === 0 ? (
+						<div class="text">
+							<p>No case posts found.</p>
+						</div>
+					) : null
+				}
 			</section>
 			<Spacer size="large" />
-			
-				<section id="blog-featured" class="section section-index">
+
+			<section id="blog-featured" class="section section-index">
 				<div class="rule" data-rule></div>
 				<p class="index-label fadeup-st"><span>03</span>Writing</p>
-				<div class="service-item">
-					<h1 class="display" data-split>Latest writing</h1>
-					<div class="text fadeup-st">
+				<div class="grid-12">
+					<h1 class="display display--section" data-split style="--col: 3 / 13">Latest writing</h1>
+					<div class="text fadeup-st" style="--col: 3 / 9">
 						Essays on technology, culture and the ideas that shape what we build.
 					</div>
-					<Spacer size="small" />
-					
-					<div class="blog-cards">
-						{featuredPosts.map((post) => (
-							<a
-								href={`/blog/${post.id}/`}
-								class="blog-card fadeup-st"
-							>
-								<div class="blog-card-content">
-									<time class="blog-card-date" datetime={post.data.pubDate}>
-										{formatDate(post.data.pubDate)}
-									</time>
-									<h3 class="heading-sub-lg">{post.data.title}</h3>
-									{post.data.description && (
-										<p class="blog-card-description">
-											{post.data.description}
-										</p>
-									)}
-								</div>
-							</a>
-						))}
+				</div>
+				<Spacer size="small" />
+				<div class="grid-12">
+					<div style="--col: 1 / 13">
+						<LinkRows
+							rows={featuredPosts.map((post) => ({
+								label: formatDate(post.data.pubDate),
+								href: `/blog/${post.id}/`,
+								title: post.data.title,
+								text: post.data.description,
+							}))}
+						/>
 					</div>
-					
-					<Spacer size="small" />
-					<div class="button-container-right">
+					<div style="--col: 3 / 13; --offset: var(--space-s)">
 						<a
 							href="/blog/"
 							class="button fadeup-st"
@@ -233,10 +187,8 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 					</div>
 				</div>
 			</section>
-            <Spacer size="small" />
-            <div class="divider"></div>
-            <Spacer size="small" />
-			<ContactSection />
+			<Spacer size="large" />
+			<ContactSection number="04" />
 		</PageWrapper>
 </Layout>
 
@@ -245,26 +197,8 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 		--accent: var(--color-orange);
 	}
 
-	/* Scale contrast: big light headlines, small quiet everything else */
-	h1.display {
-		font-size: clamp(2.6rem, 6.4vw, 6.5rem);
-		font-weight: 300;
-		line-height: 1.12;
-		letter-spacing: -0.05em;
-		max-width: 16ch;
+	#about h1.display {
 		margin-bottom: var(--space-xl);
-	}
-	#work h1.display,
-	#blog-featured h1.display {
-		font-size: clamp(2.2rem, 4.6vw, 4.5rem);
-		max-width: none;
-		margin-bottom: var(--space-s);
-	}
-
-	@media (max-width: 768px) {
-		h1.display {
-			max-width: none;
-		}
 	}
 
 	/* Full bleed hero section */
@@ -316,111 +250,6 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 		.logo-item img,
 		.logo-item svg {
 			max-width: 120px;
-		}
-	}
-
-	.service-item p {
-		color: var(--color-fg);
-	}
-
-
-	/* Service text highlight effect
-	.service-item p {
-		color: var(--color-subtle);
-		transition: color 0.25s ease;
-	}
-
-	.service-item .body-text {
-		max-width: 42ch;
-	}
-
-	.service-item.in-focus p {
-		color: var(--color-fg);
-	}
-
-	*/
-
-	/* Work cards stacked layout */
-
-	.blog-cards {
-		display: grid;
-		grid-template-columns: repeat(2, 1fr);
-		gap: var(--space-m);
-		margin-top: 0;
-	}
-
-	.blog-card {
-		display: flex;
-		flex-direction: column;
-		padding: var(--space-l);
-		text-decoration: none;
-		color: var(--color-fg);
-		background: #FAFAFA;
-		border: 2px solid transparent;
-		border-radius: 4px;
-		transition: background 0.2s ease, color 0.2s ease;
-	}
-
-	@media (prefers-color-scheme: dark) {
-		.blog-card {
-			background: #050505;
-		}
-	}
-
-	.blog-card:hover {
-		background: var(--color-fg);
-		color: var(--color-bg);
-	}
-
-	.blog-card:hover .blog-card-date,
-	.blog-card:hover .blog-card-description {
-		color: var(--color-bg);
-	}
-
-	.button-container-right {
-		display: flex;
-		justify-content: flex-end;
-	}
-
-	.blog-card-content {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-xs);
-		height: 100%;
-	}
-
-	.blog-card-date {
-		font-size: var(--fs-xs);
-		color: var(--color-muted);
-		font-weight: 500;
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
-	}
-
-
-	.blog-card-description {
-		font-size: var(--fs-base);
-		line-height: var(--leading-base);
-		color: var(--color-muted);
-		margin: 0;
-		margin-top: var(--spaces-xs);
-		flex-grow: 1;
-	}
-
-
-	@media (max-width: 768px) {
-		.blog-cards {
-			grid-template-columns: 1fr;
-			gap: var(--space-m);
-			margin-top: var(--space-m);
-		}
-
-		.blog-card {
-			padding: var(--space-l);
-		}
-
-		.button-container-right {
-			justify-content: left;
 		}
 	}
 

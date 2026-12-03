@@ -27,6 +27,7 @@ try {
 } catch (e) {
   formattedDate = dateRaw;
 }
+const year = dateRaw ? String(new Date(dateRaw).getFullYear()) : "";
 const tags: string[] = (frontmatter.tags as string[]) ?? [];
 const playbackId = frontmatter.playbackId as string | undefined;
 ---
@@ -49,10 +50,11 @@ const playbackId = frontmatter.playbackId as string | undefined;
       <section class="section-hero">
         <Spacer />
         <div>
-          <h1 class="title-page prose" data-split>{title}</h1>
-          <div class="title-section fadeup-st">
-            {client}
-          </div>
+          <div class="rule" data-rule></div>
+          <p class="index-label fadeup-st">
+            {year ? <span>{year}</span> : null}{client}
+          </p>
+          <h1 class="display display--section" data-split>{title}</h1>
         </div>
       </section>
       {
@@ -74,9 +76,10 @@ const playbackId = frontmatter.playbackId as string | undefined;
 
       <section id="about" class="section">
         <Spacer size="large" />
-        <div class="grid-columns-2">
-          <p class="heading-sub fadeup-st">About</p>
-          <div class="prose">
+        <div class="rule" data-rule></div>
+        <p class="index-label fadeup-st"><span>01</span>About</p>
+        <div class="grid-12">
+          <div class="prose" style="--col: 3 / 11">
             <article class="case-content text fadeup-st">
               <slot />
             </article>
@@ -90,7 +93,7 @@ const playbackId = frontmatter.playbackId as string | undefined;
         </figure>
       </section>
       <Spacer size="xl" />
-      <ContactSection />
+      <ContactSection number="02" />
     </PageWrapper>
   </main>
 </Layout>

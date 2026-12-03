@@ -3,6 +3,7 @@ import Layout from "../../layouts/Layout.astro";
 import Spacer from "../../components/Spacer.astro";
 import PageWrapper from "../../components/layouts/PageWrapper.astro";
 import ContactSection from "../../components/layouts/ContactSection.astro";
+import WorkGrid from "../../components/layouts/WorkGrid.astro";
 import SEO from "../../components/seo.astro";
 import { getCollection } from "astro:content";
 
@@ -29,56 +30,27 @@ const posts = workItems
     <section id="work" class="section">
       <Spacer size="xl" />
       <div class="rule" data-rule></div>
-      <Spacer size="small" />
-      <div class="grid-columns-2">
-        <p class="title-section"></p>
-        <div>
-          <h1 class="title-display" data-split>Selected case studies</h1>
-          <div class="text fadeup-st">
-            Work from healthcare, digital products, service design and
-            organisational change.
-          </div>
-          <Spacer />
-          <div class="portfolio">
-            {
-              posts.map((p) => (
-                <a
-                  class="portfolio-item link-unstyled"
-                  href={p.url}
-                  aria-label={`Open case study about ${p.title || p.slug}`}
-                >
-                  {p.heroImage ? (
-                    <figure class="portfolio-figure" data-reveal-image>
-                      <img
-                        src={p.heroImage || "/images/og-image.png"}
-                        alt={p.title || ""}
-                        loading="lazy"
-                      />
-                    </figure>
-                  ) : null}
-
-                  <div class="portfolio-card-header fadeup-st">
-                    <div class="text portfolio-card-title">{p.title || ""}</div>
-                    <h3 class="portfolio-card-subtitle">
-                      {p.client || p.slug}
-                    </h3>
-                  </div>
-                </a>
-              ))
-            }
-          </div>
-
-          {
-            posts.length === 0 ? (
-              <div class="text">
-                <p>No case posts found.</p>
-              </div>
-            ) : null
-          }
+      <p class="index-label fadeup-st"><span>01</span>Work</p>
+      <div class="grid-12">
+        <h1 class="display" data-split style="--col: 1 / 11">
+          Selected case studies
+        </h1>
+        <div class="text fadeup-st" style="--col: 1 / 7">
+          Work from healthcare, digital products, service design and
+          organisational change.
         </div>
       </div>
+      <Spacer />
+      <WorkGrid posts={posts} caption="title" />
+      {
+        posts.length === 0 ? (
+          <div class="text">
+            <p>No case posts found.</p>
+          </div>
+        ) : null
+      }
     </section>
     <Spacer size="xl" />
-    <ContactSection />
+    <ContactSection number="02" />
   </PageWrapper>
 </Layout>

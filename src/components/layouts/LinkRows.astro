@@ -1,0 +1,103 @@
+---
+interface Row {
+  /** Small label that hangs in the left margin, for example a date or section name */
+  label: string;
+  href: string;
+  title: string;
+  text?: string;
+}
+
+interface Props {
+  rows: Row[];
+}
+
+const { rows } = Astro.props;
+---
+
+<ul class="link-rows">
+  {
+    rows.map((row) => (
+      <li>
+        <a class="link-row grid-12 link-unstyled fadeup-st" href={row.href}>
+          <span class="link-row-label" style="--col: 1 / 3">
+            {row.label}
+          </span>
+          <span class="link-row-main" style="--col: 3 / 13">
+            <span class="link-row-body">
+              <span class="heading-sub-lg">{row.title}</span>
+              {row.text ? (
+                <span class="text link-row-text">{row.text}</span>
+              ) : null}
+            </span>
+            <span class="link-row-arrow" aria-hidden="true">
+              →
+            </span>
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .link-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .link-row {
+    align-items: baseline;
+  }
+  .link-row-label {
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-orange);
+  }
+  /* The hairlines start on the grid axis, so the label hangs outside them */
+  .link-row-main {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-m);
+    align-items: baseline;
+    padding: var(--space-m) 0;
+    border-top: 1px solid var(--color-subtle);
+  }
+  li:last-child .link-row-main {
+    border-bottom: 1px solid var(--color-subtle);
+  }
+  .link-row-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+  }
+  .link-row-text {
+    color: var(--color-muted);
+    max-width: 52ch;
+  }
+  .link-row-arrow {
+    transition: transform 0.25s ease;
+  }
+  @media (hover: hover) {
+    .link-row:hover .link-row-arrow {
+      transform: translateX(var(--space-2xs));
+    }
+  }
+  @media (max-width: 768px) {
+    .link-row {
+      border-top: 1px solid var(--color-subtle);
+      padding-top: var(--space-m);
+    }
+    li:last-child .link-row {
+      border-bottom: 1px solid var(--color-subtle);
+    }
+    .link-row-main {
+      border: 0;
+      padding: var(--space-3xs) 0 var(--space-m);
+    }
+    li:last-child .link-row-main {
+      border: 0;
+    }
+  }
+</style>

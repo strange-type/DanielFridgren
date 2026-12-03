@@ -30,7 +30,8 @@ function refreshOnLazyImages(): void {
   document
     .querySelectorAll<HTMLImageElement>('img[loading="lazy"]')
     .forEach((img) => {
-      if (!img.complete) img.addEventListener("load", schedule, { once: true });
+      // `complete` is already true for lazy images that have not started loading
+      img.addEventListener("load", schedule, { once: true });
     });
 }
 

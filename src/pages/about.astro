@@ -21,7 +21,7 @@ import danielImage from "../assets/images/daniel-fridgren.webp";
                 <div class="about-content">
                     <div class="rule" data-rule></div>
                     <p class="index-label fadeup-st"><span>01</span>About</p>
-                    <h1 class="title-display" data-split>A bit about me</h1>
+                    <h1 class="display" data-split>A bit about me</h1>
                     <figure class="about-figure" data-reveal-image>
                         <img
                             src={danielImage.src}
@@ -30,9 +30,8 @@ import danielImage from "../assets/images/daniel-fridgren.webp";
                             alt="Daniel Fridgren"
                         />
                     </figure>
-                    <div class="grid-columns-2">
-                        <span></span>
-                        <div class="about-text-wrapper">
+                    <div class="grid-12">
+                        <div class="about-text-wrapper" style="--col: 3 / 11">
                         <div class="text prose fadeup-st">
                             <Spacer size="xs" />
                         <p class="text">
@@ -87,14 +86,13 @@ import danielImage from "../assets/images/daniel-fridgren.webp";
                         </div>
                     </div>
                     <div class="rule" data-rule></div>
-                    <Spacer size="xs" />
-                    <h1 data-split>Selected experience</h1>
+                    <p class="index-label fadeup-st"><span>02</span>Experience</p>
+                    <h1 class="display display--section" data-split>Selected experience</h1>
                 </div>
             </div>
 
-            <section id="experience" class="section">
-                <p class="title-section"></p>
-                <div class="prose">
+            <section id="experience" class="section grid-12">
+                <div style="--col: 1 / 13">
                     <div class="timeline">
                         <div class="timeline-line fadeup-st"></div>
                         <div class="timeline-item fadeup-st">
@@ -266,10 +264,8 @@ import danielImage from "../assets/images/daniel-fridgren.webp";
                 </div>
             </section>
 
-            <Spacer size="small" />
-            <div class="divider"></div>
-            <Spacer size="small" />
-            <ContactSection />
+            <Spacer size="large" />
+            <ContactSection number="03" />
         </main>
     </PageWrapper>
 </Layout>
