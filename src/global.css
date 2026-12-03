@@ -142,9 +142,9 @@
   --measure-max: 72ch;
 
   /* Colors */
-  --color-white: #FFFFFF;
+  --color-white: #E1E1E1;
   /*--color-black: #100F0F; */
-  --color-black: #171717;
+  --color-black: #252F38;
   --color-gray-950: #1C1B1A;
   --color-gray-900: #282726;
   --color-gray-850: #343331;
@@ -160,11 +160,14 @@
   --color-gray-50: #F2F0E5;
 
   --color-yellow: #AD8301;
-  --color-orange: #BC5215;
-  --color-orange-dark: #8F3D0F;
-  /* Lighter oranges for dark mode, where the button text stays dark (5.7:1 and 4.8:1) */
-  --color-orange-bright: #E0733A;
-  --color-orange-bright-dark: #D2652C;
+  /* Accent for lines and focus rings */
+  --color-orange: #C3654C;
+  /* Deeper orange for text and button fills, which need 4.5:1 on the light background */
+  --color-orange-text: #A04427;
+  --color-orange-dark: #8A3A21;
+  /* Lighter oranges for dark mode, where the button text stays dark (4.8:1 and 4.6:1) */
+  --color-orange-bright: #E08068;
+  --color-orange-bright-dark: #DF7A62;
 
   /* Arrow head only: a thin chevron, 7 x 11 (odd height, so it centres on a whole
      pixel). Used as a mask, so it takes the text colour and can be swapped here. */
@@ -178,7 +181,7 @@
   /* Light theme */
   --color-bg: var(--color-white);
   --color-fg: var(--color-black);
-  --color-muted: var(--color-gray-600);
+  --color-muted: var(--color-gray-700);
   --color-subtle: var(--color-gray-300);
   --color-very-subtle: var(--color-gray-50);
   --svg-icon-filter: none;
@@ -190,6 +193,7 @@
     --color-bg: var(--color-black);
     --color-fg: var(--color-white);
     --color-muted: var(--color-gray-300);
+    --color-orange-text: var(--color-orange-bright);
     --color-subtle: var(--color-gray-600);
     --color-very-subtle: var(--color-gray-900);
     --svg-icon-filter: invert(1) hue-rotate(180deg);
@@ -513,7 +517,7 @@ picture {
      slightly left. Half of it, 0.025em, puts the visible letters in the middle. */
   --spacing-fix: 0.025em;
   --button-text: var(--color-bg);
-  --hover-bg: var(--color-orange);
+  --hover-bg: var(--color-orange-text);
   --press-bg: var(--color-orange-dark);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --duration: 260ms;
@@ -1273,7 +1277,7 @@ html.lenis.lenis-stopped {
 }
 
 .index-label span {
-  color: var(--accent, var(--color-orange));
+  color: var(--accent, var(--color-orange-text));
 }
 
 /* _____________________ 12 column layout _____________________ */
