@@ -21,7 +21,7 @@ import danielImage from "../assets/images/daniel-fridgren.webp";
                 <div class="about-content">
                     <div class="rule" data-rule></div>
                     <p class="index-label fadeup-st"><span>01</span>About</p>
-                    <h1 class="title-display" data-split>A bit about me</h1>
+                    <h1 class="display" data-split>A bit about me</h1>
                     <figure class="about-figure" data-reveal-image>
                         <img
                             src={danielImage.src}
@@ -86,8 +86,8 @@ import danielImage from "../assets/images/daniel-fridgren.webp";
                         </div>
                     </div>
                     <div class="rule" data-rule></div>
-                    <Spacer size="xs" />
-                    <h1 data-split>Selected experience</h1>
+                    <p class="index-label fadeup-st"><span>02</span>Experience</p>
+                    <h1 class="display display--section" data-split>Selected experience</h1>
                 </div>
             </div>
 
@@ -265,7 +265,7 @@ import danielImage from "../assets/images/daniel-fridgren.webp";
             </section>
 
             <Spacer size="large" />
-            <ContactSection />
+            <ContactSection number="03" />
         </main>
     </PageWrapper>
 </Layout>

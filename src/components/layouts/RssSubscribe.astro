@@ -3,21 +3,16 @@ import Spacer from "../Spacer.astro";
 ---
 
 <section id="subscribe" class="section">
-  <div class="grid-columns-2">
-    <div></div>
-    <div>
-      <p class="title-section"></p>
-      <div class="prose">
-        <h1 class="fadeup-st">Subscribe via RSS</h1>
-        <div class="text">
-          <Spacer size="xs" />
-          <p class="text prose fadeup-st">
-            Get new posts as soon as they're published.
-          </p>
-          <Spacer size="small" />
-          <a href="/rss.xml" class="button fadeup-st">Subscribe via RSS</a>
-        </div>
-      </div>
+  <div class="rule" data-rule></div>
+  <p class="index-label fadeup-st"><span>02</span>Feed</p>
+  <div class="grid-12">
+    <div style="--col: 3 / 13">
+      <h1 class="display display--section" data-split>Subscribe via RSS</h1>
+      <p class="text prose fadeup-st">
+        Get new posts as soon as they're published.
+      </p>
+      <Spacer size="small" />
+      <a href="/rss.xml" class="button fadeup-st">Subscribe via RSS</a>
     </div>
   </div>
 </section>

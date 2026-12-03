@@ -140,7 +140,7 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 				<div class="rule" data-rule></div>
 				<p class="index-label fadeup-st"><span>02</span>Work</p>
 				<div class="grid-12">
-					<h1 class="display" data-split style="--col: 3 / 13">Selected case studies</h1>
+					<h1 class="display display--section" data-split style="--col: 3 / 13">Selected case studies</h1>
 					<div class="text fadeup-st" style="--col: 3 / 9">
 						Work from healthcare, digital products, service design and
 						organisational change.
@@ -162,7 +162,7 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 				<div class="rule" data-rule></div>
 				<p class="index-label fadeup-st"><span>03</span>Writing</p>
 				<div class="grid-12">
-					<h1 class="display" data-split style="--col: 3 / 13">Latest writing</h1>
+					<h1 class="display display--section" data-split style="--col: 3 / 13">Latest writing</h1>
 					<div class="text fadeup-st" style="--col: 3 / 9">
 						Essays on technology, culture and the ideas that shape what we build.
 					</div>
@@ -188,7 +188,7 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 				</div>
 			</section>
 			<Spacer size="large" />
-			<ContactSection />
+			<ContactSection number="04" />
 		</PageWrapper>
 </Layout>
 
@@ -197,25 +197,8 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 		--accent: var(--color-orange);
 	}
 
-	/* Scale contrast: big light headlines, small quiet everything else */
-	h1.display {
-		font-size: clamp(2.6rem, 6.4vw, 6.5rem);
-		font-weight: 300;
-		line-height: 1.12;
-		letter-spacing: -0.05em;
+	#about h1.display {
 		margin-bottom: var(--space-xl);
-	}
-	#work h1.display,
-	#blog-featured h1.display {
-		font-size: clamp(2.2rem, 4.6vw, 4.5rem);
-		max-width: none;
-		margin-bottom: var(--space-s);
-	}
-
-	@media (max-width: 768px) {
-		h1.display {
-			max-width: none;
-		}
 	}
 
 	/* Full bleed hero section */

@@ -1179,3 +1179,22 @@ html.lenis.lenis-stopped {
     margin-top: 0;
   }
 }
+
+/* Display headings: page level (.display) and section level (.display--section) */
+.display {
+  font-family: var(--font-sans);
+  font-size: clamp(2.6rem, 6.4vw, 6.5rem);
+  font-weight: 300;
+  line-height: 1.12;
+  letter-spacing: -0.05em;
+  margin-bottom: var(--space-s);
+}
+
+.display--section {
+  font-size: clamp(2.2rem, 4.6vw, 4.5rem);
+}
+
+/* Sections get their space from the grid gap; plain wrappers need it here */
+:not(.section) > .rule + .index-label {
+  margin-top: var(--space-s);
+}
