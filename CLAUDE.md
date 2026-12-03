@@ -15,15 +15,16 @@ This is a personal website built with Astro, TypeScript, and MDX. The site featu
 ```bash
 # Development
 pnpm install          # Install dependencies
-pnpm dev              # Start dev server at http://localhost:4321
-pnpm build            # Build for production + submit URLs to IndexNow
+pnpm dev              # Optimise images, then start dev server at http://localhost:4321
+pnpm images           # Optimise images only (see docs/bilder.md)
+pnpm build            # Optimise images, build for production, submit URLs to IndexNow
 pnpm preview          # Preview production build
 
 # Direct Astro access
 pnpm astro [command]  # Run Astro CLI commands directly
 ```
 
-Note: `pnpm build` runs two steps: (1) `astro build`, and (2) `node scripts/submit-indexnow.js` which submits sitemap URLs to IndexNow API for search engine indexing.
+Note: `pnpm build` runs three steps: (1) `scripts/optimize-images.mjs`, (2) `astro build`, and (3) `node scripts/submit-indexnow.js` which submits sitemap URLs to IndexNow API for search engine indexing.
 
 ## Architecture
 
@@ -144,9 +145,9 @@ The site uses **custom CSS with design tokens** (CSS custom properties), not Tai
 
 ### Images
 
-- Put originals in `public/images/`. After adding or replacing one, run `node scripts/optimize-images.mjs`: it writes WebP versions at several widths to `public/images/optimized/` and the list `src/data/image-manifest.json`. Commit both.
+- Put originals in `public/images/`. `pnpm dev` and `pnpm build` run `scripts/optimize-images.mjs` first, and `pnpm images` runs it alone. It writes WebP versions at several widths to `public/images/optimized/` and the list `src/data/image-manifest.json`, skips unchanged images by content hash and removes variants whose original is gone. Commit the originals, the optimised folder and the manifest. Full routine in `docs/bilder.md` (Swedish).
 - Render images with `responsiveImage(src, sizes)` from `src/utils/images.ts` (spread it on an `<img>`), which builds `srcset`, `sizes` and dimensions. Frontmatter keeps the original path (it is also used for social previews). Images written directly in markdown point at an optimized file by hand.
-- Blog hero images uploaded through Keystatic land in `public/images/blog-images` without going through the script, so they are served as the original until someone runs it and commits the result.
+- Blog hero images uploaded through Keystatic land in `public/images/blog-images` and are optimised at the next build, so no manual step is needed.
 
 ## Code Style
 
