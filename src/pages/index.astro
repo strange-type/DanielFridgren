@@ -162,14 +162,14 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 				<div class="rule" data-rule></div>
 				<p class="index-label fadeup-st"><span>03</span>Writing</p>
 				<div class="grid-12">
-					<h1 class="display" data-split style="--col: 1 / 10">Latest writing</h1>
-					<div class="text fadeup-st" style="--col: 1 / 7">
+					<h1 class="display" data-split style="--col: 3 / 13">Latest writing</h1>
+					<div class="text fadeup-st" style="--col: 3 / 9">
 						Essays on technology, culture and the ideas that shape what we build.
 					</div>
 				</div>
 				<Spacer size="small" />
 				<div class="grid-12">
-					<div style="--col: 5 / 13">
+					<div style="--col: 3 / 13">
 						<LinkRows
 							labelWidth="8rem"
 							rows={featuredPosts.map((post) => ({
@@ -187,9 +187,7 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 					</div>
 				</div>
 			</section>
-            <Spacer size="small" />
-            <div class="divider"></div>
-            <Spacer size="small" />
+			<Spacer size="large" />
 			<ContactSection />
 		</PageWrapper>
 </Layout>
