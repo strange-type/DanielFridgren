@@ -4,6 +4,7 @@ import Spacer from "../components/Spacer.astro";
 import PageWrapper from "../components/layouts/PageWrapper.astro";
 import ContactSection from "../components/layouts/ContactSection.astro";
 import SEO from "../components/seo.astro";
+import { responsiveImage } from "../utils/images";
 const { frontmatter } = Astro.props;
 
 const title = frontmatter.title || "Case";
@@ -69,7 +70,12 @@ const playbackId = frontmatter.playbackId as string | undefined;
           />
         ) : frontmatter.heroImage ? (
           <figure class="portfolio-figure" data-reveal-image>
-            <img src={frontmatter.heroImage} alt={title} loading="lazy" />
+            <img
+              {...responsiveImage(frontmatter.heroImage, "(max-width: 1440px) 96vw, 1376px")}
+              alt={title}
+              loading="lazy"
+              decoding="async"
+            />
           </figure>
         ) : null
       }
@@ -89,7 +95,12 @@ const playbackId = frontmatter.playbackId as string | undefined;
 
       <section>
         <figure class="portfolio-figure" data-reveal-image>
-          <img src={frontmatter.secondaryImage} alt={title} loading="lazy" />
+          <img
+            {...responsiveImage(frontmatter.secondaryImage, "(max-width: 1440px) 96vw, 1376px")}
+            alt={title}
+            loading="lazy"
+            decoding="async"
+          />
         </figure>
       </section>
       <Spacer size="xl" />

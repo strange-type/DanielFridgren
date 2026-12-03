@@ -106,12 +106,6 @@ const { title, desc, type, coverImage } = Astro.props;
         position: relative;
       }
 
-      /* Improve Page speed */
-      /* https://css-tricks.com/almanac/properties/c/content-visibility/ */
-      img {
-        content-visibility: auto;
-      }
-
       /* Ensure footer is always above page backgrounds */
       footer {
         position: relative;
@@ -148,6 +142,9 @@ const { title, desc, type, coverImage } = Astro.props;
 
   ScrollTrigger.config({
     autoRefreshEvents: "visibilitychange,DOMContentLoaded,load",
+    // The iPhone address bar growing and shrinking changes the viewport height while
+    // scrolling; recalculating then makes the scroll animations jump.
+    ignoreMobileResize: true,
   });
 
   // Signal that GSAP is ready

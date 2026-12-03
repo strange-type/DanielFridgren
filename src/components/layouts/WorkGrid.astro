@@ -1,4 +1,6 @@
 ---
+import { responsiveImage } from "../../utils/images";
+
 interface WorkPost {
   slug: string;
   url: string;
@@ -16,6 +18,12 @@ interface Props {
 
 const { posts, caption = "title" } = Astro.props;
 
+/** Number of columns a placement spans, for example "3 / 13" is 10. */
+const spanOf = (col: string) => {
+  const [start, end] = col.split("/").map(Number);
+  return end - start;
+};
+
 /**
  * Column placement for the cards, repeated if there are more than four.
  * Images are 16:9, so a card's width also decides its size.
@@ -32,6 +40,12 @@ const placements = [
   {
     posts.map((p, i) => {
       const place = placements[i % placements.length];
+      const image = p.heroImage
+        ? responsiveImage(
+            p.heroImage,
+            `(max-width: 768px) 100vw, ${Math.round((spanOf(place.col) / 12) * 96)}vw`,
+          )
+        : null;
       return (
         <a
           class="portfolio-item link-unstyled"
@@ -39,9 +53,14 @@ const placements = [
           aria-label={`Open case study about ${p.title || p.slug}`}
           style={`--col: ${place.col}; --offset: ${place.offset}`}
         >
-          {p.heroImage ? (
+          {image ? (
             <figure class="portfolio-figure" data-reveal-image>
-              <img src={p.heroImage} alt={p.title || ""} loading="lazy" />
+              <img
+                {...image}
+                alt={p.title || ""}
+                loading="lazy"
+                decoding="async"
+              />
             </figure>
           ) : null}
           <div class="portfolio-card-header">

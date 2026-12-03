@@ -32,7 +32,7 @@ This shifted discovery from being "early user research" by designers to somethin
 
 
 <figure class="figure-inline">
-  <img src="/images/playbook-2.png" alt="Product Discovery Cards" />
+  <img src="/images/optimized/playbook-2-1024.webp" srcset="/images/optimized/playbook-2-640.webp 640w, /images/optimized/playbook-2-1024.webp 1024w, /images/optimized/playbook-2-1083.webp 1083w" sizes="(max-width: 768px) 100vw, 900px" width="1083" height="330" alt="Product Discovery Cards" loading="lazy" decoding="async" />
 </figure>
 
 The same principle guided the design sprints I facilitated around major product initiatives, including a refresh of the site builder experience. The main goal is often shared understanding. And the sprint format provided a way for product managers, engineers and designers to explore uncertainty together before committing significant effort.

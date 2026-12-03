@@ -142,6 +142,11 @@ The site uses **custom CSS with design tokens** (CSS custom properties), not Tai
 - **Dark mode**: Automatic via `prefers-color-scheme` media query
 - **Animations**: GSAP with ScrollTrigger - elements with `.fadeup-st` class start hidden (`opacity: 0`) and animate in on scroll
 
+### Images
+
+- Put originals in `public/images/`. After adding or replacing one, run `node scripts/optimize-images.mjs`: it writes WebP versions at several widths to `public/images/optimized/` and the list `src/data/image-manifest.json`. Commit both.
+- Render images with `responsiveImage(src, sizes)` from `src/utils/images.ts` (spread it on an `<img>`), which builds `srcset`, `sizes` and dimensions. Frontmatter keeps the original path (it is also used for social previews). Images written directly in markdown point at an optimized file by hand.
+
 ## Code Style
 
 - Prefer writing clear code and use inline comments sparingly

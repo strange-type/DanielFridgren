@@ -1,4 +1,5 @@
 ---
+import { responsiveImage } from "../utils/images";
 import Layout from "./Layout.astro";
 import PageWrapper from "../components/layouts/PageWrapper.astro";
 import Spacer from "../components/Spacer.astro";
@@ -38,9 +39,11 @@ const { frontmatter, prev, next } = Astro.props;
       frontmatter.heroImage && (
         <div class="hero-image-container">
           <img
-            src={frontmatter.heroImage}
+            {...responsiveImage(frontmatter.heroImage, "100vw")}
             alt={frontmatter.title}
             class="hero-image"
+            decoding="async"
+            fetchpriority="high"
           />
           <div class="hero-overlay">
             <h1 class="hero-title title-display" data-split>
