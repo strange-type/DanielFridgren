@@ -1,0 +1,71 @@
+---
+interface WorkPost {
+  slug: string;
+  url: string;
+  title?: string;
+  client?: string;
+  description?: string;
+  heroImage?: string;
+}
+
+interface Props {
+  posts: WorkPost[];
+  /** Which field is shown as the caption under each image */
+  caption?: "title" | "description";
+}
+
+const { posts, caption = "title" } = Astro.props;
+
+/**
+ * Column placement for the cards, repeated if there are more than four.
+ * Images are 16:9, so a card's width also decides its size.
+ */
+const placements = [
+  { col: "3 / 13", offset: "0" },
+  { col: "1 / 6", offset: "var(--space-xl)" },
+  { col: "8 / 13", offset: "var(--space-80)" },
+  { col: "3 / 9", offset: "var(--space-xl)" },
+];
+---
+
+<div class="grid-12 work-grid">
+  {
+    posts.map((p, i) => {
+      const place = placements[i % placements.length];
+      return (
+        <a
+          class="portfolio-item link-unstyled"
+          href={p.url}
+          aria-label={`Open case study about ${p.title || p.slug}`}
+          style={`--col: ${place.col}; --offset: ${place.offset}`}
+        >
+          {p.heroImage ? (
+            <figure class="portfolio-figure" data-reveal-image>
+              <img src={p.heroImage} alt={p.title || ""} loading="lazy" />
+            </figure>
+          ) : null}
+          <div class="portfolio-card-header">
+            <div class="text portfolio-card-title">
+              {(caption === "description" ? p.description : p.title) || ""}
+            </div>
+            <h3 class="portfolio-card-subtitle">{p.client || p.slug}</h3>
+          </div>
+        </a>
+      );
+    })
+  }
+</div>
+
+<style>
+  .work-grid {
+    --row-gap: var(--space-xl);
+  }
+  .work-grid .portfolio-item {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+  .work-grid .portfolio-figure {
+    width: 100%;
+  }
+</style>

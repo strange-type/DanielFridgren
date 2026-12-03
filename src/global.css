@@ -1151,3 +1151,31 @@ html.lenis.lenis-stopped {
 .index-label span {
   color: var(--accent, var(--color-orange));
 }
+
+/* _____________________ 12 column layout _____________________ */
+/* Invisible 12 column grid used for placement. A child picks its columns with
+   --col (e.g. "7 / 13") and can sit lower with --offset. Below 768px the grid
+   has 4 columns and every child spans all of them. */
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--space-m);
+  row-gap: var(--row-gap, 0);
+}
+
+.grid-12 > * {
+  grid-column: var(--col, 1 / -1);
+  margin-top: var(--offset, 0);
+}
+
+@media (max-width: 768px) {
+  .grid-12 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--space-s);
+  }
+
+  .grid-12 > * {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+}

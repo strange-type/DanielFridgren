@@ -28,13 +28,16 @@ const visible = posts
       <div class="rule" data-rule></div>
       <Spacer size="small" />
 
-      <div class="grid-columns-2">
-        <div></div>
-        <div>
-          <h1 id="blog-heading" class="title-display prose" data-split>
-            Writing
-          </h1>
-          <Spacer size="xs" />
+      <div class="grid-12">
+        <h1
+          id="blog-heading"
+          class="title-display"
+          data-split
+          style="--col: 1 / 11"
+        >
+          Writing
+        </h1>
+        <div style="--col: 5 / 13; --offset: var(--space-xs)">
           <p class="text prose fadeup-st">
             Essays on technology, culture and the ideas that shape what we build.
           </p>
