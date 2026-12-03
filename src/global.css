@@ -162,6 +162,9 @@
   --color-yellow: #AD8301;
   --color-orange: #BC5215;
   --color-orange-dark: #8F3D0F;
+  /* Lighter oranges for dark mode, where the button text stays dark (5.7:1 and 4.8:1) */
+  --color-orange-bright: #E0733A;
+  --color-orange-bright-dark: #D2652C;
 
   /* Arrow head only: a thin chevron, 7 x 11 (odd height, so it centres on a whole
      pixel). Used as a mask, so it takes the text colour and can be swapped here. */
@@ -486,23 +489,35 @@ picture {
 }
 
 /*
- * Buttons: filled by default for the main action, .button--outline for the rest.
- * The text starts centred. On hover it glides left while the arrow fades in and
- * lands on the right, and the button keeps its width. Hover only applies on
- * devices that can hover, so it does not stick after a tap on touch screens.
+ * Buttons: filled for the main action, .button--outline for the rest.
+ *
+ * The text colour never changes on hover. A colour fade between black and white
+ * passes a grey as light as the orange, so the label disappears halfway, and a
+ * slower fade only makes that longer. Keeping the colour fixed lets everything
+ * ease softly and slowly: the background fills, the text glides left, and the
+ * arrow slides in from the left and lands on the right. The button keeps its
+ * width. Hover only applies on devices that can hover, so it does not stick
+ * after a tap on touch screens.
  */
 .button {
   /* Caps are 9px tall at 13px, an odd number, so an odd 57px box centres them
      exactly (24px above and below). An even height is always half a pixel off.
      The size is fixed, because a fluid size changes the cap height with the width. */
   --pad-x: 2.25rem;
-  --arrow-gap: 0.625rem;
+  --arrow-gap: 0.75rem;
+  --arrow-travel: 9px;
   /* Padding moves from one side to the other, so the text starts this far to the
      right of its final position (centred) and the width never changes. */
   --arrow-shift: calc((var(--arrow-w) + var(--arrow-gap)) / 2);
   /* Letter spacing is also added after the last letter, which pulls centred text
      slightly left. Half of it, 0.025em, puts the visible letters in the middle. */
   --spacing-fix: 0.025em;
+  --button-text: var(--color-bg);
+  --hover-bg: var(--color-orange);
+  --press-bg: var(--color-orange-dark);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration: 260ms;
+  --fade-out: 80ms;
 
   display: inline-flex;
   align-items: center;
@@ -512,7 +527,7 @@ picture {
   border-radius: 3px;
   border: 2px solid var(--color-fg);
   background: var(--color-fg);
-  color: var(--color-bg);
+  color: var(--button-text);
   font-weight: 500;
   font-size: 0.8125rem;
   line-height: 1.125rem;
@@ -526,13 +541,26 @@ picture {
   -moz-osx-font-smoothing: grayscale;
 
   transition:
-    transform var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94),
-    background var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94),
-    border-color var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94),
-    color var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94),
-    padding var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    transform var(--duration) var(--ease),
+    background var(--duration) var(--ease),
+    border-color var(--duration) var(--ease),
+    padding var(--duration) var(--ease);
 }
 
+@media (prefers-color-scheme: dark) {
+  .button {
+    --hover-bg: var(--color-orange-bright);
+    --press-bg: var(--color-orange-bright-dark);
+  }
+}
+
+/* The arrow starts to the left, hidden. On the way in, the padding glide carries
+   it left by --arrow-shift while the transform moves it right by that plus
+   --arrow-travel, so it travels left to right by --arrow-travel and lands on the
+   right. Same duration and curve as the padding keeps the path smooth.
+   On the way out it must not run back into the text: it fades quickly in place,
+   kept at its distance from the text by the padding glide, and only jumps back
+   to its start position once it is invisible. */
 .button::after {
   content: "";
   flex: none;
@@ -542,69 +570,72 @@ picture {
   -webkit-mask: var(--arrow-mask) center / contain no-repeat;
   mask: var(--arrow-mask) center / contain no-repeat;
   opacity: 0;
-  transition: opacity var(--transition-speed) cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transform: translateX(calc(-1 * (var(--arrow-shift) + var(--arrow-travel))));
+  transition:
+    opacity var(--fade-out) ease-out,
+    transform 0s linear var(--fade-out);
 }
 
 .button--outline {
+  --button-text: var(--color-fg);
   background: transparent;
-  color: var(--color-fg);
 }
 
 @media (hover: hover) {
   .button:hover {
-    background: var(--color-orange);
-    border-color: var(--color-orange);
-    color: #fff;
-  }
-
-  .button:hover {
+    background: var(--hover-bg);
+    border-color: var(--hover-bg);
+    color: var(--button-text);
     padding-inline: var(--pad-x);
   }
 
   .button:hover::after {
     opacity: 1;
+    transform: none;
+    transition:
+      transform var(--duration) var(--ease),
+      opacity calc(var(--duration) * 0.7) ease-out calc(var(--duration) * 0.2);
+  }
+
+  /* Outline: a soft tint and an accent border, text unchanged */
+  .button--outline:hover {
+    background: color-mix(in srgb, var(--hover-bg) 14%, transparent);
   }
 }
 
 /* Keyboard focus looks like hover, plus a visible ring */
 .button:focus-visible {
-  background: var(--color-orange);
-  border-color: var(--color-orange);
-  color: #fff;
-  outline: 2px solid var(--color-orange);
-  outline-offset: 3px;
-}
-
-.button:focus-visible {
+  background: var(--hover-bg);
+  border-color: var(--hover-bg);
+  color: var(--button-text);
   padding-inline: var(--pad-x);
+  outline: 2px solid var(--hover-bg);
+  outline-offset: 3px;
 }
 
 .button:focus-visible::after {
   opacity: 1;
-}
-
-/* The outline button fills with the text colour instead of the accent */
-@media (hover: hover) {
-  .button--outline:hover {
-    background: var(--color-fg);
-    border-color: var(--color-fg);
-    color: var(--color-bg);
-  }
+  transform: none;
+  transition:
+    transform var(--duration) var(--ease),
+    opacity calc(var(--duration) * 0.7) ease-out calc(var(--duration) * 0.2);
 }
 
 .button--outline:focus-visible {
-  background: var(--color-fg);
-  border-color: var(--color-fg);
-  color: var(--color-bg);
+  background: color-mix(in srgb, var(--hover-bg) 14%, transparent);
 }
 
 /* Pressed state */
 .button:active {
-  background: var(--color-orange-dark);
-  border-color: var(--color-orange-dark);
-  color: #fff;
+  background: var(--press-bg);
+  border-color: var(--press-bg);
+  color: var(--button-text);
   transform: scale(0.98);
-  transition-duration: 80ms;
+  --duration: 90ms;
+}
+
+.button--outline:active {
+  background: color-mix(in srgb, var(--hover-bg) 26%, transparent);
 }
 
 .button:disabled {
@@ -615,11 +646,10 @@ picture {
 
 /* Respect users who prefer reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .button {
-    transition: background-color var(--transition-speed) linear, color var(--transition-speed) linear;
-  }
-
-  .button::after {
+  .button,
+  .button::after,
+  .button:hover::after,
+  .button:focus-visible::after {
     transition: none;
   }
 
