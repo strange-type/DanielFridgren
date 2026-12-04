@@ -11,8 +11,26 @@ jobs:
     runs-on: ubuntu-latest
     if: github.actor == 'dependabot[bot]'
     steps:
+      # Dependabot lists the kind of update for every dependency in its commit message
+      - name: Look for major version updates
+        id: check
+        run: |
+          if gh api "repos/$REPO/pulls/$PR_NUMBER/commits" --jq '.[].commit.message' \
+            | grep -q 'update-type: version-update:semver-major'; then
+            echo "major=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "major=false" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Patch and minor updates merge by themselves once the required checks pass.
+      # Major updates stay open for a manual look.
       - name: Enable auto-merge
-        run: gh pr merge --auto --merge "$PR_URL"
+        if: steps.check.outputs.major == 'false'
+        run: gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
