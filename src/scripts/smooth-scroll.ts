@@ -34,7 +34,8 @@ export function initSmoothScroll(): void {
   const { gsap, ScrollTrigger } = window;
 
   lenis = new Lenis({
-    lerp: 0.1,
+    // Share of the remaining distance covered per frame: 0.1 took about 0.5 s to settle, 0.18 about 0.25 s
+    lerp: 0.18,
     anchors: { offset: -100 },
   });
 
