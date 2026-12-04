@@ -5,6 +5,11 @@ import PageWrapper from "../components/layouts/PageWrapper.astro";
 import Spacer from "../components/Spacer.astro";
 import LinkRows from "../components/layouts/LinkRows.astro";
 import { getCollection } from "astro:content";
+import { responsiveImage } from "../utils/images";
+
+/** Thumbnail props for a hero image path, if it has one. */
+const thumb = (src?: string) =>
+  src ? responsiveImage(src, "(max-width: 768px) 96px, 208px") : undefined;
 
 /** Essay shown as the writing teaser; falls back to the latest post if it is removed. */
 const FEATURED_POST = "the-fallacy-of-scalability";
@@ -27,12 +32,14 @@ const rows = [
     href: `/blog/${post.id}/`,
     title: post.data.title,
     text: post.data.description,
+    image: thumb(post.data.heroImage),
   },
   work && {
     label: "Work",
     href: `/work/${work.id}/`,
     title: work.data.title,
     text: work.data.description,
+    image: thumb(work.data.heroImage),
   },
 ].filter((teaser) => teaser !== undefined);
 ---
