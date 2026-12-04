@@ -6,6 +6,8 @@ draft: false
 tags: ["speculative fiction", "economics", "geopolitics", "climate", "redistribution"]
 author: "Daniel Fridgren"
 readingTime: 5
+heroImage: "/images/blog-images/fifty-years-after-the-agreement.jpg"
+heroImageCaption: "The Road Not Taken by Woody Harrington"
 ---
 
 I am writing this in the year 2100, about 50 years after the signing of the Global Resource Agreement. Looking back, it is easy to describe this change as the result of humanity's growing awareness of the limitations of the planet. But then I would just join the choir of history writers that romanticizes the past. You see, the old world order did not change because it was perceived unjust or exploitative, but because it no longer served those who held the power to sustain it.

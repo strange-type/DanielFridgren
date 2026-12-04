@@ -76,6 +76,21 @@
     ],
     "useOriginal": true
   },
+  "/images/blog-images/fifty-years-after-the-agreement.jpg": {
+    "hash": "94736ce07a8e",
+    "width": 930,
+    "height": 530,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/blog-images/fifty-years-after-the-agreement-640.webp"
+      },
+      {
+        "width": 930,
+        "url": "/images/optimized/blog-images/fifty-years-after-the-agreement-930.webp"
+      }
+    ]
+  },
   "/images/blog-images/fingeravtryck.jpg": {
     "hash": "1579b1786f0d",
     "width": 700,
