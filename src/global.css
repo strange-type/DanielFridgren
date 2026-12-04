@@ -911,6 +911,23 @@ mux-player {
     translate: 0 -10px;
     scale: 1.04;
   }
+
+  /* A very faint, wide shadow falling down and to the right. It sits on a wrapper
+     because the reveal clips the figure itself, which would cut a shadow off. */
+  .portfolio-media {
+    --shadow: rgba(0, 0, 0, 0.1);
+    filter: drop-shadow(0 0 0 transparent);
+    transition: filter 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .portfolio-item:hover .portfolio-media,
+  .portfolio-item:focus-visible .portfolio-media {
+    filter: drop-shadow(8px 18px 24px var(--shadow));
+  }
+  @media (prefers-color-scheme: dark) {
+    .portfolio-media {
+      --shadow: rgba(0, 0, 0, 0.28);
+    }
+  }
 }
 
 .portfolio-card-sub {
