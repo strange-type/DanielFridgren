@@ -8,6 +8,7 @@ import Spacer from "../../components/Spacer.astro";
 import RssSubscribe from "../../components/layouts/RssSubscribe.astro";
 import LinkRows from "../../components/layouts/LinkRows.astro";
 import { formatDate } from "../../utils/date";
+import { responsiveImage } from "../../utils/images";
 
 const posts = (await getCollection("blog")) as CollectionEntry<"blog">[];
 const isDev = import.meta.env.DEV;
@@ -48,6 +49,9 @@ const visible = posts
               href: `/blog/${post.id}/`,
               title: post.data.title,
               text: post.data.description,
+              image: post.data.heroImage
+                ? responsiveImage(post.data.heroImage, "(max-width: 768px) 96px, 208px")
+                : undefined,
             }))}
           />
         </div>
