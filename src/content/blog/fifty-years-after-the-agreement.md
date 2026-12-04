@@ -45,7 +45,9 @@ For the first time in history, forced economic reforms targeted the world’s we
 
 Looking back, I find it remarkable how little human nature actually had to change. Nations still pursued their own interests, and corporations continued to seek profit. Only the underlying rules of the game changed.
 
-Many ecosystems once considered beyond recovery have slowly started to heal, and resource extraction has somewhat eased. This shift came at a heavy cost to those who thrived under the old economic order. Yet more people now enjoy a decent standard of living, while humanity's strain on the planet has shrunk. Looking back, the most surprising thing is that we once believed those two goals were completely incompatible.
+Many ecosystems once considered beyond recovery have slowly started to heal, and resource extraction has somewhat eased. This shift came at a heavy cost to those who thrived under the old economic order. Yet more people now enjoy a decent standard of living, while humanity's strain on the planet has shrunk. 
+
+Looking back, the most surprising thing is that we once believed those two goals were *completely* incompatible.
 
 *Miriam Rukwaro*<br>
 *University of Nairobi, August 2100*
