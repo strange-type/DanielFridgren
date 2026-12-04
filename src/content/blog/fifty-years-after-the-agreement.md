@@ -1,33 +1,40 @@
 ---
-title: "Fifty Years After the Agreement"
-description: "A fictional story from 2100 about how one significant agreement changed the terms of global trade, and with it humanity's environmental impact and the distribution of wealth."
-pubDate: "2026-12-04"
+title: '2100: Fifty Years After the Agreement'
+description: >-
+  A fictional story set in 2100 about a major trade agreement that reshaped
+  global trade, and with it humanity's environmental impact and the wealth
+  distribution.
+pubDate: 2026-12-04
 draft: false
-tags: ["speculative fiction", "economics", "geopolitics", "climate", "redistribution"]
-author: "Daniel Fridgren"
+author: Daniel Fridgren
+tags:
+  - speculative fiction
+  - economics
+  - geopolitics
+  - climate
+  - redistribution
 readingTime: 5
-heroImage: "/images/blog-images/fifty-years-after-the-agreement/fifty-years-after-the-agreement.jpg"
-heroImageCaption: "The Road Not Taken by Woody Harrington"
+heroImage: /images/blog-images/fifty-years-after-the-agreement/heroImage.jpg
+heroImageCaption: The Road Not Taken by Woody Harrington
 ---
-
 I am writing this in the year 2100, about 50 years after the signing of the Global Resource Agreement. Looking back, it is easy to describe this change as the result of humanity's growing awareness of the limitations of the planet. But then I would just join the choir of historians romanticizing the past. You see, the old world order did not change because it was perceived unjust or exploitative, but because it no longer served those who held the power to sustain it.
 
-No, we don't live in the just world envisioned by the original architects of the GRA, but neither do we live under the unbalanced material conditions of the old world. Fifty years of economic redistribution fundamentally changed the world order. Here is how it started.
+No, we don't live in the just world envisioned by the original architects of the Global Resource Agreement, but neither do we live under the unbalanced material conditions of the old world. Fifty years of economic redistribution fundamentally changed the world order. Here is how it started.
 
-2030-2045 was the beginning of the shift. A series of climate-related crises gradually put the global financial power structures out of balance: Water shortage, crop failures, global supply chain disruptions, and intensifying competition for strategic minerals made access to natural resources a critical geopolitical issue.
+**2030-2045** was the beginning of the shift. A series of climate-related crises gradually put the global financial power structures out of balance: Water shortage, crop failures, global supply chain disruptions, and intensifying competition for strategic minerals made access to natural resources a critical geopolitical issue.
 
-Several raw-material-producing nations began coordinating their trade terms. What started as small regional agreements grew into the Global Resource Alliance. Its core demand was simple: a larger share of the profits from natural resources had to go back to the regions where they were extracted. Established industrial nations pushed back. Sometimes with brute force. Yet as alternative suppliers dwindled and the cost of enforcing the old world order skyrocketed, their grip loosened and their bargaining power faded.
+Several raw-material-producing nations began coordinating their trade terms. What started as small regional agreements grew into the ***Global Resource Alliance***. Its core demand was simple: a larger share of the profits from natural resources had to go back to the regions where they were extracted. Established industrial nations pushed back. Sometimes with brute force. Yet as alternative suppliers dwindled and the cost of enforcing the old world order skyrocketed, their grip loosened and their bargaining power faded.
 
-I just have to clarify how difficult it is today, in 2100, to fully appreciate how threatening it was to the established industrial nations. Their wealth had for so long rested on principles with a fundamental financial asymmetry that was rarely questioned from within.
+I just have to pause here and clarify how difficult it is today, in 2100, to fully appreciate how *threatening* this was to the established industrial nations. Their wealth had for so long rested on principles with a fundamental financial asymmetry that was rarely questioned from within.
 
 For the first time in several generations, many of the world’s raw-material-producing nations possessed a powerful form of financial leverage. A shift in power from the structural adjustment programs of the late 1900s, when IMF and World Bank loans came at the cost of economic independence.
 
-After several years of negotiations, the Global Resource Agreement was signed during a UN summit in 2046. This established a new financial principle: companies were no longer allowed to profit by passing their environmental and social costs onto others. The Global Balance Fund was established to manage parts of these economic flows under a few key principles:
+After several years of negotiations, the Global Resource Agreement was signed during a UN summit in 2046. This established a new financial principle: companies were no longer allowed to profit by passing their environmental and social costs onto others. ***The Global Balance Fund*** was established to manage parts of these economic flows under a few key principles:
 
-1. Environmental cleanup: Businesses had to pay to repair or offset the environmental damage they caused.
-2. Local resource sharing: A share of the profits from natural resources went back to the regions where they were extracted.
-3. Global redistribution: Part of the revenue was distributed based on human need, regardless of national borders.
-4. Shared wealth: The fund gradually built up collective ownership of the world’s productive capital, with returns benefiting the global population.
+- **Environmental cleanup**: Businesses had to pay to repair or offset the environmental damage they caused.
+- **Local resource sharing**: A share of the profits from natural resources went back to the regions where they were extracted.
+- **Global redistribution**: Part of the revenue was distributed based on human need, regardless of national borders.
+- **Shared wealth**: The fund gradually built up collective ownership of the world’s productive capital, with returns benefiting the global population.
 
 As you can see, this was a tremendous shift. The wealthiest nations accepted the agreement in exchange for long-term security in terms of raw material supply and a return to more stable trade relations. They had to do what they could to protect their existing economic assets.
 
@@ -39,15 +46,15 @@ The obligation to account for ecological damage also began to reshape industrial
 
 As their economic power faded, formerly dominant nations pushed back against the agreement they once needed for security. They argued their past investments in technology and infrastructure had built modern global prosperity and deserved financial credit. Formerly indebted nations countered that if past investments earned future payouts, then historical exploitation and damaging debt programs had to be factored into the math, too.
 
-By this time, the Global Balance Fund had grown from a simple wealth-sharing body into a major force shaping global trade rules. And so, by 2080, the Global Balance Fund finally had the authority to set new rules for participation: countries with excessive resource consumption, concentrated wealth, or heavy environmental footprint had to reform their economies to keep full access to global trade
+**2070-2100:** By this time, the Global Balance Fund had grown from a simple wealth-sharing body into a major force shaping global trade rules. And so, by 2080, the Global Balance Fund finally had the authority to set new rules for participation: countries with excessive resource consumption, concentrated wealth, or heavy environmental footprint had to reform their economies to keep full access to global trade
 
 For the first time in history, forced economic reforms targeted the world’s wealthiest nations instead of the poorest. This sparked widespread political conflict. Citizens in formerly dominant countries were already struggling with declining wealth and lower living standards. Meanwhile, formerly indebted nations were divided over whether it was right to fix past injustices using the same heavy-handed tactics once used against them.
 
-Looking back, I find it remarkable how little human nature actually had to change. Nations still pursued their own interests, and corporations continued to seek profit. Only the underlying rules of the game changed.
+**Looking back at all these years**, I find it remarkable how little human nature actually changed. Nations still pursued their own interests, and corporations continued to seek profit. Only the underlying rules of the game changed.
 
-Many ecosystems once considered beyond recovery have slowly started to heal, and resource extraction has somewhat eased. This shift came at a heavy cost to those who thrived under the old economic order. Yet more people now enjoy a decent standard of living, while humanity's strain on the planet has shrunk. 
+Many ecosystems once considered beyond recovery have slowly started to heal, and resource extraction has somewhat eased. This shift came at a heavy cost to those who thrived under the old economic order.
 
-Looking back, the most surprising thing is that we once believed those two goals were *completely* incompatible.
+Yet as of now, more people on Earth now enjoy a decent standard of living, while humanity’s strain on the planet has shrunk. To me, the most surprising thing is that we once believed those two goals were *completely* incompatible.
 
 *Miriam Rukwaro*<br>
 *University of Nairobi, August 2100*
