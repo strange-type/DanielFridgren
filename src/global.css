@@ -183,7 +183,6 @@
   --color-fg: var(--color-black);
   --color-muted: var(--color-gray-700);
   --color-subtle: var(--color-gray-300);
-  --color-very-subtle: var(--color-gray-50);
   /* Between the subtle colour and the background: for lines that sit behind markers */
   --color-subtle-soft: color-mix(in srgb, var(--color-subtle) 55%, var(--color-bg));
   --svg-icon-filter: none;
@@ -197,7 +196,6 @@
     --color-muted: var(--color-gray-300);
     --color-orange-text: var(--color-orange-bright);
     --color-subtle: var(--color-gray-600);
-    --color-very-subtle: var(--color-gray-900);
     --svg-icon-filter: invert(1) hue-rotate(180deg);
   }
 }
@@ -666,16 +664,6 @@ picture {
   }
 }
 
-
-.divider {
-  height: 1px;
-  background: var(--color-very-subtle);
-  margin: var(--space-l) 0;
-  width: 100%;
-  max-width: 1200px;
-  margin-left: 0;
-  margin-right: auto;
-}
 
 blockquote {
   position: relative;

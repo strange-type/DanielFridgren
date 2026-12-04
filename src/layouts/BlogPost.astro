@@ -94,10 +94,7 @@ const { frontmatter, prev, next } = Astro.props;
               <slot />
             </section>
 
-            <footer class="blogpost-footer fadeup-st">
-              <p>Tags: {frontmatter.tags?.join(", ") ?? "—"}</p>
-            </footer>
-
+            <Spacer size="large" />
             <nav class="post-nav fadeup-st" aria-label="Post navigation">
               <div class="post-nav-alt-inline">
                 {prev && (
@@ -149,8 +146,6 @@ const { frontmatter, prev, next } = Astro.props;
             <section class="prose fadeup-st">
               <slot />
             </section>
-            <Spacer size="small" />
-            <div class="divider"></div>
             <Spacer size="large" />
             <nav class="fadeup-st" aria-label="Post navigation">
               <div class="post-nav-alt-inline">
@@ -263,12 +258,6 @@ const { frontmatter, prev, next } = Astro.props;
     color: var(--color-muted);
     font-size: var(--fs-sm);
     letter-spacing: 0.02em;
-  }
-
-  .blogpost-footer p {
-    margin-top: var(--space-xxl);
-    font-size: var(--fs-s);
-    color: var(--color-subtle);
   }
 
   /* Responsive adjustments */
