@@ -6,7 +6,7 @@ draft: false
 tags: ["speculative fiction", "economics", "geopolitics", "climate", "redistribution"]
 author: "Daniel Fridgren"
 readingTime: 5
-heroImage: "/images/blog-images/fifty-years-after-the-agreement.jpg"
+heroImage: "/images/blog-images/fifty-years-after-the-agreement/fifty-years-after-the-agreement.jpg"
 heroImageCaption: "The Road Not Taken by Woody Harrington"
 ---
 
