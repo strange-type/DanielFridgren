@@ -13,9 +13,10 @@ tags:
   - climate
   - redistribution
 readingTime: 10
+heroImage: /images/blog-images/fifty-years-of-redistribution/heroImage.jpg
 heroImageCaption: The Road Not Taken by Woody Harrington
 ---
-I am writing this in the year 2100, about 50 years after the signing of the Global Resource Agreement. Looking back, it is easy to describe this change as the result of humanity's growing awareness of the limitations of the planet. But then I would just join the choir of historians romanticizingthe past. You see, the old world order did not change because it was perceived unjust or exploitative, but because it no longer served those who held the power to sustain it.
+I am writing this in the year 2100, about 50 years after the signing of the Global Resource Agreement. Looking back, it is easy to describe this change as the result of humanity's growing awareness of the limitations of the planet. But then I would just join the choir of historians romanticizing the past. You see, the old world order did not change because it was perceived unjust or exploitative, but because it no longer served those who held the power to sustain it.
 
 No, we don't live in the just world envisioned by the original architects of the GRA, but neither do we live under the material conditions of the old world. Fifty years of economic redistribution fundamentally changed the world order and the material conditions of humanity. Here is how it started.
 
