@@ -76,18 +76,18 @@
     ],
     "useOriginal": true
   },
-  "/images/blog-images/fifty-years-after-the-agreement/heroImage.jpg": {
+  "/images/blog-images/fifty-years-of-redistribution/heroImage.jpg": {
     "hash": "94736ce07a8e",
     "width": 930,
     "height": 530,
     "variants": [
       {
         "width": 640,
-        "url": "/images/optimized/blog-images/fifty-years-after-the-agreement/heroImage-640.webp"
+        "url": "/images/optimized/blog-images/fifty-years-of-redistribution/heroImage-640.webp"
       },
       {
         "width": 930,
-        "url": "/images/optimized/blog-images/fifty-years-after-the-agreement/heroImage-930.webp"
+        "url": "/images/optimized/blog-images/fifty-years-of-redistribution/heroImage-930.webp"
       }
     ]
   },
