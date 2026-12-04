@@ -19,6 +19,8 @@ heroImageCaption: The Road Not Taken by Woody Harrington
 ---
 I am writing this in the year 2100, about 50 years after the signing of the Global Resource Agreement. Looking back, it is easy to describe this change as the result of humanity's growing awareness of the limitations of the planet. But then I would just join the choir of historians romanticizing the past. You see, the old world order did not change because it was perceived unjust or exploitative, but because it no longer served those who held the power to sustain it.
 
+> To me, the most surprising thing is that we once believed achieving a decent standard of living for more people and shrinking humanity's strain on the planet were completely incompatible.
+
 No, we don't live in the just world envisioned by the original architects of the Global Resource Agreement, but neither do we live under the unbalanced material conditions of the old world. Fifty years of economic redistribution fundamentally changed the world order. Here is how it started.
 
 **2030-2045** was the beginning of the shift. A series of climate-related crises gradually put the global financial power structures out of balance: Water shortage, crop failures, global supply chain disruptions, and intensifying competition for strategic minerals made access to natural resources a critical geopolitical issue.
