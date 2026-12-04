@@ -8,6 +8,7 @@ import WorkGrid from "../components/layouts/WorkGrid.astro";
 import LinkRows from "../components/layouts/LinkRows.astro";
 import { getCollection } from "astro:content";
 import { formatDate } from "../utils/date";
+import { responsiveImage } from "../utils/images";
 import fs from "fs";
 
 // gather SVG logos from public/images/logos at build time
@@ -176,6 +177,9 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 								href: `/blog/${post.id}/`,
 								title: post.data.title,
 								text: post.data.description,
+								image: post.data.heroImage
+									? responsiveImage(post.data.heroImage, "(max-width: 768px) 96px, 208px")
+									: undefined,
 							}))}
 						/>
 					</div>
