@@ -184,6 +184,8 @@
   --color-muted: var(--color-gray-700);
   --color-subtle: var(--color-gray-300);
   --color-very-subtle: var(--color-gray-50);
+  /* Between the subtle colour and the background: for lines that sit behind markers */
+  --color-subtle-soft: color-mix(in srgb, var(--color-subtle) 55%, var(--color-bg));
   --svg-icon-filter: none;
 }
 
@@ -959,7 +961,7 @@ mux-player {
   bottom: -90px;
   width: 2px;
   background: linear-gradient(to bottom,
-      var(--color-very-subtle) 80%,
+      var(--color-subtle-soft) 80%,
       transparent 92%);
 }
 
