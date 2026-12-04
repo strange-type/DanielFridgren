@@ -132,6 +132,7 @@ const { title, desc, type, coverImage } = Astro.props;
   import { initSmoothScroll } from "../scripts/smooth-scroll";
   import { initNavScrim } from "../scripts/nav-scrim";
   import { initMobileMenuLinks } from "../scripts/mobile-menu";
+  import { initLightbox } from "../scripts/lightbox";
 
   // Make GSAP globally available
   window.gsap = gsap;
@@ -159,6 +160,7 @@ const { title, desc, type, coverImage } = Astro.props;
     initNavbar();
     initNavScrim();
     initMobileMenuLinks();
+    initLightbox();
   }
 
   function closeMobileMenu() {
