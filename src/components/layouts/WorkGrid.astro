@@ -54,14 +54,16 @@ const placements = [
           style={`--col: ${place.col}; --offset: ${place.offset}`}
         >
           {image ? (
-            <figure class="portfolio-figure" data-reveal-image>
-              <img
-                {...image}
-                alt={p.title || ""}
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
+            <div class="portfolio-media">
+              <figure class="portfolio-figure" data-reveal-image>
+                <img
+                  {...image}
+                  alt={p.title || ""}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </figure>
+            </div>
           ) : null}
           <div class="portfolio-card-header">
             <div class="text portfolio-card-title">
@@ -86,6 +88,9 @@ const placements = [
   }
   /* Reserve the image space up front: lazy images otherwise grow the page after
      the scroll animations have measured it, and the reveal is skipped */
+  .work-grid .portfolio-media {
+    width: 100%;
+  }
   .work-grid .portfolio-figure {
     width: 100%;
     aspect-ratio: 16 / 9;
