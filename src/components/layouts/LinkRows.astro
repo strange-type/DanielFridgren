@@ -24,12 +24,14 @@ const { rows } = Astro.props;
           </span>
           <span class="link-row-main" style="--col: 3 / 13">
             <span class="link-row-body">
-              <span class="heading-sub-lg">{row.title}</span>
+              <span class="link-row-title">
+                <span class="heading-sub-lg">{row.title}</span>
+                <span class="link-row-arrow" aria-hidden="true" />
+              </span>
               {row.text ? (
                 <span class="text link-row-text">{row.text}</span>
               ) : null}
             </span>
-            <span class="link-row-arrow" aria-hidden="true"></span>
           </span>
         </a>
       </li>
@@ -74,6 +76,12 @@ const { rows } = Astro.props;
     color: var(--color-muted);
     max-width: 52ch;
   }
+  .link-row-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  /* Hidden until the row is hovered, then it slides in next to the title */
   .link-row-arrow {
     flex: none;
     width: var(--arrow-w);
@@ -81,13 +89,16 @@ const { rows } = Astro.props;
     background: currentColor;
     -webkit-mask: var(--arrow-mask) center / contain no-repeat;
     mask: var(--arrow-mask) center / contain no-repeat;
+    opacity: 0;
+    transform: translateX(calc(-1 * var(--space-xs)));
+    transition:
+      opacity 0.25s ease,
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.25s ease;
   }
   .link-row-label,
-  .link-row-body :is(.heading-sub-lg, .link-row-text),
-  .link-row-arrow {
-    transition:
-      color 0.25s ease,
-      transform 0.25s ease;
+  .link-row-body :is(.heading-sub-lg, .link-row-text) {
+    transition: color 0.25s ease;
   }
   @media (hover: hover) {
     /* The row takes the main colour on hover */
@@ -103,7 +114,8 @@ const { rows } = Astro.props;
     }
     .link-row:hover .link-row-arrow,
     .link-row:focus-visible .link-row-arrow {
-      transform: translateX(var(--space-2xs));
+      opacity: 1;
+      transform: none;
     }
   }
   @media (max-width: 768px) {
