@@ -666,56 +666,38 @@ picture {
 
 
 blockquote {
-  position: relative;
-  padding-inline: 0 1.75rem;
-  font-size: calc(var(--fs-md) * 1.15);
-  color: var(--color-muted);
+  margin: var(--space-xl) 0;
+  padding-left: var(--space-m);
+  border-left: 2px solid var(--color-orange);
+  font-size: var(--fs-md);
   line-height: var(--leading-snug);
-  margin: var(--space-xl) 0 var(--space-xl) 4rem;
+  color: var(--color-fg);
 }
 
-/* Decorative quotation mark placed via pseudo element so we can control size independently */
-blockquote::before {
-  content: "";
-  position: absolute;
-  left: -60px;
-  top: 0rem;
-  width: 70px;
-  height: 70px;
-  background-image: url('/images/quotation-marks.svg');
-  background-repeat: no-repeat;
-  background-size: contain;
-  background-position: center;
-  pointer-events: none;
-}
-
-blockquote {
-  padding-left: calc(48px + 0.5rem);
-}
-
+/* Attribution line, set like the section titles */
 blockquote em {
-  font-size: var(--fs-base);
-  color: var(--color-muted);
+  display: block;
+  margin-top: var(--space-s);
+  font-size: var(--fs-xs);
   font-style: normal;
   font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
 
+blockquote p {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+blockquote br {
+  display: none;
 }
 
 @media (max-width: 768px) {
   blockquote {
     font-size: var(--fs-base);
-    padding-left: 1.5rem;
-  }
-
-  blockquote em {
-    font-size: var(--fs-sm);
-  }
-
-  blockquote::before {
-    width: 50px;
-    height: 50px;
-    left: -50px;
-    top: 0rem;
   }
 }
 
