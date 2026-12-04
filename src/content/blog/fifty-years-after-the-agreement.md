@@ -23,7 +23,7 @@ No, we don't live in the just world envisioned by the original architects of the
 
 **2030-2045** was the beginning of the shift. A series of climate-related crises gradually put the global financial power structures out of balance: Water shortage, crop failures, global supply chain disruptions, and intensifying competition for strategic minerals made access to natural resources a critical geopolitical issue.
 
-Several raw-material-producing nations began coordinating their trade terms. What started as small regional agreements grew into the ***Global Resource Alliance***. Its core demand was simple: a larger share of the profits from natural resources had to go back to the regions where they were extracted. Established industrial nations pushed back. Sometimes with brute force. Yet as alternative suppliers dwindled and the cost of enforcing the old world order skyrocketed, their grip loosened and their bargaining power faded.
+Several raw-material-producing nations began coordinating their trade terms. What started as small regional agreements grew into the ***Global Resource Alliance***. Its core demand was simple: a larger share of the profits from natural resources had to go back to the regions where they were extracted. Established industrial nations pushed back, of course. Sometimes with military force. Yet as alternative resource supplies dwindled and the cost of enforcing the old world order skyrocketed, their bargaining power faded.
 
 I just have to pause here and clarify how difficult it is today, in 2100, to fully appreciate how *threatening* this was to the established industrial nations. Their wealth had for so long rested on principles with a fundamental financial asymmetry that was rarely questioned from within.
 
