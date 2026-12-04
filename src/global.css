@@ -665,16 +665,6 @@ picture {
 }
 
 
-.divider {
-  height: 1px;
-  background: var(--color-very-subtle);
-  margin: var(--space-l) 0;
-  width: 100%;
-  max-width: 1200px;
-  margin-left: 0;
-  margin-right: auto;
-}
-
 blockquote {
   position: relative;
   padding-inline: 0 1.75rem;
