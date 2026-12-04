@@ -891,21 +891,12 @@ mux-player {
   max-width: 48ch;
 }
 
-.portfolio-card-header:hover .portfolio-card-title,
-.portfolio-card-header:hover .portfolio-card-subtitle,
 .portfolio-item:hover .portfolio-card-title,
-.portfolio-item:hover .portfolio-card-subtitle {
-  color: var(--color-fg);
-}
-
-/* keyboard focus accessibility */
-.portfolio-card-header:focus-within .portfolio-card-title,
-.portfolio-card-header:focus-within .portfolio-card-subtitle,
 .portfolio-item:focus-within .portfolio-card-title,
+.portfolio-item:hover .portfolio-card-subtitle,
 .portfolio-item:focus-within .portfolio-card-subtitle {
-  color: var(--color-fg);
+  color: var(--color-orange-text);
 }
-
 
 .portfolio-card-sub {
   margin: 0;
