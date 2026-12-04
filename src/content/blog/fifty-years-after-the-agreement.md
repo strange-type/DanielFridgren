@@ -1,6 +1,6 @@
 ---
 title: "Fifty Years After the Agreement"
-description: "A look back from 2100 at how a resource agreement changed the terms of global trade, and why it had little to do with moral awakening."
+description: "A fictional story from 2100 about how one significant agreement changed the terms of global trade, and with it humanity's environmental impact and the distribution of wealth."
 pubDate: "2026-12-04"
 draft: false
 tags: ["speculative fiction", "economics", "geopolitics", "climate", "redistribution"]
