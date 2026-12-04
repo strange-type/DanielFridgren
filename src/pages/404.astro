@@ -9,7 +9,7 @@ import { responsiveImage } from "../utils/images";
 
 /** Thumbnail props for a hero image path, if it has one. */
 const thumb = (src?: string) =>
-  src ? responsiveImage(src, "(max-width: 768px) 96px, 208px") : undefined;
+  src ? responsiveImage(src, "(max-width: 768px) 100vw, 208px") : undefined;
 
 /** Essay shown as the writing teaser; falls back to the latest post if it is removed. */
 const FEATURED_POST = "the-fallacy-of-scalability";

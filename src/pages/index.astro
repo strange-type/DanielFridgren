@@ -178,7 +178,7 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 								title: post.data.title,
 								text: post.data.description,
 								image: post.data.heroImage
-									? responsiveImage(post.data.heroImage, "(max-width: 768px) 96px, 208px")
+									? responsiveImage(post.data.heroImage, "(max-width: 768px) 100vw, 208px")
 									: undefined,
 							}))}
 						/>
