@@ -31,7 +31,7 @@ It’s not always easy today to fully appreciate how *threatening* this was to t
 
 For the first time in several generations, many of the world’s raw-material-producing nations possessed a powerful form of financial leverage. A shift in power from the structural adjustment programs of the late 1900s, when IMF and World Bank loans came at the cost of economic independence.
 
-After several years of negotiations, the Global Resource Agreement was signed during a UN summit in 2046. I was eleven years old then and I remember my father waking us up, shouting “They have signed it!”. I didn’t understand the drama then. But from this point, companies were no longer allowed to profit by passing their environmental and social costs onto others. A quite big deal. And on the top of it all, ***The Global Balance Fund*** was established to manage some of these economic flows, based on these key principles:
+After several years of negotiations, the Global Resource Agreement was signed during a UN summit in 2046. I was eleven years old then and I remember my father waking us up, shouting “Wametia saini! They have signed it!”. I didn’t understand the drama then. But from this point, companies were no longer allowed to profit by passing their environmental and social costs onto others. A quite big deal. And on the top of it all, ***The Global Balance Fund*** was established to manage some of these economic flows, based on these key principles:
 
 - **Environmental cleanup**: Businesses had to pay to repair or offset the environmental damage they caused.
 - **Local resource sharing**: A share of the profits from natural resources went back to the regions where they were extracted.
