@@ -53,7 +53,7 @@ For the first time in history, forced economic reforms targeted the world’s we
 
 **Looking back at all these years**, I find it remarkable how little human nature actually changed. Nations still pursued their own interests, and corporations continued to seek profit. Greed and competition are still strong driving forces.
 
-But many ecosystems once considered beyond recovery have slowly started to heal, and the resource extraction has somewhat eased. But it came at a heavy cost to those who thrived under the old economic order in what they used to call the “West” and China. At least we can still drink coffee, because it was a close one.
+But many ecosystems once considered beyond recovery have slowly started to heal, and the resource extraction has somewhat eased. But it came at a heavy cost to those who thrived under the old economic order in what they used to call the “West” and China. At least we can still drink coffee, because it was a close call.
 
 But as of now, more people on Earth now enjoy a decent standard of living, while humanity’s strain on the planet has shrunk. To me, the most surprising thing is that we once believed those two goals were *completely* incompatible.
 
