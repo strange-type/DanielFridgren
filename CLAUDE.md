@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a personal website built with Astro, TypeScript, and MDX. The site features a blog, work/case studies portfolio, and contact functionality. It's deployed on Netlify with serverless functions.
 
-**Tech Stack**: Astro 7, TypeScript (strict mode), MDX, React components
+**Tech Stack**: Astro 7, TypeScript (strict mode), MDX
 **Package Manager**: pnpm 10.28.1+
 **Site URL**: https://fridgren.se
 
@@ -74,18 +74,9 @@ Netlify functions in `netlify/functions/`:
    - Validates name (2 to 100 chars), email format, message (10 to 5000 chars); user input is HTML-escaped in the email
    - Environment variables: `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, `CONTACT_EMAIL`, `TURNSTILE_SECRET_KEY` (server) and `PUBLIC_TURNSTILE_SITE_KEY` (build time, public). Without the secret the captcha check is skipped with a warning; without the site key the widget is not rendered
 
-### Keystatic CMS
+### Editing content
 
-Blog posts can be edited at `/keystatic/` (configured in `keystatic.config.ts`, blog collection only).
-
-- **Dev**: local storage, writes straight to `src/content/blog/`
-- **Production**: GitHub storage. Each save is a commit to the branch selected in the Keystatic branch picker, which is `main` by default, so saving a published post deploys it as soon as Netlify has built. To review first, create a branch in the picker (prefixed `content/`, set by `branchPrefix`) and open a PR from it. With branch protection requiring PRs on `main`, saves to `main` are blocked and branches become the only route. Access is limited to GitHub users with write access to the repo
-- New posts start as `draft: true`
-- Posts are `.md` (Markdoc field with `extension: 'md'`), so no MDX/JS can be authored through the UI
-- `/keystatic/` and `/api/keystatic/` are server routes (`@astrojs/netlify` adapter), disallowed in robots.txt and excluded from the sitemap; the rest of the site stays static
-- `/edit` redirects (302, in `netlify.toml`) to `/keystatic/`. The Keystatic path is hardcoded in its client code and cannot be moved
-- `trailingSlash` is `"ignore"` because Keystatic calls its API without a trailing slash
-- Environment variables (Netlify, from the Keystatic GitHub App): `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` (random 32+ chars), `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`
+Blog posts and case studies are plain files in `src/content/`. `main` is protected by the ruleset "Protect Main" (pull request and passing Build check required), so every edit goes through a branch and a PR, including edits made in the GitHub web editor or the mobile app. New posts start as `draft: true`. Keystatic was removed; the site is fully static.
 
 ### Integrations
 
@@ -94,7 +85,6 @@ Configured in `astro.config.mjs`:
 - `astro-robots`: robots.txt generation
 - `astro-llms-generate`: LLM-powered content generation
 - `astro-icon`: Icon system using Iconify (@iconify-json/heroicons, @iconify-json/mdi)
-- `@astrojs/react`: React component support
 
 ### Key Dependencies
 
@@ -106,8 +96,6 @@ Configured in `astro.config.mjs`:
 ### TypeScript Configuration
 
 - Extends `astro/tsconfigs/strict` (strict type checking)
-- JSX configured for React: `"jsx": "react-jsx"`, `"jsxImportSource": "react"`
-- Types from `@astrojs/react` included
 - Excludes `dist` and `node_modules`
 
 ### Build & Deployment
@@ -147,7 +135,7 @@ The site uses **custom CSS with design tokens** (CSS custom properties), not Tai
 
 - Put originals in `public/images/`. `pnpm dev` and `pnpm build` run `scripts/optimize-images.mjs` first, and `pnpm images` runs it alone. It writes WebP versions at several widths to `public/images/optimized/` and the list `src/data/image-manifest.json`, skips unchanged images by content hash and removes variants whose original is gone. Commit the originals, the optimised folder and the manifest. Full routine in `docs/bilder.md` (Swedish).
 - Render images with `responsiveImage(src, sizes)` from `src/utils/images.ts` (spread it on an `<img>`), which builds `srcset`, `sizes` and dimensions. Frontmatter keeps the original path (it is also used for social previews). Images written directly in markdown point at an optimized file by hand.
-- Blog hero images uploaded through Keystatic land in `public/images/blog-images` and are optimised at the next build, so no manual step is needed.
+- Blog hero images placed in `public/images/blog-images` are optimised at the next build, so no manual step is needed.
 
 ## Code Style
 
@@ -166,5 +154,4 @@ The site uses **custom CSS with design tokens** (CSS custom properties), not Tai
 1. **Content authoring**: All blog posts and case studies use MDX format with validated frontmatter schemas
 2. **Dynamic routes**: Use `[slug].astro` pattern for blog and work pages
 3. **SEO**: Use the `src/components/seo.astro` component consistently across pages
-4. **React components**: Supported via @astrojs/react integration when needed
-5. **Icons**: Use astro-icon with Iconify icon sets (heroicons and mdi available)
+4. **Icons**: Use astro-icon with Iconify icon sets (heroicons and mdi available)

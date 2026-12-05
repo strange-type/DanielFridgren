@@ -4,7 +4,7 @@ Så hanteras bilder på sajten. Originalen ligger i `public/images/`, och ett sk
 
 ## Det som sker av sig självt
 
-`pnpm dev` och `pnpm build` kör `scripts/optimize-images.mjs` först. Det gäller även Netlify, så en bild som laddats upp i Keystatic (hamnar i `public/images/blog-images/`) får sina varianter vid nästa bygge.
+`pnpm dev` och `pnpm build` kör `scripts/optimize-images.mjs` först. Det gäller även Netlify, så en bild som lagts i `public/images/blog-images/` får sina varianter vid nästa bygge.
 
 Skriptet:
 
