@@ -9,7 +9,6 @@ My personal website built with Astro, featuring a blog, case studies portfolio, 
 - **Astro 5.16+** - Static site generator with content collections
 - **TypeScript** - Strict mode enabled
 - **MDX** - Content with frontmatter validation (Zod schemas)
-- **React** - Component support via @astrojs/react
 - **Custom CSS** - Design tokens and CSS custom properties (no Tailwind)
 - **GSAP 3.13** - Scroll animations with ScrollTrigger
 - **Mux** - Video playback

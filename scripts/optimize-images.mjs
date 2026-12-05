@@ -5,7 +5,7 @@
  * The originals stay where they are (and keep being used for social previews).
  *
  * It runs by itself before `pnpm dev` and `pnpm build`, so an image added through
- * Keystatic or by hand is picked up on the next start or deploy. To run it alone:
+ * hand is picked up on the next start or deploy. To run it alone:
  *
  *   pnpm images
  *

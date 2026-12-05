@@ -10,7 +10,7 @@ const toBoolean = z.preprocess((val) => {
     return val;
 }, z.boolean());
 
-/** Keystatic writes dates unquoted, which YAML parses as Date objects; convert back to YYYY-MM-DD. */
+/** Unquoted dates in frontmatter are parsed by YAML as Date objects; convert back to YYYY-MM-DD. */
 const toDateString = (val: unknown) =>
     val instanceof Date ? val.toISOString().slice(0, 10) : val;
 
