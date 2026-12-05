@@ -25,22 +25,19 @@ No, we don't live in the just world envisioned by the original architects of the
 
 **2030-2045** was the beginning of the shift. A series of climate-related crises gradually put the global financial power structures out of balance: Water shortage, crop failures, global supply chain disruptions, and intensifying competition for strategic minerals made access to natural resources a critical geopolitical issue.
 
-Several raw-material-producing nations began coordinating their trade terms. What started as small regional agreements grew into the ***Global Resource Alliance***. Its core demand was simple: a larger share of the profits from natural resources had to go back to the regions where they were extracted. Established industrial nations pushed back. Sometimes with brute force. Yet as alternative suppliers dwindled and the cost of enforcing the old world order skyrocketed, their grip loosened and their bargaining power faded.
+Several raw-material-producing nations began coordinating their trade terms. What started as small regional agreements grew into the ***Global Resource Alliance***. Its core demand was simple: a larger share of the profits from natural resources had to go back to the regions where they were extracted. Established industrial nations pushed back. Sometimes with brute force. Yet as alternative resource supply dwindled and the cost of enforcing the old world order skyrocketed, their bargaining power faded.
 
-I just have to pause here and clarify how difficult it is today, in 2100, to fully appreciate how *threatening* this was to the established industrial nations. Their wealth had for so long rested on principles with a fundamental financial asymmetry that was rarely questioned from within.
+It is difficult today to fully appreciate how *threatening* this was to the established industrial nations. Their wealth had for so long rested on principles with a fundamental financial asymmetry that was rarely questioned.
 
 For the first time in several generations, many of the world’s raw-material-producing nations possessed a powerful form of financial leverage. A shift in power from the structural adjustment programs of the late 1900s, when IMF and World Bank loans came at the cost of economic independence.
 
-After several years of negotiations, the Global Resource Agreement was signed during a UN summit in 2046. This established a new financial principle: companies were no longer allowed to profit by passing their environmental and social costs onto others. ***The Global Balance Fund*** was established to manage parts of these economic flows under a few key principles:
+After several years of negotiations, the Global Resource Agreement was signed during a UN summit in 2046. This established a new financial principle: companies were no longer allowed to profit by passing their environmental and social costs onto others. ***The Global Balance Fund*** was established to manage some of these economic flows, based on a few key principles:
 
 - **Environmental cleanup**: Businesses had to pay to repair or offset the environmental damage they caused.
 - **Local resource sharing**: A share of the profits from natural resources went back to the regions where they were extracted.
-- **Global redistribution**: Part of the revenue was distributed based on human need, regardless of national borders.
-- **Shared wealth**: The fund gradually built up collective ownership of the world’s productive capital, with returns benefiting the global population.
+- **Global redistribution**: The fund gradually built up collective ownership of the world’s productive capital, with returns distributed to the global population based on human need.
 
-As you can see, this was a tremendous shift. The wealthiest nations accepted the agreement in exchange for long-term security in terms of raw material supply and a return to more stable trade relations. They had to do what they could to protect their existing economic assets.
-
-It is important to note that the agreement was a compromise between actors whose economic and security interests had become increasingly intertwined. It had little to do with a shared moral conviction.
+The wealthiest nations barely accepted the agreement. When they finally did so, it was done in exchange for long-term security in terms of raw material supply and a return to more stable trade relations. They had to do what they could to protect their existing assets. The whole agreement was a compromise. It had little to do with a shared moral conviction.
 
 Over the following decades, the economic landscape changed. Nations that had historically exported raw materials increasingly developed their own industries and public infrastructure. Migration patterns changed and the location of birth slowly became less of a factor in determining someone’s prospects of having a good life.
 
