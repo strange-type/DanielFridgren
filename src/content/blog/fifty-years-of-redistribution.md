@@ -27,7 +27,7 @@ No, we don't live in the just world envisioned by the original architects of the
 
 And in the midst of it all several raw-material-producing nations began coordinating their trade terms and it grew into the ***Global Resource Alliance***. Their core demand was that a larger share of the profits from natural resources had to go back to the regions where they were extracted. Established industrial nations pushed back, of course. Sometimes with brute force. But alternative resource supply dwindled, the cost of enforcing the old world order skyrocketed, and so their bargaining power faded.
 
-It’s not always easy today to fully appreciate how *threatening* this was to the established industrial nations. Their wealth had so long rested on principles with a fundamental financial asymmetry that was rarely questioned.
+It’s not always easy today to fully appreciate how *threatening* this was to the established industrial nations. Their wealth had soo long rested on principles with a fundamental financial asymmetry that was rarely questioned.
 
 For the first time in several generations, many of the world’s raw-material-producing nations possessed a powerful form of financial leverage. A shift in power from the structural adjustment programs of the late 1900s, when IMF and World Bank loans came at the cost of economic independence.
 
@@ -41,7 +41,7 @@ The wealthiest nations barely accepted the agreement. When they finally did so, 
 
 Over the following decades, the economic landscape changed. Nations that had historically exported raw materials increasingly developed their own industries and public infrastructure. Migration patterns changed and the location of birth slowly became less of a factor in determining someone’s prospects of having a good life.
 
-The obligation to account for ecological damage also began to reshape industrial production. Things like product longevity, repairability and resource efficiency were no longer off the table but a matter of economic competitiveness. When I was a child handhelds were of no use after ten years, I think. Feels so strange today, such a waste.
+The obligation to account for ecological damage also began to reshape industrial production. Things like product longevity, repairability and resource efficiency were no longer off the table but a matter of economic competitiveness. When I was a child handhelds were of no use after ten years, I think. Feels soo strange today, such a waste.
 
 As their economic power faded, formerly dominant nations pushed back against the agreement they once needed for security. They argued their past investments in technology and infrastructure had built modern global prosperity and deserved financial credit. Formerly indebted nations countered that if past investments earned future payouts, then historical exploitation and damaging debt programs had to be factored into the math, too.
 
