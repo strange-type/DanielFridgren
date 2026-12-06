@@ -33,7 +33,7 @@ Note: `pnpm build` runs three steps: (1) `scripts/optimize-images.mjs`, (2) `ast
 The site uses Astro's content collections system defined in `src/content/config.ts`:
 
 - **blog** collection: Blog posts in `src/content/blog/`
-  - Schema includes: title, description, pubDate, tags, draft, author, readingTime, heroImage, heroImageCaption
+  - Schema includes: title, description, shareDescription (optional, shorter text for search results and link previews), pubDate, tags, draft, author, readingTime, heroImage, heroImageCaption
   - Draft posts are supported via `draft: true` frontmatter
 
 - **work** collection: Portfolio/case studies in `src/content/work/`

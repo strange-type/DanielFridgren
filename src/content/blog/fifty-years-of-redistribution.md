@@ -6,6 +6,9 @@ description: >-
   happen on a national level, trade rules might do what governments never will.
   Here is a fictional story set in 2100 about how new incentives can come
   about, forcing trade away from endless growth and inequality.
+shareDescription: >-
+  What if trade rules did what governments never will? A fictional story from
+  2100 about a global fund that pushes trade away from endless growth.
 pubDate: 2026-12-04
 draft: false
 author: Daniel Fridgren
