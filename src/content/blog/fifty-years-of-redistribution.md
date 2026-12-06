@@ -1,9 +1,14 @@
 ---
 title: Fifty Years of Redistribution
 description: >-
-  A fictional story set in 2100 about a major trade agreement that reshaped
-  global trade, and with it humanity's environmental impact and the wealth
-  distribution.
+  I was thinking about how a new global fund could offset today's growing
+  inequality and environmental destruction. Even if voluntary degrowth won't
+  happen on a national level, trade rules might do what governments never will.
+  Here is a fictional story set in 2100 about how new incentives can come
+  about, forcing trade away from endless growth and inequality.
+shareDescription: >-
+  What if trade rules did what governments never will? A fictional story from
+  2100 about a global fund that pushes trade away from endless growth.
 pubDate: 2026-12-04
 draft: false
 author: Daniel Fridgren

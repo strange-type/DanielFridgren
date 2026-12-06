@@ -19,6 +19,8 @@ const blogCollection = defineCollection({
     schema: z.object({
         title: z.string(),
         description: z.string().optional(),
+        /** Shorter text for search results and link previews; falls back to description. */
+        shareDescription: z.string().optional(),
         pubDate: z.preprocess(toDateString, z.string()),
         tags: z.array(z.string()).optional(),
         draft: toBoolean.optional(),
