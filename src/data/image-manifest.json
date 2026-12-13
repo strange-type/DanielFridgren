@@ -64,6 +64,25 @@
       }
     ]
   },
+  "/images/blog-images/circling-the-average/heroImage.jpg": {
+    "hash": "ae1880998afb",
+    "width": 1148,
+    "height": 1157,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/blog-images/circling-the-average/heroImage-640.webp"
+      },
+      {
+        "width": 1024,
+        "url": "/images/optimized/blog-images/circling-the-average/heroImage-1024.webp"
+      },
+      {
+        "width": 1148,
+        "url": "/images/optimized/blog-images/circling-the-average/heroImage-1148.webp"
+      }
+    ]
+  },
   "/images/blog-images/dolphin-embassy-ant-farm.jpg": {
     "hash": "a77943079650",
     "width": 800,
