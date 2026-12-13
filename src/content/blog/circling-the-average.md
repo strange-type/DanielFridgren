@@ -26,6 +26,6 @@ It makes us take leaps that are improbable and we can also intuitively sense whi
 
 Being a curious nerd I’ve been using AI a lot. And it’s useful for sure, for lots of things like exploring unfamiliar fields, or as a coding partner in prototyping work (and also in crafting functional apps), to name a few.
 
-But agility and efficiency don’t matter very much if you’re running around in circles in the middle of normal distributions. And I feel that the more I let LLMs shape my thinking, the more conventional it becomes.
+But agility and efficiency don’t matter very much if you’re running around in ~~circles~~ the middle of normal distributions. And I feel that the more I let LLMs shape my thinking, the more conventional it becomes.
 
 End of rant.
