@@ -2,8 +2,8 @@
 import Layout from "../layouts/Layout.astro";
 import Seo from "../components/seo.astro";
 import PageWrapper from "../components/layouts/PageWrapper.astro";
-import Spacer from "../components/Spacer.astro";
 import LinkRows from "../components/layouts/LinkRows.astro";
+import HeroSphere from "../components/ascii/HeroSphere.astro";
 import { getCollection } from "astro:content";
 import { responsiveImage } from "../utils/images";
 
@@ -51,7 +51,7 @@ const rows = [
     description="The page you're looking for doesn't exist or has been moved."
   />
   <PageWrapper>
-    <Spacer size="xl" />
+    <HeroSphere id="not-found" shape="404" />
     <h1 class="nf-title" data-split>This is not<br />the page.</h1>
 
     <div class="grid-12">

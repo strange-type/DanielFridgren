@@ -1,9 +1,16 @@
 ---
 /** Full-height hero with the glyph sphere centred behind the slotted heading */
+interface Props {
+  id?: string;
+  /** A word drawn in glyphs in place of the sphere, in a lower hero */
+  shape?: string;
+}
+
+const { id = "about", shape } = Astro.props;
 ---
 
-<section id="about" class="hero-sphere">
-  <canvas class="hero-field" data-ascii="hero" aria-hidden="true"></canvas>
+<section id={id} class:list={["hero-sphere", { "hero-sphere--word": shape }]}>
+  <canvas class="hero-field" data-ascii="hero" data-shape={shape} aria-hidden="true"></canvas>
   <div class="hero-inner">
     <div class="hero-art" data-ascii-art>
       <slot name="heading" />
@@ -53,6 +60,9 @@
     -webkit-touch-callout: none;
     touch-action: pan-y;
   }
+  .hero-sphere--word .hero-art {
+    height: max(22rem, 62svh);
+  }
   .hero-cue {
     position: absolute;
     top: 0;
@@ -91,6 +101,9 @@
     }
     .hero-art {
       height: max(26rem, 78svh);
+    }
+    .hero-sphere--word .hero-art {
+      height: max(18rem, 50svh);
     }
   }
   @media (max-width: 576px) {

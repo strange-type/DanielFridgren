@@ -35,6 +35,10 @@ const OCTAVES: [number, number][] = [
 const CHARGE_S = 0.9;
 const RIPPLE_S = 1.8;
 const RIPPLE_REACH = 1.7;
+/** Time for a word to build itself up again after a burst */
+const REGROW_MS = 1800;
+/** Glyphs for a word, from faint to dense */
+const WORD_RAMP = "·+*#@";
 
 /** Colours read from CSS for one canvas */
 interface Palette {
@@ -67,6 +71,8 @@ interface Touch {
   /** Time of the last burst, and the strength of one still to be spawned */
   burst: number;
   pending: number;
+  /** How long after a burst the hero keeps animating, in ms (a word builds itself up again) */
+  regrow: number;
   particles: Particle[];
   spin: number;
   angle: number;
@@ -122,6 +128,9 @@ interface Surface {
   back: HTMLCanvasElement | null;
   touch: Touch | null;
   lastRegion: [number, number, number, number] | null;
+  /** Word drawn in place of the sphere (data-shape), and its coverage per cell */
+  word: string;
+  mask: Float32Array | null;
 }
 
 /** Hash of three integers to a number in [0, 1) */
@@ -246,6 +255,7 @@ function resize(s: Surface): void {
   s.dirty = false;
   s.drawn = false;
   s.lastRegion = null;
+  s.mask = null;
 
   if (s.kind === "seam") {
     s.flipWithin = new Float32Array(n);
@@ -422,6 +432,43 @@ function sphere(nx: number, ny: number, angle: number): number {
   return Math.min(1, 0.1 + 0.6 * light + 0.4 * grid * (0.35 + 0.65 * light));
 }
 
+/** Box of the hero art in device pixels, relative to the canvas */
+function artBox(s: Surface): { x: number; y: number; w: number; h: number } | null {
+  if (!s.art) return null;
+  const cr = s.el.getBoundingClientRect();
+  const ar = s.art.getBoundingClientRect();
+  return { x: (ar.left - cr.left) * s.dpr, y: (ar.top - cr.top) * s.dpr, w: ar.width * s.dpr, h: ar.height * s.dpr };
+}
+
+/** How much of each cell the word covers, from the site font drawn as large as the art allows */
+function wordMask(s: Surface): Float32Array {
+  const mask = new Float32Array(s.cols * s.rows);
+  const art = artBox(s);
+  if (!art) return mask;
+  const cellW = s.xs[1] - s.xs[0];
+  const off = document.createElement("canvas");
+  off.width = s.cols;
+  off.height = s.rows;
+  const octx = off.getContext("2d", { willReadFrequently: true });
+  if (!octx) return mask;
+  const family = getComputedStyle(document.body).fontFamily;
+  octx.scale(1 / cellW, 1 / s.cellH);
+  octx.font = `500 100px ${family}`;
+  const m = octx.measureText(s.word);
+  const inkH = (m.actualBoundingBoxAscent || 72) + (m.actualBoundingBoxDescent || 0);
+  const size = 100 * Math.min((art.h * 0.62) / inkH, (art.w * 0.92) / Math.max(1, m.width));
+  octx.font = `500 ${size}px ${family}`;
+  octx.textAlign = "center";
+  octx.textBaseline = "alphabetic";
+  const asc = (m.actualBoundingBoxAscent || 72) * (size / 100);
+  const desc = (m.actualBoundingBoxDescent || 0) * (size / 100);
+  octx.fillStyle = "#000";
+  octx.fillText(s.word, art.x + art.w / 2, art.y + art.h / 2 + (asc - desc) / 2);
+  const data = octx.getImageData(0, 0, s.cols, s.rows).data;
+  for (let i = 0; i < mask.length; i++) mask[i] = data[i * 4 + 3] / 255;
+  return mask;
+}
+
 /** Centre and radius of the sphere in device pixels */
 function sphereBox(s: Surface): { cx: number; cy: number; radius: number } | null {
   if (!s.art) return null;
@@ -466,6 +513,31 @@ function spawnBurst(s: Surface, t: Touch, box: { cx: number; cy: number; radius:
   const k = t.pending;
   t.pending = 0;
   const want = Math.round(380 + 720 * k);
+  if (s.mask) {
+    const cells: number[] = [];
+    s.mask.forEach((v, i) => { if (v > 0.35) cells.push(i); });
+    const cellW = s.xs[1] - s.xs[0];
+    for (let n = 0; n < Math.round(want * 1.4) && cells.length; n++) {
+      const i = cells[Math.floor(Math.random() * cells.length)];
+      const x = (i % s.cols + 0.5) * cellW;
+      const y = (Math.floor(i / s.cols) + 0.5) * s.cellH;
+      const dx = (x - box.cx) / box.radius;
+      const dy = (y - box.cy) / box.radius;
+      const d = Math.hypot(dx, dy) || 1;
+      const a = Math.atan2(dy, dx) + 0.5 * (Math.random() - 0.5);
+      const speed = box.radius * (0.5 + 1.6 * Math.random()) * (0.5 + 0.6 * Math.min(1.5, d)) * (0.6 + 0.6 * k);
+      t.particles.push({
+        x, y,
+        vx: Math.cos(a) * speed,
+        vy: Math.sin(a) * speed - box.radius * 0.4 * Math.random(),
+        age: 0,
+        life: 0.8 + 1.1 * Math.random(),
+        ch: ATLAS[Math.floor(Math.random() * ATLAS.length)],
+        hot: Math.random() < 0.07,
+      });
+    }
+    return;
+  }
   for (let tries = 0, n = 0; n < want && tries < want * 4; tries++) {
     const a = Math.random() * Math.PI * 2;
     const d = Math.sqrt(Math.random());
@@ -493,24 +565,31 @@ function spawnBurst(s: Surface, t: Touch, box: { cx: number; cy: number; radius:
 /** True while the hero needs a new frame every animation frame */
 function touchBusy(t: Touch | null): boolean {
   return !!t && (t.influence > 0.01 || t.charge > 0.01 || t.ripples.length > 0 || t.spin > 0.13 ||
-    t.particles.length > 0 || t.pending > 0 || performance.now() - t.burst < 300);
+    t.particles.length > 0 || t.pending > 0 || performance.now() - t.burst < t.regrow);
 }
 
 /** Draws the hero sphere over the cached field, touching only the cells it covers */
 function drawHero(s: Surface, now: number, reveal: number): void {
   const { ctx, colors, cols, rows, xs, cellH } = s;
-  const box = sphereBox(s);
+  if (s.word && !s.mask) s.mask = wordMask(s);
+  const mask = s.mask;
+  const art = mask ? artBox(s) : null;
+  const box = art ? { cx: art.x + art.w / 2, cy: art.y + art.h / 2, radius: Math.min(art.w, art.h) * 0.42 } : sphereBox(s);
   if (!s.back || !box) return;
   const t = s.touch;
   const ripples = t?.ripples ?? [];
   if (t && t.pending > 0) spawnBurst(s, t, box);
   const flying = !!t && t.particles.length > 0;
   const reach = box.radius * (ripples.length ? RIPPLE_REACH : 1.02);
+  const reachX = art ? art.w / 2 : reach;
+  const reachY = art ? art.h / 2 : reach;
 
-  const c0 = Math.max(0, Math.floor((box.cx - reach) / (xs[1] - xs[0])));
-  const c1 = Math.min(cols - 1, Math.ceil((box.cx + reach) / (xs[1] - xs[0])));
-  const r0 = Math.max(0, Math.floor((box.cy - reach) / cellH));
-  const r1 = Math.min(rows - 1, Math.ceil((box.cy + reach) / cellH));
+  const c0 = Math.max(0, Math.floor((box.cx - reachX) / (xs[1] - xs[0])));
+  const c1 = Math.min(cols - 1, Math.ceil((box.cx + reachX) / (xs[1] - xs[0])));
+  const r0 = Math.max(0, Math.floor((box.cy - reachY) / cellH));
+  const r1 = Math.min(rows - 1, Math.ceil((box.cy + reachY) / cellH));
+  // A word builds itself up again after a burst, cell by cell
+  const since = t ? (now - t.burst) / REGROW_MS : 1;
 
   const region: [number, number, number, number] = flying ? [0, 0, cols - 1, rows - 1] : [c0, r0, c1, r1];
   const last = s.lastRegion;
@@ -550,13 +629,22 @@ function drawHero(s: Surface, now: number, reveal: number): void {
       const dist = Math.sqrt(nx * nx + ny * ny);
       let wave = 0;
       for (const v of waves) wave = Math.max(wave, v.k * (1 - ramp(0, 0.26, Math.abs(dist - v.at))));
-      const b = sphere(nx, ny, angle);
+      let b: number;
+      if (mask) {
+        const m = mask[r * cols + c];
+        const sweep = 0.5 + 0.5 * Math.sin(c * 0.08 + r * 0.22 - angle * 4);
+        const back = since < 1 ? ramp(0, 1, (since - 0.22) * 1.9 - hash(c, r, 9) * 0.5) : 1;
+        b = m > 0.04 ? m * (0.6 + 0.4 * sweep) * back : 0;
+      } else {
+        b = sphere(nx, ny, angle);
+      }
       if (b <= 0.02 && wave <= 0.02) continue;
 
       const ph = s.phase[r * cols + c];
-      let ch = PHRASE[(c + offset) % PHRASE.length];
+      // A word is drawn with dense glyphs so it reads at a glance; the sphere uses the phrase
+      let ch = mask ? WORD_RAMP[Math.min(WORD_RAMP.length - 1, Math.floor(b * WORD_RAMP.length))] : PHRASE[(c + offset) % PHRASE.length];
       const shown = Math.min(1, Math.max(0, reveal * 1.4 - hash(c, r, 1) * 0.4 - (ny + 1) * 0.3));
-      let a = base + (0.6 - base) * b * shown;
+      let a = mask ? (0.3 + 0.65 * b) * shown : base + (0.6 - base) * b * shown;
       let scramble = ph > 0 && hash(c, r, ph) > 0.55 ? 1 : 0;
 
       if (hover > 0.01 && b > 0) {
@@ -614,7 +702,7 @@ function bindTouch(s: Surface, onWake: () => void): () => void {
     inside: false, influence: 0,
     holding: false, charged: false, charge: 0,
     ripples: [], spin: 0.12, angle: 0,
-    burst: -1e9, pending: 0, particles: [],
+    burst: -1e9, pending: 0, particles: [], regrow: s.word ? REGROW_MS + 400 : 300,
   };
   s.touch = t;
   const cue = s.cue;
@@ -732,6 +820,7 @@ export function initAsciiField(): void {
       art: kind === "hero" ? (section?.querySelector<HTMLElement>("[data-ascii-art]") ?? null) : null,
       cue: kind === "hero" ? (section?.querySelector<HTMLElement>("[data-ascii-cue]") ?? null) : null,
       back: null, touch: null, lastRegion: null,
+      word: kind === "hero" ? (el.dataset.shape ?? "") : "", mask: null,
     });
   });
 
