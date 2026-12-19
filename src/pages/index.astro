@@ -6,6 +6,9 @@ import PageWrapper from "../components/layouts/PageWrapper.astro";
 import ContactSection from "../components/layouts/ContactSection.astro";
 import WorkGrid from "../components/layouts/WorkGrid.astro";
 import LinkRows from "../components/layouts/LinkRows.astro";
+import HeroSphere from "../components/ascii/HeroSphere.astro";
+import Band from "../components/ascii/Band.astro";
+import FilmCard from "../components/FilmCard.astro";
 import { getCollection } from "astro:content";
 import { formatDate } from "../utils/date";
 import { responsiveImage } from "../utils/images";
@@ -54,9 +57,6 @@ const allBlogPosts = (await getCollection("blog"))
 const featuredPosts = allBlogPosts.slice(0, 2);
 ---
 
-<script>
-	import "@mux/mux-player";
-</script>
 
 <Layout>
 		<Seo
@@ -100,24 +100,17 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 	})} />
 
 	<PageWrapper>
-			<section id="hero" class="section-hero full-bleed">
-				<mux-player
-					playback-id="heEyyMTCGulT0201qoOrDX4sj4mi6Kvw7Kc8ryw7MbviY"
-					accent-color="var(--color-yellow)"
-					thumbnail-time="2"
-					loop="true"
-					autoplay="any"></mux-player>
-				<Spacer size="large" />
-			</section>
-
-			<section id="about" class="section section-index">
-				<div class="rule" data-rule></div>
-				<p class="index-label fadeup-st"><span>01</span>UX and service design</p>
+			<Spacer size="xl" />
+			<HeroSphere>
+				<Fragment slot="label">
+					<div class="rule" data-rule></div>
+					<p class="index-label fadeup-st"><span>01</span>UX and service design</p>
+				</Fragment>
+				<h1 slot="heading" class="display hero-display" data-split>
+					Design the whole,<br />not just the screen
+				</h1>
 				<div class="grid-12">
-					<h1 class="display" data-split style="--col: 1 / 11">
-						Design the whole,<br />not just the screen
-					</h1>
-					<div style="--col: 7 / 13; --offset: var(--space-m)">
+					<div style="--col: 7 / 13">
 						<div class="text fadeup-st">
 							I help organisations see how their services, products and ways of working fit together, and turn that into digital services that are easier to use.
 							<Spacer size="xs" />
@@ -135,11 +128,26 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 						>
 					</div>
 				</div>
-			</section>
-			<Spacer size="xl" />
+			</HeroSphere>
+			<Band id="film" class="section-index">
+				<div class="rule" data-rule></div>
+				<p class="index-label fadeup-st"><span>02</span>Film</p>
+				<div class="grid-12">
+					<h1 class="display display--section" data-split style="--col: 3 / 13">The short version</h1>
+					<div class="text fadeup-st" style="--col: 3 / 9">
+						Who I am and how I work, in 33 seconds.
+					</div>
+				</div>
+				<Spacer size="small" />
+				<FilmCard
+					playbackId="heEyyMTCGulT0201qoOrDX4sj4mi6Kvw7Kc8ryw7MbviY"
+					title="Daniel Fridgren - UX and service design for complex digital services"
+				/>
+			</Band>
+			<Spacer size="large" />
 			<section id="work" class="section section-index">
 				<div class="rule" data-rule></div>
-				<p class="index-label fadeup-st"><span>02</span>Work</p>
+				<p class="index-label fadeup-st"><span>03</span>Work</p>
 				<div class="grid-12">
 					<h1 class="display display--section" data-split style="--col: 3 / 13">Selected case studies</h1>
 					<div class="text fadeup-st" style="--col: 3 / 9">
@@ -158,10 +166,9 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 				}
 			</section>
 			<Spacer size="large" />
-
-			<section id="blog-featured" class="section section-index">
+			<Band id="blog-featured" class="section-index">
 				<div class="rule" data-rule></div>
-				<p class="index-label fadeup-st"><span>03</span>Writing</p>
+				<p class="index-label fadeup-st"><span>04</span>Writing</p>
 				<div class="grid-12">
 					<h1 class="display display--section" data-split style="--col: 3 / 13">Latest writing</h1>
 					<div class="text fadeup-st" style="--col: 3 / 9">
@@ -190,9 +197,9 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 							data-umami-event="All blog posts">All writing</a>
 					</div>
 				</div>
-			</section>
+			</Band>
 			<Spacer size="large" />
-			<ContactSection number="04" />
+			<ContactSection number="05" />
 		</PageWrapper>
 </Layout>
 
@@ -201,32 +208,14 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 		--accent: var(--color-orange-text);
 	}
 
-	#about h1.display {
-		margin-bottom: var(--space-xl);
+	.hero-display {
+		margin: 0;
+		max-width: 12ch;
 	}
 
-	/* Full bleed hero section */
-	.section-hero.full-bleed {
-		width: 100vw;
-		margin-left: calc(-50vw + 50%);
-		margin-right: calc(-50vw + 50%);
-		margin-top: 0;
-		margin-bottom: var(--space-xl);
+	#film :global(.film-card) {
+		margin-top: var(--space-m);
 	}
-
-	.section-hero.full-bleed mux-player {
-		width: 100%;
-		height: auto;
-		max-width: none;
-		display: block;
-	}
-
-	@media (max-width: 768px) {
-		.section-hero.full-bleed {
-			margin-top: calc(-1 * var(--space-s));
-		}
-	}
-
 
 	/* Logo grid for Employers & Clients */
 	.logo-grid {

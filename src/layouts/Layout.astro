@@ -104,6 +104,7 @@ const { title, desc, type, coverImage } = Astro.props;
       /* Prevent horizontal overflow from full-width elements */
       body {
         position: relative;
+        overflow-x: clip;
       }
 
       /* Ensure footer is always above page backgrounds */
@@ -133,6 +134,7 @@ const { title, desc, type, coverImage } = Astro.props;
   import { initNavScrim } from "../scripts/nav-scrim";
   import { initMobileMenuLinks } from "../scripts/mobile-menu";
   import { initLightbox } from "../scripts/lightbox";
+  import { initAsciiField, stopAsciiField } from "../scripts/ascii-field";
 
   // Make GSAP globally available
   window.gsap = gsap;
@@ -161,6 +163,7 @@ const { title, desc, type, coverImage } = Astro.props;
     initNavScrim();
     initMobileMenuLinks();
     initLightbox();
+    initAsciiField();
   }
 
   function closeMobileMenu() {
@@ -175,6 +178,8 @@ const { title, desc, type, coverImage } = Astro.props;
 
   // Initialize immediately
   initAllAnimations();
+
+  document.addEventListener("astro:before-swap", stopAsciiField);
 
   // Run on every page navigation (View Transitions)
   document.addEventListener("astro:page-load", () => {
