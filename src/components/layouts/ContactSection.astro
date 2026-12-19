@@ -13,7 +13,7 @@ const { number = "", noRule = false } = Astro.props;
 
 <section id="contact" class="section">
   {noRule ? null : <div class="rule" data-rule></div>}
-  <p class="index-label fadeup-st">
+  <p class="index-label index-label--aside fadeup-st">
     {number ? <span>{number}</span> : null}Contact
   </p>
   <div class="grid-12">

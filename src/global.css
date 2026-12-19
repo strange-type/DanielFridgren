@@ -1289,6 +1289,24 @@ html.lenis.lenis-stopped {
   color: var(--accent, var(--color-orange-text));
 }
 
+/* Aside label: in the two left columns, its cap height level with the cap
+   height of the section heading that starts in column 3 */
+@media (min-width: 769px) {
+  .index-label--aside {
+    position: relative;
+    z-index: 1;
+    height: 0;
+    margin-bottom: 0;
+    max-width: calc((100% - 11 * var(--space-m)) / 6 + var(--space-m));
+    --aside-top: calc(0.145 * clamp(2.2rem, 4.6vw, 4.5rem) - 0.262 * var(--fs-xs));
+    top: var(--aside-top);
+  }
+  /* In a .section grid the row gap still separates the empty label row */
+  .section > .index-label--aside {
+    top: calc(var(--aside-top) + var(--space-s));
+  }
+}
+
 /* _____________________ 12 column layout _____________________ */
 /* Invisible 12 column grid used for placement. A child picks its columns with
    --col (e.g. "7 / 13") and can sit lower with --offset. Below 768px the grid
