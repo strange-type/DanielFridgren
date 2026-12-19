@@ -54,6 +54,8 @@
 
 
 :root {
+  /* Declares the built-in dark theme, which stops Safari from darkening the page itself */
+  color-scheme: light dark;
   /* Spacing */
   --space-80: 5rem;
   --space-96: 6rem;

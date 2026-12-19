@@ -21,6 +21,8 @@ const { title, desc, type, coverImage } = Astro.props;
     <meta name="robots" content="index, follow" />
     <meta name="googlebot" content="index, follow" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The site has its own dark theme, so browsers must not darken it themselves -->
+    <meta name="color-scheme" content="light dark" />
     <!-- SVG favicon for modern browsers -->
     <link rel="icon" type="image/svg+xml" href="/images/favicon/favicon.svg" />
     <!-- PNG fallbacks for modern devices -->
