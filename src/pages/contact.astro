@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import PageWrapper from "../components/layouts/PageWrapper.astro";
 import Spacer from "../components/Spacer.astro";
+import Band from "../components/ascii/Band.astro";
 import SEO from "../components/seo.astro";
 
 interface Props {
@@ -26,6 +27,7 @@ const {
             <h1 class="display" data-split>Contact</h1>
 
             <Spacer size="small" />
+            <Band id="contact-form-band" seamOut={false}>
             <div class="grid-12">
                 <div style="--col: 1 / 6">
                     <div class="contact-text text fadeup-st prose">
@@ -127,11 +129,9 @@ const {
                         >
                         </p>
                     </form>
-
-                    <Spacer size="2xl" />
-                    <Spacer size="xl" />
                 </div>
             </div>
+            </Band>
         </main>
     </PageWrapper>
 
@@ -165,6 +165,8 @@ const {
 
         .form-contact .form-input {
             width: 100%;
+            /* Solid fill so the glyphs behind the band don't show through the fields */
+            background-color: var(--color-bg);
         }
 
         .form-textarea {
@@ -197,6 +199,8 @@ const {
                 if (turnstile) {
                     widgetId = turnstile.render(widget, {
                         sitekey: widget?.dataset.sitekey,
+                        // The form always sits in the dark band
+                        theme: "dark",
                     });
                 } else if (attempt < 100) {
                     window.setTimeout(() => renderWidget(attempt + 1), 100);
