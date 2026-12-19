@@ -349,16 +349,62 @@ function stirSeam(s: Surface): void {
  * Draws rows of dim text into a context covering the whole surface. With
  * fade, the words come and go in soft patches instead of an even tone.
  */
+/** Elements in a band whose glyphs behind them are dimmed */
+const CONTENT = "h1, h2, h3, h4, p, li, label, input, textarea, button, figure, iframe, .button, .text, .index-label, .timeline-content, .timeline-year";
+
+/**
+ * How much of each cell is covered by text or other content in the band, from 0
+ * to 1, with a soft edge two cells wide around each element.
+ */
+function contentCover(s: Surface): Float32Array {
+  const cover = new Float32Array(s.cols * s.rows);
+  const band = s.el.parentElement;
+  if (!band) return cover;
+  const origin = s.el.getBoundingClientRect();
+  const cellW = s.w / s.cols / s.dpr;
+  const cellH = s.cellH / s.dpr;
+  const EDGE = 2;
+  band.querySelectorAll<HTMLElement>(CONTENT).forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return;
+    // Where it ends up, not where a fade-up animation has it now
+    const transform = getComputedStyle(el).transform;
+    const shift = transform && transform !== "none" ? new DOMMatrixReadOnly(transform).m42 : 0;
+    const c0 = (r.left - origin.left) / cellW;
+    const c1 = (r.right - origin.left) / cellW;
+    const r0 = (r.top - shift - origin.top) / cellH;
+    const r1 = (r.bottom - shift - origin.top) / cellH;
+    for (let row = Math.max(0, Math.floor(r0 - EDGE)); row < Math.min(s.rows, Math.ceil(r1 + EDGE)); row++) {
+      const dy = Math.max(0, r0 - (row + 1), row - r1);
+      for (let col = Math.max(0, Math.floor(c0 - EDGE)); col < Math.min(s.cols, Math.ceil(c1 + EDGE)); col++) {
+        const dx = Math.max(0, c0 - (col + 1), col - c1);
+        const k = 1 - Math.min(1, Math.hypot(dx, dy) / EDGE);
+        const i = row * s.cols + col;
+        if (k > cover[i]) cover[i] = k;
+      }
+    }
+  });
+  return cover;
+}
+
+/**
+ * Paints the static glyph field. With fade the words come and go in soft patches,
+ * and are dimmer behind the band's text and other content.
+ */
 function paintField(s: Surface, ctx: CanvasRenderingContext2D, bg: string, fg: string, alpha: number, fade = false): void {
   ctx.globalAlpha = 1;
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, s.w, s.h);
+  const cover = fade ? contentCover(s) : null;
   for (let r = 0; r < s.rows; r++) {
     const offset = Math.floor(hash(r, 0, 5) * PHRASE.length);
     for (let c = 0; c < s.cols; c++) {
-      const k = fade ? ramp(0.3, 0.75, 0.75 * noise2(c * 0.035, r * 0.16, 21) + 0.25 * noise2(c * 0.11, r * 0.4, 22)) : 1;
-      if (k <= 0.02) continue;
-      glyph(s, ctx, PHRASE[(c + offset) % PHRASE.length], c, r, fg, alpha * (0.15 + 1.6 * k));
+      let a = alpha;
+      if (fade) {
+        const k = ramp(0.3, 0.75, 0.75 * noise2(c * 0.035, r * 0.16, 21) + 0.25 * noise2(c * 0.11, r * 0.4, 22));
+        a *= (0.55 + 0.6 * k) * (1 - 0.6 * cover![r * s.cols + c]);
+      }
+      glyph(s, ctx, PHRASE[(c + offset) % PHRASE.length], c, r, fg, a);
     }
   }
   ctx.globalAlpha = 1;
