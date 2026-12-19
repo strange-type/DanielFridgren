@@ -8,7 +8,7 @@
  */
 
 const RAMP = ".:-=+*#%@";
-const LEVELS = 12;
+const LEVELS = 64;
 const FONT_FAMILY = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 
 let teardown: (() => void) | null = null;
@@ -20,7 +20,7 @@ function draw(figure: HTMLElement, img: HTMLImageElement, canvas: HTMLCanvasElem
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const w = Math.round(rect.width * dpr);
   const h = Math.round(rect.height * dpr);
-  const cols = Math.max(24, Math.round(rect.width / 7));
+  const cols = Math.max(32, Math.round(rect.width / 6));
   const cellW = w / cols;
   const rows = Math.max(8, Math.round(h / (cellW / 0.6)));
   const cellH = h / rows;
@@ -51,12 +51,19 @@ function draw(figure: HTMLElement, img: HTMLImageElement, canvas: HTMLCanvasElem
   const m = ctx.measureText("M").width || cellH * 0.6;
   ctx.font = `500 ${(cellW / m) * cellH}px ${FONT_FAMILY}`;
 
+  const lums = new Float32Array(cols * rows);
+  for (let k = 0; k < lums.length; k++) {
+    lums[k] = (0.2126 * px[k * 4] + 0.7152 * px[k * 4 + 1] + 0.0722 * px[k * 4 + 2]) / 255;
+  }
+  const sorted = Float32Array.from(lums).sort();
+  const lo = sorted[Math.floor(sorted.length * 0.02)];
+  const hi = Math.max(lo + 0.05, sorted[Math.floor(sorted.length * 0.98)]);
+
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      const i = (r * cols + c) * 4;
-      const lum = (0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]) / 255;
+      const lum = Math.min(1, Math.max(0, (lums[r * cols + c] - lo) / (hi - lo)));
       const level = Math.round(lum * (LEVELS - 1)) / (LEVELS - 1);
-      const ink = (dark ? level : 1 - level) ** 1.6;
+      const ink = (dark ? level : 1 - level) ** 1.3;
       const ch = RAMP[Math.min(RAMP.length - 1, Math.round(ink * (RAMP.length - 1)))];
       ctx.globalAlpha = 0.12 + 0.88 * ink ** 0.85;
       ctx.fillText(ch, (c + 0.5) * cellW, (r + 0.5) * cellH);

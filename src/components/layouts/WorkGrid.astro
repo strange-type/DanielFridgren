@@ -117,8 +117,17 @@ const placements = [
   .work-grid :global(.is-ascii) .ascii-image {
     opacity: 1;
   }
-  .work-grid :global(.ascii-anim) .ascii-image {
-    transition: opacity 500ms ease-out;
+  .work-grid :global(.ascii-anim) .ascii-image,
+  .work-grid :global(.ascii-anim) img {
+    transition: opacity 250ms ease-out;
+  }
+  .work-grid :global(.is-ascii) img {
+    opacity: 0;
+  }
+  .work-grid .portfolio-item:hover :global(.is-ascii) img,
+  .work-grid .portfolio-item:focus-visible :global(.is-ascii) img,
+  .work-grid :global(.is-ascii.is-active) img {
+    opacity: 1;
   }
   .work-grid :global(.is-ascii)::after {
     opacity: 0;

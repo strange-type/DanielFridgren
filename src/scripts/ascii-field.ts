@@ -8,8 +8,9 @@
  *   that change are redrawn. Add data-flip to put the band on top.
  * - "field": rows of dim text that never move.
  * - "hero": the same field in the page colours, with a sphere drawn into the
- *   element marked data-ascii-art in the same section. Pressing and holding
- *   that element charges the sphere; letting go sends a wave out from it.
+ *   element marked data-ascii-art in the same section. A click on that
+ *   element bursts the sphere into flying glyphs; holding first makes the
+ *   burst bigger. The sphere then grows back.
  *
  * Glyphs are drawn from prerendered sprites in device pixels so that redraws
  * stay cheap. With reduced motion everything is drawn once and stays still.
@@ -63,8 +64,24 @@ interface Touch {
   charged: boolean;
   charge: number;
   ripples: { start: number; strength: number }[];
+  /** Time of the last burst, and the strength of one still to be spawned */
+  burst: number;
+  pending: number;
+  particles: Particle[];
   spin: number;
   angle: number;
+}
+
+/** A glyph thrown out of the sphere, in device pixels */
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  age: number;
+  life: number;
+  ch: string;
+  hot: boolean;
 }
 
 /** State for one canvas */
@@ -380,11 +397,50 @@ function stepTouch(t: Touch, dt: number, now: number): void {
   });
   t.spin += (0.12 + 1.4 * smooth(t.charge) + 2.2 * push - t.spin) * (1 - Math.exp(-4 * dt));
   t.angle += t.spin * dt;
+  const drag = Math.exp(-1.8 * dt);
+  t.particles = t.particles.filter((p) => {
+    p.age += dt;
+    p.vx *= drag;
+    p.vy = p.vy * drag + 90 * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    return p.age < p.life;
+  });
+}
+
+/** Throws glyphs out from the lit cells of the sphere */
+function spawnBurst(s: Surface, t: Touch, box: { cx: number; cy: number; radius: number }): void {
+  const k = t.pending;
+  t.pending = 0;
+  const want = Math.round(380 + 720 * k);
+  for (let tries = 0, n = 0; n < want && tries < want * 4; tries++) {
+    const a = Math.random() * Math.PI * 2;
+    const d = Math.sqrt(Math.random());
+    const nx = Math.cos(a) * d;
+    const ny = Math.sin(a) * d;
+    if (sphere(nx, ny, t.angle) < 0.15) continue;
+    const speed = box.radius * (0.7 + 1.9 * Math.random()) * (0.45 + d) * (0.6 + 0.6 * k);
+    const tx = -Math.sin(a);
+    const ty = Math.cos(a);
+    const swirl = 0.35 * (Math.random() - 0.3);
+    t.particles.push({
+      x: box.cx + nx * box.radius,
+      y: box.cy + ny * box.radius,
+      vx: (Math.cos(a) + tx * swirl) * speed,
+      vy: (Math.sin(a) + ty * swirl) * speed,
+      age: 0,
+      life: 0.8 + 1.1 * Math.random(),
+      ch: ATLAS[Math.floor(Math.random() * ATLAS.length)],
+      hot: Math.random() < 0.07,
+    });
+    n++;
+  }
 }
 
 /** True while the hero needs a new frame every animation frame */
 function touchBusy(t: Touch | null): boolean {
-  return !!t && (t.influence > 0.01 || t.charge > 0.01 || t.ripples.length > 0 || t.spin > 0.13);
+  return !!t && (t.influence > 0.01 || t.charge > 0.01 || t.ripples.length > 0 || t.spin > 0.13 ||
+    t.particles.length > 0 || t.pending > 0 || performance.now() - t.burst < 2200);
 }
 
 /** Draws the hero sphere over the cached field, touching only the cells it covers */
@@ -394,6 +450,8 @@ function drawHero(s: Surface, now: number, reveal: number): void {
   if (!s.back || !box) return;
   const t = s.touch;
   const ripples = t?.ripples ?? [];
+  if (t && t.pending > 0) spawnBurst(s, t, box);
+  const flying = !!t && t.particles.length > 0;
   const reach = box.radius * (ripples.length ? RIPPLE_REACH : 1.02);
 
   const c0 = Math.max(0, Math.floor((box.cx - reach) / (xs[1] - xs[0])));
@@ -401,7 +459,7 @@ function drawHero(s: Surface, now: number, reveal: number): void {
   const r0 = Math.max(0, Math.floor((box.cy - reach) / cellH));
   const r1 = Math.min(rows - 1, Math.ceil((box.cy + reach) / cellH));
 
-  const region: [number, number, number, number] = [c0, r0, c1, r1];
+  const region: [number, number, number, number] = flying ? [0, 0, cols - 1, rows - 1] : [c0, r0, c1, r1];
   const last = s.lastRegion;
   const rc0 = last ? Math.min(last[0], c0) : c0;
   const rr0 = last ? Math.min(last[1], r0) : r0;
@@ -424,6 +482,7 @@ function drawHero(s: Surface, now: number, reveal: number): void {
   const mx = t ? t.x * s.dpr : -1e6;
   const my = t ? t.y * s.dpr : -1e6;
   const frame = Math.floor(now / 70);
+  const regrow = t ? ramp(0.9, 2.1, (now - t.burst) / 1000) : 1;
   const waves = ripples.map((r) => {
     const a = (now - r.start) / RIPPLE_S;
     return { at: 1.6 * ramp(0, 1, a), k: r.strength * ramp(0, 0.22, a) * (1 - ramp(0.78, 1, a)) };
@@ -444,7 +503,7 @@ function drawHero(s: Surface, now: number, reveal: number): void {
 
       const ph = s.phase[r * cols + c];
       let ch = PHRASE[(c + offset) % PHRASE.length];
-      const shown = Math.min(1, Math.max(0, reveal * 1.4 - hash(c, r, 1) * 0.4 - (ny + 1) * 0.3));
+      const shown = Math.min(1, Math.max(0, Math.min(reveal, regrow) * 1.4 - hash(c, r, 1) * 0.4 - (ny + 1) * 0.3));
       let a = base + (0.6 - base) * b * shown;
       let scramble = ph > 0 && hash(c, r, ph) > 0.55 ? 1 : 0;
 
@@ -475,6 +534,14 @@ function drawHero(s: Surface, now: number, reveal: number): void {
       glyph(s, ctx, ch, c, r, colors.pageFg, a);
     }
   }
+  if (t) {
+    for (const p of t.particles) {
+      const i = CHARS.indexOf(p.ch);
+      const sheet = sprites(s, p.hot ? colors.accent : colors.pageFg);
+      ctx.globalAlpha = 0.95 * (1 - p.age / p.life) ** 1.3;
+      ctx.drawImage(sheet.canvas, i * sheet.w, 0, sheet.w, sheet.h, p.x - sheet.w / 2, p.y - sheet.h / 2, sheet.w, sheet.h);
+    }
+  }
   ctx.globalAlpha = 1;
 
   if (!touchBusy(t)) {
@@ -495,6 +562,7 @@ function bindTouch(s: Surface, onWake: () => void): () => void {
     inside: false, influence: 0,
     holding: false, charged: false, charge: 0,
     ripples: [], spin: 0.12, angle: 0,
+    burst: -1e9, pending: 0, particles: [],
   };
   s.touch = t;
   const cue = s.cue;
@@ -556,10 +624,12 @@ function bindTouch(s: Surface, onWake: () => void): () => void {
   }, opts);
   art.addEventListener("pointerup", (e) => {
     if (!t.holding) return;
-    if (t.charged) {
-      t.ripples.push({ start: performance.now(), strength: 0.7 + 0.6 * t.charge });
-      if (t.ripples.length > 6) t.ripples.shift();
-    }
+    const strength = 0.6 + 0.8 * t.charge;
+    t.ripples.push({ start: performance.now(), strength });
+    if (t.ripples.length > 6) t.ripples.shift();
+    t.pending = strength;
+    t.burst = performance.now();
+    onWake();
     reset();
     if (e.pointerType !== "mouse") t.inside = false;
   }, opts);
