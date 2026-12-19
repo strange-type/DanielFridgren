@@ -918,16 +918,31 @@ mux-player {
     scale: 1.04;
   }
 
-  /* A very faint, wide shadow falling down and to the right. It sits on a wrapper
-     because the reveal clips the figure itself, which would cut a shadow off. */
+  /* A very faint, wide shadow falling down and to the right. It is a box-shadow on a
+     layer behind the figure that moves with it, because the reveal clips the figure
+     itself, and a drop-shadow filter on the wrapper would be redrawn on every frame
+     of the glyph fade. */
   .portfolio-media {
     --shadow: rgba(0, 0, 0, 0.1);
-    filter: drop-shadow(0 0 0 transparent);
-    transition: filter 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    position: relative;
   }
-  .portfolio-item:hover .portfolio-media,
-  .portfolio-item:focus-visible .portfolio-media {
-    filter: drop-shadow(8px 18px 24px var(--shadow));
+  .portfolio-media::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: 8px 18px 24px var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      translate 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      scale 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .portfolio-item:hover .portfolio-media::before,
+  .portfolio-item:focus-visible .portfolio-media::before {
+    opacity: 1;
+    translate: 0 -10px;
+    scale: 1.04;
   }
   @media (prefers-color-scheme: dark) {
     .portfolio-media {
@@ -1242,7 +1257,8 @@ span.metadata {
    which shows as a flash. */
 .ascii-anim .ascii-image {
   will-change: opacity;
-  transition: opacity 250ms ease-out;
+  /* Same curve and length as the card's lift, so the two move as one */
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .is-ascii::after {
   opacity: 0;

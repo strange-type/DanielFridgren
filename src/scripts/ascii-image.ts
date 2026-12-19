@@ -13,6 +13,13 @@ const FONT_FAMILY = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 
 let teardown: (() => void) | null = null;
 
+/** Reads the image's object-position as fractions (0.5 is centred) */
+function objectPosition(img: HTMLImageElement): [number, number] {
+  const parts = getComputedStyle(img).objectPosition.split(" ");
+  const frac = (v: string | undefined) => (v && v.endsWith("%") ? parseFloat(v) / 100 : 0.5);
+  return [frac(parts[0]), frac(parts[1])];
+}
+
 /** Draws the glyph version of a loaded image into the canvas, sized to the figure */
 function draw(figure: HTMLElement, img: HTMLImageElement, canvas: HTMLCanvasElement): boolean {
   const rect = figure.getBoundingClientRect();
@@ -30,10 +37,16 @@ function draw(figure: HTMLElement, img: HTMLImageElement, canvas: HTMLCanvasElem
   sample.height = rows;
   const sctx = sample.getContext("2d", { willReadFrequently: true });
   if (!sctx) return false;
-  const scale = Math.max(cols / img.naturalWidth, rows / img.naturalHeight);
-  const sw = img.naturalWidth * scale;
-  const sh = img.naturalHeight * scale;
-  sctx.drawImage(img, (cols - sw) / 2, (rows - sh) / 2, sw, sh);
+  // Cover the figure as the <img> does (object-fit: cover and its object-position),
+  // worked out in screen pixels and then mapped onto the grid. A cell is taller
+  // than it is wide, so mapping the image straight onto cols x rows would stretch it.
+  const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  const dw = img.naturalWidth * scale;
+  const dh = img.naturalHeight * scale;
+  const [px0, py0] = objectPosition(img);
+  const dx = (w - dw) * px0;
+  const dy = (h - dh) * py0;
+  sctx.drawImage(img, (dx / w) * cols, (dy / h) * rows, (dw / w) * cols, (dh / h) * rows);
   const px = sctx.getImageData(0, 0, cols, rows).data;
 
   canvas.width = w;
