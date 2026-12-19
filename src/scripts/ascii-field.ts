@@ -674,12 +674,15 @@ function drawHero(s: Surface, now: number, reveal: number): void {
       glyph(s, ctx, ch, c, r, colors.pageFg, a);
     }
   }
-  if (t) {
+  if (t && t.particles.length) {
+    // Flying glyphs move through the grid itself: each one takes over the cell it is in
+    const cellW = xs[1] - xs[0];
     for (const p of t.particles) {
-      const i = CHARS.indexOf(p.ch);
-      const sheet = sprites(s, p.hot ? colors.accent : colors.pageFg);
-      ctx.globalAlpha = 0.95 * (1 - p.age / p.life) ** 1.3;
-      ctx.drawImage(sheet.canvas, i * sheet.w, 0, sheet.w, sheet.h, p.x - sheet.w / 2, p.y - sheet.h / 2, sheet.w, sheet.h);
+      const c = Math.floor(p.x / cellW);
+      const r = Math.floor(p.y / cellH);
+      if (c < 0 || c >= cols || r < 0 || r >= rows) continue;
+      fill(s, ctx, c, r, colors.pageBg);
+      glyph(s, ctx, p.ch, c, r, p.hot ? colors.accent : colors.pageFg, 0.2 + 0.75 * (1 - p.age / p.life) ** 1.3);
     }
   }
   ctx.globalAlpha = 1;
