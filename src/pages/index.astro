@@ -202,9 +202,12 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 		margin-inline: auto;
 	}
 
+	/* A definite width: shrink-to-fit would change with every split and make
+	   SplitText split again, restarting the headline animation */
 	.hero-display {
 		margin: 0;
 		font-weight: 500;
+		width: 100%;
 		max-width: 12ch;
 	}
 

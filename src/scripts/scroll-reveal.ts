@@ -75,7 +75,17 @@ export function initScrollReveal(): void {
   }
   root.classList.remove("reveal-off");
 
-  document.fonts.ready.then(() => {
+  // fonts.ready can resolve before a weight that is only used by one heading
+  // (the hero's medium) has loaded. Splitting before it arrives makes SplitText
+  // split again when it does, and the headline animation starts over.
+  const headingFonts = splits.map((el) => {
+    const cs = getComputedStyle(el);
+    return document.fonts
+      .load(`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`, el.textContent ?? "")
+      .catch(() => []);
+  });
+
+  Promise.all([document.fonts.ready, ...headingFonts]).then(() => {
     // A newer init has started while fonts were loading
     if (token !== initToken) return;
     clearTimeout(

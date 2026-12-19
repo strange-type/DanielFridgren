@@ -9,8 +9,8 @@
  * - "field": rows of dim text that never move.
  * - "hero": the same field in the page colours, with a sphere drawn into the
  *   element marked data-ascii-art in the same section. A click on that
- *   element bursts the sphere into flying glyphs; holding first makes the
- *   burst bigger. The sphere then grows back.
+ *   element throws glyphs out of the sphere, which itself stays as it is;
+ *   holding first makes the burst bigger.
  *
  * Glyphs are drawn from prerendered sprites in device pixels so that redraws
  * stay cheap. With reduced motion everything is drawn once and stays still.
@@ -440,7 +440,7 @@ function spawnBurst(s: Surface, t: Touch, box: { cx: number; cy: number; radius:
 /** True while the hero needs a new frame every animation frame */
 function touchBusy(t: Touch | null): boolean {
   return !!t && (t.influence > 0.01 || t.charge > 0.01 || t.ripples.length > 0 || t.spin > 0.13 ||
-    t.particles.length > 0 || t.pending > 0 || performance.now() - t.burst < 2200);
+    t.particles.length > 0 || t.pending > 0 || performance.now() - t.burst < 300);
 }
 
 /** Draws the hero sphere over the cached field, touching only the cells it covers */
@@ -482,7 +482,6 @@ function drawHero(s: Surface, now: number, reveal: number): void {
   const mx = t ? t.x * s.dpr : -1e6;
   const my = t ? t.y * s.dpr : -1e6;
   const frame = Math.floor(now / 70);
-  const regrow = t ? ramp(0.9, 2.1, (now - t.burst) / 1000) : 1;
   const waves = ripples.map((r) => {
     const a = (now - r.start) / RIPPLE_S;
     return { at: 1.6 * ramp(0, 1, a), k: r.strength * ramp(0, 0.22, a) * (1 - ramp(0.78, 1, a)) };
@@ -503,7 +502,7 @@ function drawHero(s: Surface, now: number, reveal: number): void {
 
       const ph = s.phase[r * cols + c];
       let ch = PHRASE[(c + offset) % PHRASE.length];
-      const shown = Math.min(1, Math.max(0, Math.min(reveal, regrow) * 1.4 - hash(c, r, 1) * 0.4 - (ny + 1) * 0.3));
+      const shown = Math.min(1, Math.max(0, reveal * 1.4 - hash(c, r, 1) * 0.4 - (ny + 1) * 0.3));
       let a = base + (0.6 - base) * b * shown;
       let scramble = ph > 0 && hash(c, r, ph) > 0.55 ? 1 : 0;
 
@@ -624,10 +623,7 @@ function bindTouch(s: Surface, onWake: () => void): () => void {
   }, opts);
   art.addEventListener("pointerup", (e) => {
     if (!t.holding) return;
-    const strength = 0.6 + 0.8 * t.charge;
-    t.ripples.push({ start: performance.now(), strength });
-    if (t.ripples.length > 6) t.ripples.shift();
-    t.pending = strength;
+    t.pending = 0.6 + 0.8 * t.charge;
     t.burst = performance.now();
     onWake();
     reset();
