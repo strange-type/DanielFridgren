@@ -186,6 +186,14 @@
   /* Between the subtle colour and the background: for lines that sit behind markers */
   --color-subtle-soft: color-mix(in srgb, var(--color-subtle) 55%, var(--color-bg));
   --svg-icon-filter: none;
+
+  /* Page and band colours for the glyph canvases and .band sections. Set here, so
+     they keep the page values inside a band. */
+  --page-bg: var(--color-bg);
+  --page-fg: var(--color-fg);
+  --band-bg: var(--color-black);
+  --band-fg: var(--color-white);
+  --ascii-accent: var(--color-orange-bright);
 }
 
 /* Dark theme */
@@ -197,7 +205,25 @@
     --color-orange-text: var(--color-orange-bright);
     --color-subtle: var(--color-gray-600);
     --svg-icon-filter: invert(1) hue-rotate(180deg);
+    --band-bg: var(--color-gray-950);
   }
+}
+
+/* Band: a full width dark section. It swaps the theme colours, so everything
+   inside it (text, lines, buttons, link rows) follows without its own rules. */
+.band {
+  --color-bg: var(--band-bg);
+  --color-fg: var(--band-fg);
+  --color-muted: var(--color-gray-300);
+  --color-orange-text: var(--color-orange-bright);
+  --color-subtle: var(--color-gray-600);
+  --color-subtle-soft: color-mix(in srgb, var(--color-gray-600) 55%, var(--band-bg));
+  --svg-icon-filter: invert(1) hue-rotate(180deg);
+}
+
+.band .button {
+  --hover-bg: var(--color-orange-bright);
+  --press-bg: var(--color-orange-bright-dark);
 }
 
 

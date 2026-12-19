@@ -1,0 +1,115 @@
+---
+interface Props {
+  playbackId: string;
+  /** Accessible name for the player */
+  title: string;
+}
+
+const { playbackId, title } = Astro.props;
+---
+
+<figure class="film-card" data-film>
+  <mux-player
+    playback-id={playbackId}
+    metadata-video-title={title}
+    accent-color="var(--color-orange-bright)"
+    muted
+    loop
+    playsinline
+    autoplay="muted"
+    nohotkeys
+    thumbnail-time="2"></mux-player>
+  <button type="button" class="film-open" data-film-open aria-label={`Play ${title} full screen with sound`}>
+    <span class="film-hint">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="m23 9-6 6M17 9l6 6"></path></svg>
+      Sound
+    </span>
+    <span class="film-expand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>
+    </span>
+  </button>
+</figure>
+
+<script>
+  import "@mux/mux-player";
+  import { initFilmCards } from "../scripts/film-card";
+
+  initFilmCards();
+  document.addEventListener("astro:page-load", initFilmCards);
+</script>
+
+<style>
+  .film-card {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--border-radius-base);
+    background: #000;
+  }
+  mux-player {
+    width: 100%;
+    height: 100%;
+    display: block;
+    --media-object-fit: cover;
+    --controls: none;
+    --dialog: none;
+    --loading-indicator: none;
+  }
+  .film-card.is-full mux-player {
+    --controls: initial;
+    --media-object-fit: contain;
+  }
+  .film-open {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: var(--space-m);
+    border: 0;
+    background: none;
+    color: var(--color-white);
+    cursor: pointer;
+  }
+  .film-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-2xs) var(--space-xs);
+    border-radius: 3px;
+    background: rgb(28 27 26 / 0.7);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .film-expand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: var(--color-white);
+    color: var(--color-black);
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (hover: hover) {
+    .film-open:hover .film-expand {
+      transform: scale(1.08);
+    }
+  }
+  .film-open:focus-visible {
+    outline: 2px solid var(--color-orange-bright);
+    outline-offset: 3px;
+  }
+  .film-card.is-full .film-open {
+    display: none;
+  }
+  @media (max-width: 576px) {
+    .film-open {
+      padding: var(--space-s);
+    }
+  }
+</style>
