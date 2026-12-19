@@ -34,7 +34,7 @@ const OCTAVES: [number, number][] = [
 ];
 const CHARGE_S = 0.9;
 const RIPPLE_S = 1.8;
-const RIPPLE_REACH = 1.7;
+const RIPPLE_REACH = 2.3;
 /** Time for a word to build itself up again after a burst */
 const REGROW_MS = 1800;
 /** Glyphs for a word, from faint to dense */
@@ -581,8 +581,8 @@ function drawHero(s: Surface, now: number, reveal: number): void {
   if (t && t.pending > 0) spawnBurst(s, t, box);
   const flying = !!t && t.particles.length > 0;
   const reach = box.radius * (ripples.length ? RIPPLE_REACH : 1.02);
-  const reachX = art ? art.w / 2 : reach;
-  const reachY = art ? art.h / 2 : reach;
+  const reachX = art ? Math.max(art.w / 2, reach) : reach;
+  const reachY = art ? Math.max(art.h / 2, reach) : reach;
 
   const c0 = Math.max(0, Math.floor((box.cx - reachX) / (xs[1] - xs[0])));
   const c1 = Math.min(cols - 1, Math.ceil((box.cx + reachX) / (xs[1] - xs[0])));
@@ -616,7 +616,7 @@ function drawHero(s: Surface, now: number, reveal: number): void {
   const frame = Math.floor(now / 70);
   const waves = ripples.map((r) => {
     const a = (now - r.start) / RIPPLE_S;
-    return { at: 1.6 * ramp(0, 1, a), k: r.strength * ramp(0, 0.22, a) * (1 - ramp(0.78, 1, a)) };
+    return { at: 2.1 * ramp(0, 1, a), k: r.strength * ramp(0, 0.22, a) * (1 - ramp(0.78, 1, a)) };
   });
 
   for (let r = r0; r <= r1; r++) {
@@ -769,6 +769,8 @@ function bindTouch(s: Surface, onWake: () => void): () => void {
     if (!t.holding) return;
     t.pending = 0.6 + 0.8 * t.charge;
     t.burst = performance.now();
+    // A shock wave runs out through the grid along with the burst
+    t.ripples.push({ start: t.burst, strength: t.pending });
     onWake();
     reset();
     if (e.pointerType !== "mouse") t.inside = false;

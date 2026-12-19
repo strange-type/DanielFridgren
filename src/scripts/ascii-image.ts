@@ -3,7 +3,8 @@
  * the photo takes over once the card has scrolled past the middle of the
  * screen. The glyphs are worked out from the photo itself once it has loaded.
  *
- * Markup: a figure with data-ascii-image holding an <img> and a <canvas>.
+ * Markup: a figure with data-ascii-image holding an <img> and a <canvas>. Add
+ * data-ascii-tap to switch by tapping on touch screens instead of by scrolling.
  * With reduced motion the photo is shown as usual and no glyphs are drawn.
  */
 
@@ -120,6 +121,10 @@ export function initAsciiImages(): void {
   });
 
   if (touch) {
+    // A figure with data-ascii-tap shows its photo when tapped instead, and the glyphs on the next tap
+    figures
+      .filter((f) => f.hasAttribute("data-ascii-tap"))
+      .forEach((f) => f.addEventListener("click", () => f.classList.toggle("is-active"), { signal: ac.signal }));
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
@@ -129,7 +134,7 @@ export function initAsciiImages(): void {
       },
       { rootMargin: "-50% 0px -50% 0px" },
     );
-    figures.forEach((f) => io.observe(f));
+    figures.filter((f) => !f.hasAttribute("data-ascii-tap")).forEach((f) => io.observe(f));
     observers.push(io);
   }
 
