@@ -1,13 +1,19 @@
 ---
-/** Hero with the glyph sphere centred behind the slotted heading */
+/** Full-height hero with the glyph sphere centred behind the slotted heading */
 ---
 
-<section id="about" class="hero-sphere section section-index">
+<section id="about" class="hero-sphere">
   <canvas class="hero-field" data-ascii="hero" aria-hidden="true"></canvas>
   <div class="hero-inner">
-    <slot name="label" />
     <div class="hero-art" data-ascii-art>
       <slot name="heading" />
+      <span
+        class="hero-cue"
+        data-ascii-cue
+        data-idle="Click & hold"
+        data-holding="Keep holding"
+        data-charged="Release"
+        aria-hidden="true"></span>
     </div>
     <slot />
   </div>
@@ -16,10 +22,9 @@
 <style>
   .hero-sphere {
     display: block;
-    margin: 0;
     position: relative;
     width: 100vw;
-    margin-left: calc(50% - 50vw);
+    margin: 0 0 0 calc(50% - 50vw);
     overflow: hidden;
   }
   .hero-field {
@@ -36,16 +41,56 @@
     padding: 0 var(--space-l) var(--space-xl);
   }
   .hero-art {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: min(40rem, 110vw);
-    padding: var(--space-xl) 0;
+    height: max(30rem, 84svh);
     text-align: center;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: pan-y;
+  }
+  .hero-cue {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 2px 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    background: var(--color-fg);
+    color: var(--color-bg);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 150ms;
+  }
+  :global(.hero-art.is-hover) .hero-cue {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .hero-cue {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-art {
+      cursor: auto;
+    }
+    .hero-cue {
+      display: none;
+    }
   }
   @media (max-width: 768px) {
     .hero-inner {
       padding: 0 var(--space-m) var(--space-l);
+    }
+    .hero-art {
+      height: max(26rem, 78svh);
     }
   }
   @media (max-width: 576px) {

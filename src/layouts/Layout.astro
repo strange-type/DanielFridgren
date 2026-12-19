@@ -135,6 +135,7 @@ const { title, desc, type, coverImage } = Astro.props;
   import { initMobileMenuLinks } from "../scripts/mobile-menu";
   import { initLightbox } from "../scripts/lightbox";
   import { initAsciiField, stopAsciiField } from "../scripts/ascii-field";
+  import { initAsciiImages } from "../scripts/ascii-image";
 
   // Make GSAP globally available
   window.gsap = gsap;
@@ -164,6 +165,7 @@ const { title, desc, type, coverImage } = Astro.props;
     initMobileMenuLinks();
     initLightbox();
     initAsciiField();
+    initAsciiImages();
   }
 
   function closeMobileMenu() {
