@@ -76,4 +76,10 @@ const rows = [
     letter-spacing: -0.06em;
     margin: var(--space-xl) 0;
   }
+  /* The line masks from SplitText are as tall as the tight line height, which cuts
+     off descenders. Extra room below, taken back with a negative margin, keeps them. */
+  .nf-title :global(> div) {
+    padding-bottom: 0.14em;
+    margin-bottom: -0.14em;
+  }
 </style>
