@@ -781,13 +781,13 @@ mux-player {
   .grid-columns-2 {
     grid-template-columns: 1fr;
     grid-template-rows: auto auto;
-    grid-row-gap: var(--space-sm);
+    grid-row-gap: var(--space-s);
   }
 
   .grid-columns-2-reverse {
     grid-template-columns: 1fr;
     grid-template-rows: auto auto;
-    grid-row-gap: var(--space-sm);
+    grid-row-gap: var(--space-s);
   }
 
 }
