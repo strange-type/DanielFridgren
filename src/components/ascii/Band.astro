@@ -4,19 +4,21 @@ import AsciiSeam from "./AsciiSeam.astro";
 interface Props {
   id?: string;
   class?: string;
+  /** Glyph seam back to the page colour below the band. Leave it off for a band that ends the page. */
+  seamOut?: boolean;
 }
 
-const { id, class: className } = Astro.props;
+const { id, class: className, seamOut = true } = Astro.props;
 ---
 
 <AsciiSeam direction="into" />
-<section id={id} class:list={["band", className]}>
+<section id={id} class:list={["band", { "band-end": !seamOut }, className]}>
   <canvas class="band-field" data-ascii="field" aria-hidden="true"></canvas>
   <div class="band-inner">
     <slot />
   </div>
 </section>
-<AsciiSeam direction="out" />
+{seamOut && <AsciiSeam direction="out" />}
 
 <style>
   .band {

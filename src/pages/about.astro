@@ -4,6 +4,7 @@ import Seo from "../components/seo.astro";
 import PageWrapper from "../components/layouts/PageWrapper.astro";
 import Spacer from "../components/Spacer.astro";
 import ContactSection from "../components/layouts/ContactSection.astro";
+import Band from "../components/ascii/Band.astro";
 import danielImage from "../assets/images/daniel-fridgren.webp";
 ---
 
@@ -22,13 +23,14 @@ import danielImage from "../assets/images/daniel-fridgren.webp";
                     <div class="rule" data-rule></div>
                     <p class="index-label fadeup-st"><span>01</span>About</p>
                     <h1 class="display" data-split>A bit about me</h1>
-                    <figure class="about-figure" data-reveal-image>
+                    <figure class="about-figure" data-reveal-image data-ascii-image>
                         <img
                             src={danielImage.src}
                             width={danielImage.width}
                             height={danielImage.height}
                             alt="Daniel Fridgren"
                         />
+                        <canvas class="ascii-image" aria-hidden="true"></canvas>
                     </figure>
                     <div class="grid-12">
                         <div class="about-text-wrapper" style="--col: 3 / 11">
@@ -85,14 +87,14 @@ import danielImage from "../assets/images/daniel-fridgren.webp";
                         </div>
                         </div>
                     </div>
-                    <div class="rule" data-rule></div>
-                    <p class="index-label fadeup-st"><span>02</span>Experience</p>
-                    <h1 class="display display--section" data-split>Selected experience</h1>
                 </div>
             </div>
 
-            <section id="experience" class="section grid-12">
-                <div style="--col: 1 / 13">
+            <Band id="experience">
+                <p class="index-label index-label--aside fadeup-st"><span>02</span>Experience</p>
+                <h1 class="display display--section experience-heading" data-split>Selected experience</h1>
+                <Spacer size="small" />
+                <div>
                     <div class="timeline">
                         <div class="timeline-line fadeup-st"></div>
                         <div class="timeline-item fadeup-st">
@@ -262,10 +264,18 @@ import danielImage from "../assets/images/daniel-fridgren.webp";
                         </div>
                     </div>
                 </div>
-            </section>
+            </Band>
 
             <Spacer size="large" />
-            <ContactSection number="03" />
+            <ContactSection number="03" noRule />
         </main>
     </PageWrapper>
 </Layout>
+
+<style>
+    @media (min-width: 769px) {
+        .experience-heading {
+            margin-left: var(--axis);
+        }
+    }
+</style>

@@ -345,14 +345,21 @@ function stirSeam(s: Surface): void {
   s.ctx.globalAlpha = 1;
 }
 
-/** Draws rows of dim text into a context covering the whole surface */
-function paintField(s: Surface, ctx: CanvasRenderingContext2D, bg: string, fg: string, alpha: number): void {
+/**
+ * Draws rows of dim text into a context covering the whole surface. With
+ * fade, the words come and go in soft patches instead of an even tone.
+ */
+function paintField(s: Surface, ctx: CanvasRenderingContext2D, bg: string, fg: string, alpha: number, fade = false): void {
   ctx.globalAlpha = 1;
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, s.w, s.h);
   for (let r = 0; r < s.rows; r++) {
     const offset = Math.floor(hash(r, 0, 5) * PHRASE.length);
-    for (let c = 0; c < s.cols; c++) glyph(s, ctx, PHRASE[(c + offset) % PHRASE.length], c, r, fg, alpha);
+    for (let c = 0; c < s.cols; c++) {
+      const k = fade ? ramp(0.3, 0.75, 0.75 * noise2(c * 0.035, r * 0.16, 21) + 0.25 * noise2(c * 0.11, r * 0.4, 22)) : 1;
+      if (k <= 0.02) continue;
+      glyph(s, ctx, PHRASE[(c + offset) % PHRASE.length], c, r, fg, alpha * (0.15 + 1.6 * k));
+    }
   }
   ctx.globalAlpha = 1;
 }
@@ -521,7 +528,7 @@ function drawHero(s: Surface, now: number, reveal: number): void {
       if (wave > 0.08 && hash(c, r, frame + 3) < wave) scramble = 2;
       if (scramble) ch = ATLAS[Math.floor(hash(c, r, scramble === 2 ? frame + 7 : ph + 2) * ATLAS.length)];
 
-      const hot = (shown === 1 && b > 0 && hash(c, r, 12 + ph) > 0.996) || (wave > 0.3 && hash(c, r, 30 + frame) < wave * 0.3);
+      const hot = (shown === 1 && b > 0 && hash(c, r, 12 + ph) > 0.988) || (wave > 0.3 && hash(c, r, 30 + frame) < wave * 0.3);
       if (b > 0 || wave > 0.02) fill(s, ctx, c, r, colors.pageBg);
       if (hot) {
         fill(s, ctx, c, r, colors.accent);
@@ -746,7 +753,7 @@ export function initAsciiField(): void {
           stirSeam(s);
         }
       } else if (s.kind === "field") {
-        if (!s.drawn) paintField(s, s.ctx, s.colors.bandBg, s.colors.bandFg, 0.085);
+        if (!s.drawn) paintField(s, s.ctx, s.colors.bandBg, s.colors.bandFg, 0.085, true);
       } else {
         if (!s.drawn) {
           s.back = document.createElement("canvas");

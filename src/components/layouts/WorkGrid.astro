@@ -101,43 +101,4 @@ const placements = [
     height: 100%;
     object-fit: cover;
   }
-  /* Glyph version of the image, shown until the card is hovered (or, on touch
-     screens, scrolled past the middle of the screen) */
-  .ascii-image {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    background: var(--color-bg);
-    color: var(--color-fg);
-    opacity: 0;
-    pointer-events: none;
-  }
-  .work-grid :global(.is-ascii) .ascii-image {
-    opacity: 1;
-  }
-  .work-grid :global(.ascii-anim) .ascii-image,
-  .work-grid :global(.ascii-anim) img {
-    transition: opacity 250ms ease-out;
-  }
-  .work-grid :global(.is-ascii) img {
-    opacity: 0;
-  }
-  .work-grid .portfolio-item:hover :global(.is-ascii) img,
-  .work-grid .portfolio-item:focus-visible :global(.is-ascii) img,
-  .work-grid :global(.is-ascii.is-active) img {
-    opacity: 1;
-  }
-  .work-grid :global(.is-ascii)::after {
-    opacity: 0;
-  }
-  .work-grid .portfolio-item:hover :global(.is-ascii) .ascii-image,
-  .work-grid .portfolio-item:focus-visible :global(.is-ascii) .ascii-image,
-  .work-grid :global(.is-ascii.is-active) .ascii-image {
-    opacity: 0;
-  }
-  .work-grid :global(.is-ascii.is-active)::after {
-    opacity: 0.2;
-  }
 </style>
