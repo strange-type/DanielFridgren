@@ -4,13 +4,15 @@ import Spacer from "../Spacer.astro";
 interface Props {
   /** Section number shown in the label, left out on pages without numbering */
   number?: string;
+  /** Hide the hairline when a glyph seam already separates the section */
+  noRule?: boolean;
 }
 
-const { number = "" } = Astro.props;
+const { number = "", noRule = false } = Astro.props;
 ---
 
 <section id="contact" class="section">
-  <div class="rule" data-rule></div>
+  {noRule ? null : <div class="rule" data-rule></div>}
   <p class="index-label fadeup-st">
     {number ? <span>{number}</span> : null}Contact
   </p>

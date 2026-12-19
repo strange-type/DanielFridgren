@@ -1272,10 +1272,6 @@ html.lenis.lenis-stopped {
   transform-origin: left center;
 }
 
-.js:not(.reveal-off) .rule {
-  transform: scaleX(0);
-}
-
 /* Section index label: number and name above a hairline */
 .index-label {
   display: flex;
