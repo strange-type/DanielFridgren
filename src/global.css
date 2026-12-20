@@ -1298,6 +1298,17 @@ span.metadata {
 .is-ascii .ascii-image {
   opacity: 1;
 }
+/* Until the glyphs are drawn the empty glyph layer covers the photo, so the photo
+   never shows first. Not with reduced motion (no glyphs), on a figure tapped or
+   scrolled to its photo, or when the image fails to load. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-ascii-image]:not(.is-ascii, .is-active, .ascii-failed) .ascii-image {
+    opacity: 1;
+  }
+  .js [data-ascii-image]:not(.is-ascii, .is-active, .ascii-failed)::after {
+    opacity: 0;
+  }
+}
 /* Only the glyph layer fades. The photo under it stays fully opaque, since an
    image that fades in while GSAP scales it gets redrawn when the fade ends,
    which shows as a flash. */

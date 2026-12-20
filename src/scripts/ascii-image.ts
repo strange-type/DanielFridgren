@@ -115,6 +115,9 @@ export function initAsciiImages(): void {
     };
     if (img.complete) render();
     img.addEventListener("load", render, { signal: ac.signal });
+    const failed = () => figure.classList.add("ascii-failed");
+    if (img.complete && !img.naturalWidth) failed();
+    img.addEventListener("error", failed, { signal: ac.signal });
     const resize = new ResizeObserver(render);
     resize.observe(figure);
     observers.push(resize);

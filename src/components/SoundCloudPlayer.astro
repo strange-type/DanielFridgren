@@ -1,0 +1,271 @@
+---
+/**
+ * A SoundCloud track in the site's own style. The SoundCloud widget plays in a
+ * hidden iframe and is driven through its Widget API; the visible part is a
+ * play button, the title and a progress line.
+ *
+ * The track starts at `start` seconds and tries to play on load. Browsers
+ * block sound before the visitor has interacted with the page, so if that is
+ * refused it starts at the first click, tap or key press instead.
+ */
+interface Props {
+  /** Public SoundCloud track URL */
+  url: string;
+  /** Title shown next to the button */
+  title: string;
+  /** Artist shown under the title */
+  artist: string;
+  /** Start position in seconds */
+  start?: number;
+}
+
+const { url, title, artist, start = 0 } = Astro.props;
+const src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&auto_play=false&visual=false&show_artwork=false&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&buying=false&sharing=false&download=false`;
+---
+
+<div class="sc-player" data-sc-player data-start={start}>
+  <button
+    class="sc-toggle"
+    type="button"
+    aria-label={`Play ${title}`}
+    data-sc-toggle
+  >
+    <svg class="sc-icon sc-icon-play" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M4 2.5v11l9-5.5z" fill="currentColor"></path>
+    </svg>
+    <svg class="sc-icon sc-icon-pause" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"></path>
+    </svg>
+  </button>
+  <div class="sc-meta">
+    <a class="sc-title" href={url} target="_blank" rel="noopener noreferrer">
+      {title}
+    </a>
+    <span class="sc-artist">{artist}</span>
+    <div class="sc-progress" aria-hidden="true">
+      <span data-sc-bar></span>
+    </div>
+  </div>
+  <span class="sc-time" data-sc-time>
+    0:00
+  </span>
+  <iframe
+    class="sc-frame"
+    src={src}
+    title={`${title} by ${artist} on SoundCloud`}
+    allow="autoplay"
+    tabindex="-1"
+    aria-hidden="true"
+    data-sc-frame
+  ></iframe>
+</div>
+
+<style>
+  .sc-player {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-s);
+    max-width: 28rem;
+    padding: var(--space-xs) 0;
+    border-top: 1px solid var(--color-subtle);
+  }
+  .sc-toggle {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--color-fg);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-fg);
+    cursor: pointer;
+    transition:
+      background 200ms ease,
+      color 200ms ease;
+  }
+  .sc-toggle:hover,
+  .sc-player.is-playing .sc-toggle {
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+  .sc-toggle:focus-visible {
+    outline: 2px solid var(--color-orange);
+    outline-offset: 2px;
+  }
+  .sc-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+  .sc-icon-pause,
+  .sc-player.is-playing .sc-icon-play {
+    display: none;
+  }
+  .sc-player.is-playing .sc-icon-pause {
+    display: block;
+  }
+  .sc-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .sc-title {
+    color: var(--color-fg);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .sc-title:hover {
+    text-decoration: underline;
+  }
+  .sc-artist,
+  .sc-time {
+    color: var(--color-muted);
+    font-size: var(--fs-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .sc-progress {
+    height: 1px;
+    margin-top: var(--space-3xs);
+    background: var(--color-subtle);
+  }
+  .sc-progress span {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: var(--ascii-accent, var(--color-orange));
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .sc-frame {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  @media print {
+    .sc-player {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  /** Subset of the SoundCloud Widget API used here */
+  interface ScWidget {
+    bind(
+      event: string,
+      cb: (e?: { currentPosition: number; relativePosition: number }) => void,
+    ): void;
+    unbind(event: string): void;
+    play(): void;
+    pause(): void;
+    toggle(): void;
+    seekTo(ms: number): void;
+  }
+  type ScGlobal = {
+    Widget: ((el: HTMLIFrameElement) => ScWidget) & {
+      Events: Record<string, string>;
+    };
+  };
+
+  let api: Promise<ScGlobal> | null = null;
+
+  /** Loads the SoundCloud Widget API once */
+  function loadApi(): Promise<ScGlobal> {
+    const w = window as unknown as { SC?: ScGlobal };
+    if (w.SC) return Promise.resolve(w.SC);
+    api ??= new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "https://w.soundcloud.com/player/api.js";
+      s.async = true;
+      s.onload = () => (w.SC ? resolve(w.SC) : reject(new Error("SC missing")));
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+    return api;
+  }
+
+  /** Formats milliseconds as m:ss */
+  const clock = (ms: number) => {
+    const s = Math.floor(ms / 1000);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  };
+
+  /** Wires up every player on the page */
+  async function initPlayers() {
+    const players = document.querySelectorAll<HTMLElement>("[data-sc-player]");
+    if (!players.length) return;
+    let SC: ScGlobal;
+    try {
+      SC = await loadApi();
+    } catch {
+      return;
+    }
+    const E = SC.Widget.Events;
+
+    players.forEach((player) => {
+      const frame = player.querySelector<HTMLIFrameElement>("[data-sc-frame]");
+      const toggle =
+        player.querySelector<HTMLButtonElement>("[data-sc-toggle]");
+      const bar = player.querySelector<HTMLElement>("[data-sc-bar]");
+      const time = player.querySelector<HTMLElement>("[data-sc-time]");
+      if (!frame || !toggle || !bar || !time) return;
+      const startMs = Number(player.dataset.start || 0) * 1000;
+      const widget = SC.Widget(frame);
+      let started = false;
+      const label = toggle.getAttribute("aria-label") ?? "";
+
+      const firstGesture = (e: Event) => {
+        if (!started && !player.contains(e.target as Node)) widget.play();
+      };
+      const gestures = ["pointerdown", "keydown"] as const;
+      const dropGestures = () =>
+        gestures.forEach((g) =>
+          document.removeEventListener(g, firstGesture, true),
+        );
+
+      widget.bind(E.READY, () => {
+        widget.seekTo(startMs);
+        widget.play();
+        gestures.forEach((g) =>
+          document.addEventListener(g, firstGesture, true),
+        );
+      });
+      widget.bind(E.PLAY, () => {
+        if (!started) {
+          started = true;
+          dropGestures();
+          widget.seekTo(startMs);
+        }
+        player.classList.add("is-playing");
+        toggle.setAttribute("aria-label", label.replace(/^Play/, "Pause"));
+      });
+      widget.bind(E.PAUSE, () => {
+        player.classList.remove("is-playing");
+        toggle.setAttribute("aria-label", label);
+      });
+      widget.bind(E.FINISH, () => player.classList.remove("is-playing"));
+      widget.bind(E.PLAY_PROGRESS, (e) => {
+        if (!e) return;
+        bar.style.transform = `scaleX(${e.relativePosition})`;
+        time.textContent = clock(e.currentPosition);
+      });
+      toggle.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        widget.toggle();
+      });
+      document.addEventListener(
+        "astro:before-swap",
+        () => {
+          dropGestures();
+          widget.pause();
+        },
+        { once: true },
+      );
+    });
+  }
+
+  document.addEventListener("astro:page-load", initPlayers);
+</script>
