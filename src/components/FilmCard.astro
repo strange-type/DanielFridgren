@@ -11,6 +11,7 @@ const { playbackId, title } = Astro.props;
 <figure class="film-card" data-film>
   <mux-player
     playback-id={playbackId}
+    tabindex="-1"
     metadata-video-title={title}
     accent-color="var(--color-orange-bright)"
     muted
@@ -102,7 +103,8 @@ const { playbackId, title } = Astro.props;
   }
   .film-open:focus-visible {
     outline: 2px solid var(--color-orange-bright);
-    outline-offset: 3px;
+    outline-offset: -4px;
+    border-radius: var(--border-radius-base);
   }
   .film-card.is-full .film-open {
     display: none;

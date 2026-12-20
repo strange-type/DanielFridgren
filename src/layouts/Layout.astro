@@ -120,6 +120,18 @@ const { title, desc, type, coverImage } = Astro.props;
         opacity: 0;
         transform: translateY(26px);
       }
+
+      /* Show them at once without motion, or if the reveal script never ran */
+      .reveal-off .fadeup-st {
+        opacity: 1;
+        transform: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .fadeup-st {
+          opacity: 1;
+          transform: none;
+        }
+      }
     </style>
   </body>
 </html>
