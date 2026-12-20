@@ -260,6 +260,8 @@
   --color-subtle: var(--color-gray-400);
   --color-subtle-soft: color-mix(in srgb, var(--color-gray-600) 55%, var(--band-bg));
   --svg-icon-filter: invert(1) hue-rotate(180deg);
+  /* Browser-drawn parts (caret, autofill, scrollbars) follow the dark band */
+  color-scheme: dark;
 }
 
 /* A band that ends the page meets the footer directly */
@@ -1235,9 +1237,17 @@ span.metadata {
   background: transparent;
   border: 1px solid var(--color-subtle);
   border-radius: 4px;
+  color: var(--color-fg);
   font-size: var(--fs-sm);
   outline: none;
   transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+/* Autofill paints its own pale fill and dark text; keep the field's colours */
+.form-input:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-fg);
+  caret-color: var(--color-fg);
+  box-shadow: 0 0 0 100px var(--color-bg) inset;
 }
 
 .form-input::placeholder {
