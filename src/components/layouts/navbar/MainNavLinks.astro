@@ -23,21 +23,15 @@
     }
   }
 
+  /* Instrument Serif, like the H1. It has a single weight and reads best
+     in mixed case, so no uppercase or tracking here */
   .navLinks a {
-    font-size: var(--fs-xs);
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-family: var(--font-heading);
+    font-size: var(--fs-base);
+    font-weight: 400;
+    line-height: 1;
     color: var(--color-bg);
     text-decoration: none;
-  }
-
-  /* The navbar is drawn with mix-blend-mode: difference in light mode, which
-     makes the text read heavier than its weight, so use Regular there */
-  @media (prefers-color-scheme: light) {
-    .navLinks a {
-      font-weight: 400;
-    }
   }
 
   .docked a {
@@ -46,7 +40,8 @@
 
   .navLinks a:hover {
     color: var(--color-bg);
-    text-decoration: 2px underline;
+    text-decoration: 1px underline;
+    text-underline-offset: 0.15em;
   }
 
   @media (prefers-color-scheme: dark) {
