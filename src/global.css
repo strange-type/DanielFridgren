@@ -402,7 +402,7 @@ h1 {
 
 @media (max-width: 768px) {
   h1 {
-    font-size: calc(var(--fs-lg) * 1.2);
+    font-size: calc(var(--fs-lg) * 1.45);
     line-height: var(--leading-tight);
     margin-bottom: var(--space-xs);
   }
@@ -411,7 +411,7 @@ h1 {
 .title-display {
   font-family: var(--font-heading);
   font-weight: 400;
-  font-size: clamp(3.2rem, 8.4vw, 7.2rem);
+  font-size: clamp(3.6rem, 8.4vw, 7.2rem);
   line-height: var(--leading-tight);
   margin: 0 0 var(--space-2xs) 0;
   color: var(--color-fg);
@@ -1456,7 +1456,7 @@ html.lenis.lenis-stopped {
 /* Display headings: page level (.display) and section level (.display--section) */
 .display {
   font-family: var(--font-heading);
-  font-size: clamp(2.9rem, 7.7vw, 7.8rem);
+  font-size: clamp(3.6rem, 7.7vw, 7.8rem);
   font-weight: 400;
   line-height: 1.04;
   letter-spacing: -0.01em;
@@ -1464,7 +1464,7 @@ html.lenis.lenis-stopped {
 }
 
 .display--section {
-  font-size: clamp(2.6rem, 5.5vw, 5.4rem);
+  font-size: clamp(3.1rem, 5.5vw, 5.4rem);
 }
 
 /* Sections get their space from the grid gap; plain wrappers need it here */
