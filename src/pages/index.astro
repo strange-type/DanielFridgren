@@ -51,15 +51,18 @@ const posts = allWorkItems
 // Fetch recent blog posts for featured section
 const allBlogPosts = (await getCollection("blog"))
 	.filter((post) => import.meta.env.DEV || !post.data.draft)
-	.sort((a, b) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime());
+	.sort(
+		(a, b) =>
+			new Date(b.data.pubDate).getTime() -
+			new Date(a.data.pubDate).getTime(),
+	);
 
 // Get the 2 most recent posts
 const featuredPosts = allBlogPosts.slice(0, 2);
 ---
 
-
 <Layout>
-		<Seo
+	<Seo
 		slot="head"
 		title="Daniel Fridgren - UX and service design for complex digital services"
 		description="Daniel Fridgren is a UX and service designer in Malmö, Sweden. He helps organisations see how services, products and ways of working fit together, and turns that into digital services that are easier to use."
@@ -82,113 +85,158 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 	/>
 
 	<!-- Video Structured Data for Search Engines -->
-	<script type="application/ld+json" set:html={JSON.stringify({
-		"@context": "https://schema.org",
-		"@type": "VideoObject",
-		"name": "Daniel Fridgren - UX and service design for complex digital services",
-		"description": "Daniel Fridgren is a senior UX and service designer in Malmö, working with healthcare, digital products and complex service systems from discovery to implementation.",
-		"thumbnailUrl": `${Astro.site}images/og-image.png`,
-		"uploadDate": "2025-12-03T16:24:14Z",
-		"duration": "PT33S",
-		"contentUrl": "https://stream.mux.com/heEyyMTCGulT0201qoOrDX4sj4mi6Kvw7Kc8ryw7MbviY.m3u8",
-		"embedUrl": "https://youtu.be/N9Z1nwKOgv8",
-		"publisher": {
-			"@type": "Person",
-			"name": "Daniel Fridgren",
-			"url": Astro.site
-		}
-	})} />
-
+	<script
+		type="application/ld+json"
+		set:html={JSON.stringify({
+			"@context": "https://schema.org",
+			"@type": "VideoObject",
+			name: "Daniel Fridgren - UX and service design for complex digital services",
+			description:
+				"Daniel Fridgren is a senior UX and service designer in Malmö, working with healthcare, digital products and complex service systems from discovery to implementation.",
+			thumbnailUrl: `${Astro.site}images/og-image.png`,
+			uploadDate: "2025-12-03T16:24:14Z",
+			duration: "PT33S",
+			contentUrl:
+				"https://stream.mux.com/heEyyMTCGulT0201qoOrDX4sj4mi6Kvw7Kc8ryw7MbviY.m3u8",
+			embedUrl: "https://youtu.be/N9Z1nwKOgv8",
+			publisher: {
+				"@type": "Person",
+				name: "Daniel Fridgren",
+				url: Astro.site,
+			},
+		})}
+	/>
 	<PageWrapper>
-			<HeroSphere>
-				<h1 slot="heading" class="display hero-display" data-split>
-					Design the <em>whole</em>,<br />not just the screen
+		<HeroSphere>
+			<h1 slot="heading" class="display hero-display" data-split>
+				Design the <em>whole</em>,<br />
+				not just the screen
+			</h1>
+			<div class="grid-12">
+				<div class="hero-text" style="--col: 1 / 13">
+					<div class="text fadeup-st">
+						I help organisations see how their services, products
+						and ways of working fit together, and turn that into
+						digital services that are easier to use.
+						<Spacer size="xs" />
+						I was part of the team behind the first version of
+						Android, and since then I've worked at product companies
+						and design agencies, on connected devices, digital care
+						journeys and service design in public healthcare.
+						<Spacer size="xs" />
+						My work runs from framing the problem to supporting the
+						team that builds the solution, all the way through: user
+						research, prototyping and testing, and service and
+						product design.
+						<Spacer size="xs" />I always try to approach projects
+						from a holistic point of view, because people only
+						really get value from something when everything behind
+						the scenes works, too.
+					</div>
+					<Spacer size="small" />
+					<a
+						href="/contact/"
+						class="button fadeup-st"
+						data-umami-event="TOP CTA Click"
+					>
+						Say hello
+					</a>
+				</div>
+			</div>
+		</HeroSphere>
+		<Band id="film" class="section-index">
+			<div class="grid-12">
+				<h1
+					class="display display--section"
+					data-split
+					style="--col: 3 / 13"
+				>
+					The mandatory showreel
 				</h1>
-				<div class="grid-12">
-					<div class="hero-text" style="--col: 1 / 13">
-						<div class="text fadeup-st">
-							I help organisations see how their services, products and ways of working fit together, and turn that into digital services that are easier to use.
-							<Spacer size="xs" />
-							I was part of the team behind the first version of Android, and since then I've worked at product companies and design agencies, on digital care journeys, connected devices and service design in public healthcare.
-							<Spacer size="xs" />
-							My work runs from framing the problem to supporting the team that builds the solution: user research, prototyping and testing, and service and product design.
-							<Spacer size="xs" />
-							I always try to approach projects from a holistic point of view. People only get value from something when everything behind the scenes works too.
-						</div>
-						<Spacer size="small" />
-						<a
-							href="/contact/"
-							class="button fadeup-st"
-							data-umami-event="TOP CTA Click">Say hello</a
-						>
-					</div>
+			</div>
+			<Spacer size="small" />
+			<FilmCard
+				playbackId="heEyyMTCGulT0201qoOrDX4sj4mi6Kvw7Kc8ryw7MbviY"
+				title="Daniel Fridgren - UX and service design for complex digital services"
+			/>
+		</Band>
+		<Spacer size="large" />
+		<section id="work" class="section section-index">
+			<p class="index-label index-label--aside fadeup-st">
+				<span>01</span>Work
+			</p>
+			<div class="grid-12">
+				<h1
+					class="display display--section"
+					data-split
+					style="--col: 3 / 13"
+				>
+					A few case studies
+				</h1>
+				<div class="text fadeup-st" style="--col: 3 / 9">
+					Work from healthcare, digital products, service design and
+					organisational change.
 				</div>
-			</HeroSphere>
-			<Band id="film" class="section-index">
-				<div class="grid-12">
-					<h1 class="display display--section" data-split style="--col: 3 / 13">The showreel</h1>
+			</div>
+			<Spacer size="small" />
+			<WorkGrid posts={posts} caption="description" />
+			{posts.length === 0 ? (
+				<div class="text">
+					<p>No case posts found.</p>
 				</div>
-				<Spacer size="small" />
-				<FilmCard
-					playbackId="heEyyMTCGulT0201qoOrDX4sj4mi6Kvw7Kc8ryw7MbviY"
-					title="Daniel Fridgren - UX and service design for complex digital services"
-				/>
-			</Band>
-			<Spacer size="large" />
-			<section id="work" class="section section-index">
-				<p class="index-label index-label--aside fadeup-st"><span>01</span>Work</p>
-				<div class="grid-12">
-					<h1 class="display display--section" data-split style="--col: 3 / 13">Selected case studies</h1>
-					<div class="text fadeup-st" style="--col: 3 / 9">
-						Work from healthcare, digital products, service design and
-						organisational change.
-					</div>
+			) : null}
+		</section>
+		<Spacer size="large" />
+		<Band id="blog-featured" class="section-index">
+			<p class="index-label index-label--aside fadeup-st">
+				<span>02</span>Writing
+			</p>
+			<div class="grid-12">
+				<h1
+					class="display display--section"
+					data-split
+					style="--col: 3 / 13"
+				>
+					Latest writing
+				</h1>
+				<div class="text fadeup-st" style="--col: 3 / 9">
+					Essays on technology, culture and the ideas that shape the
+					lens through which we see, which in turn affect what we
+					choose to build.
 				</div>
-				<Spacer size="small" />
-				<WorkGrid posts={posts} caption="description" />
-				{
-					posts.length === 0 ? (
-						<div class="text">
-							<p>No case posts found.</p>
-						</div>
-					) : null
-				}
-			</section>
-			<Spacer size="large" />
-			<Band id="blog-featured" class="section-index">
-				<p class="index-label index-label--aside fadeup-st"><span>02</span>Writing</p>
-				<div class="grid-12">
-					<h1 class="display display--section" data-split style="--col: 3 / 13">Latest writing</h1>
-					<div class="text fadeup-st" style="--col: 3 / 9">
-						Essays on technology, culture and the ideas that shape what we build.
-					</div>
+			</div>
+			<Spacer size="small" />
+			<div class="grid-12">
+				<div style="--col: 1 / 13">
+					<LinkRows
+						rows={featuredPosts.map((post) => ({
+							label: formatDate(post.data.pubDate),
+							href: `/blog/${post.id}/`,
+							title: post.data.title,
+							text: post.data.description,
+							image: post.data.heroImage
+								? responsiveImage(
+										post.data.heroImage,
+										"(max-width: 768px) 100vw, 208px",
+									)
+								: undefined,
+						}))}
+					/>
 				</div>
-				<Spacer size="small" />
-				<div class="grid-12">
-					<div style="--col: 1 / 13">
-						<LinkRows
-							rows={featuredPosts.map((post) => ({
-								label: formatDate(post.data.pubDate),
-								href: `/blog/${post.id}/`,
-								title: post.data.title,
-								text: post.data.description,
-								image: post.data.heroImage
-									? responsiveImage(post.data.heroImage, "(max-width: 768px) 100vw, 208px")
-									: undefined,
-							}))}
-						/>
-					</div>
-					<div style="--col: 3 / 13; --offset: var(--space-s); --offset-sm: var(--space-m)">
-						<a
-							href="/blog/"
-							class="button button--outline fadeup-st"
-							data-umami-event="All blog posts">All writing</a>
-					</div>
+				<div style="--col: 3 / 13; --offset: var(--space-s); --offset-sm: var(--space-m)">
+					<a
+						href="/blog/"
+						class="button button--outline fadeup-st"
+						data-umami-event="All blog posts"
+					>
+						All writing
+					</a>
 				</div>
-			</Band>
-			<Spacer size="large" />
-			<ContactSection number="03" noRule />
-		</PageWrapper>
+			</div>
+		</Band>
+		<Spacer size="large" />
+		<ContactSection number="03" noRule />
+	</PageWrapper>
 </Layout>
 
 <style>
@@ -248,7 +296,6 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 		gap: var(--space-m);
 	}
 
-
 	.portfolio-card-stacked:hover {
 		color: var(--color-muted);
 	}
@@ -292,14 +339,22 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 <script>
 	import { initMuxPlayerFallback } from "../scripts/mux-player-fallback";
 	// import { initServiceHighlight } from "../scripts/service-highlight";
-	
+
 	// Run on initial load
-	initMuxPlayerFallback("baxter-player", "/images/baxter.png", "Baxter dialysis user interface");
+	initMuxPlayerFallback(
+		"baxter-player",
+		"/images/baxter.png",
+		"Baxter dialysis user interface",
+	);
 	// initServiceHighlight();
-	
+
 	// Run on every page navigation
 	document.addEventListener("astro:page-load", () => {
-		initMuxPlayerFallback("baxter-player", "/images/baxter.png", "Baxter dialysis user interface");
+		initMuxPlayerFallback(
+			"baxter-player",
+			"/images/baxter.png",
+			"Baxter dialysis user interface",
+		);
 		// initServiceHighlight();
 	});
 </script>
