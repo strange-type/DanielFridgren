@@ -28,6 +28,11 @@ const { id, class: className, seamOut = true } = Astro.props;
     overflow: hidden;
     background: var(--color-bg);
     color: var(--color-fg);
+    /* Overlap the seams by a pixel so Safari leaves no hairline of page colour at a fractional edge */
+    margin-top: -1px;
+  }
+  .band:not(.band-end) {
+    margin-bottom: -1px;
   }
   .band-field {
     position: absolute;
