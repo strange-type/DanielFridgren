@@ -2,7 +2,9 @@
 /**
  * A SoundCloud track in the site's own style. The SoundCloud widget plays in a
  * hidden iframe and is driven through its Widget API; the visible part is a
- * play button, the title and a progress line.
+ * play button, the title and a progress line, docked to the bottom of the
+ * screen. Place it outside elements that animate with transforms, since a
+ * transformed ancestor would stop it from staying fixed.
  *
  * The track starts at `start` seconds and tries to play on load. Browsers
  * block sound before the visitor has interacted with the page, so if that is
@@ -24,31 +26,33 @@ const src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&aut
 ---
 
 <div class="sc-player" data-sc-player data-start={start}>
-  <button
-    class="sc-toggle"
-    type="button"
-    aria-label={`Play ${title}`}
-    data-sc-toggle
-  >
-    <svg class="sc-icon sc-icon-play" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M4 2.5v11l9-5.5z" fill="currentColor"></path>
-    </svg>
-    <svg class="sc-icon sc-icon-pause" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"></path>
-    </svg>
-  </button>
-  <div class="sc-meta">
-    <a class="sc-title" href={url} target="_blank" rel="noopener noreferrer">
-      {title}
-    </a>
-    <span class="sc-artist">{artist}</span>
-    <div class="sc-progress" aria-hidden="true">
-      <span data-sc-bar></span>
+  <div class="sc-inner">
+    <button
+      class="sc-toggle"
+      type="button"
+      aria-label={`Play ${title}`}
+      data-sc-toggle
+    >
+      <svg class="sc-icon sc-icon-play" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M4 2.5v11l9-5.5z" fill="currentColor"></path>
+      </svg>
+      <svg class="sc-icon sc-icon-pause" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"></path>
+      </svg>
+    </button>
+    <div class="sc-meta">
+      <a class="sc-title" href={url} target="_blank" rel="noopener noreferrer">
+        {title}
+      </a>
+      <span class="sc-artist">{artist}</span>
+      <div class="sc-progress" aria-hidden="true">
+        <span data-sc-bar></span>
+      </div>
     </div>
+    <span class="sc-time" data-sc-time>
+      0:00
+    </span>
   </div>
-  <span class="sc-time" data-sc-time>
-    0:00
-  </span>
   <iframe
     class="sc-frame"
     src={src}
@@ -62,13 +66,36 @@ const src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&aut
 
 <style>
   .sc-player {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--color-bg);
+    border-top: 1px solid var(--color-subtle);
+  }
+  :global(body:has(.sc-player)) {
+    padding-bottom: calc(
+      2.75rem + 2 * var(--space-xs) + 1px + env(safe-area-inset-bottom)
+    );
+  }
+  .sc-inner {
     display: grid;
     grid-template-columns: auto 1fr auto;
     align-items: center;
     gap: var(--space-s);
-    max-width: 28rem;
-    padding: var(--space-xs) 0;
-    border-top: 1px solid var(--color-subtle);
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: var(--space-xs) var(--space-l);
+  }
+  @media (max-width: 768px) {
+    .sc-inner {
+      padding-inline: var(--space-m);
+    }
+  }
+  @media (max-width: 576px) {
+    .sc-inner {
+      padding-inline: var(--space-s);
+    }
   }
   .sc-toggle {
     display: grid;
@@ -147,6 +174,9 @@ const src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&aut
   @media print {
     .sc-player {
       display: none;
+    }
+    :global(body:has(.sc-player)) {
+      padding-bottom: 0;
     }
   }
 </style>
