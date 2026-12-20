@@ -23,124 +23,127 @@ const {
         <Spacer size="xl" />
         <main>
             <div class="rule" data-rule></div>
-            <p class="index-label fadeup-st"><span>01</span>Say hello</p>
-            <h1 class="display" data-split>Contact</h1>
+            <p class="index-label fadeup-st">
+                <span>01</span>Say hello
+            </p>
+            <h1 class="display" data-split>
+                Contact
+            </h1>
 
             <Spacer size="small" />
             <Band id="contact-form-band" seamOut={false}>
-            <div class="grid-12">
-                <div style="--col: 1 / 6">
-                    <div class="contact-text text fadeup-st prose">
-                        It's enough to just say hi.
+                <div class="grid-12">
+                    <div style="--col: 1 / 6">
+                        <div class="contact-text text fadeup-st prose">
+                            Hey, you know, it's enough to just say hi.
+                        </div>
+                        <Spacer size="small" />
                     </div>
-                    <Spacer size="small" />
-                </div>
-                <div style="--col: 7 / 13">
-                    <form class="form-contact fadeup-st" id="contact-form">
-                        <input
-                            type="hidden"
-                            name="form-start-time"
-                            id="form-start-time"
-                        />
+                    <div style="--col: 7 / 13">
+                        <form class="form-contact fadeup-st" id="contact-form">
+                            <input
+                                type="hidden"
+                                name="form-start-time"
+                                id="form-start-time"
+                            />
 
-                        <!-- Honeypot field -->
-                        <div
-                            style="position: absolute; left: -5000px;"
-                            aria-hidden="true"
-                        >
-                            <label for="website">
-                                Leave this field empty
+                            <!-- Honeypot field -->
+                            <div
+                                style="position: absolute; left: -5000px;"
+                                aria-hidden="true"
+                            >
+                                <label for="website">
+                                    Leave this field empty
+                                    <input
+                                        type="text"
+                                        name="website"
+                                        id="website"
+                                        tabindex="-1"
+                                        autocomplete="off"
+                                    />
+                                </label>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="name" class="form-label">
+                                    {" "}
+                                    Name{" "}
+                                </label>
                                 <input
+                                    class="form-input"
                                     type="text"
-                                    name="website"
-                                    id="website"
-                                    tabindex="-1"
-                                    autocomplete="off"
+                                    id="name"
+                                    name="name"
+                                    required
+                                    placeholder="Your name"
                                 />
-                            </label>
-                        </div>
+                            </div>
 
-                        <div class="form-field">
-                            <label for="name" class="form-label"> Name </label>
-                            <input
-                                class="form-input"
-                                type="text"
-                                id="name"
-                                name="name"
-                                required
-                                placeholder="Your name"
-                            />
-                        </div>
+                            <div class="form-field">
+                                <label for="email" class="form-label">
+                                    Email Address
+                                </label>
+                                <input
+                                    class="form-input"
+                                    type="email"
+                                    id="email"
+                                    name="email"
+                                    required
+                                    placeholder="your@email.com"
+                                />
+                            </div>
 
-                        <div class="form-field">
-                            <label for="email" class="form-label">
-                                Email Address
-                            </label>
-                            <input
-                                class="form-input"
-                                type="email"
-                                id="email"
-                                name="email"
-                                required
-                                placeholder="your@email.com"
-                            />
-                        </div>
+                            <div class="form-field">
+                                <label for="message" class="form-label">
+                                    Message
+                                </label>
+                                <textarea
+                                    class="form-input form-textarea"
+                                    id="message"
+                                    name="message"
+                                    required
+                                    placeholder="What's on your mind?"
+                                    rows="4"
+                                ></textarea>
+                            </div>
 
-                        <div class="form-field">
-                            <label for="message" class="form-label">
-                                Message
-                            </label>
-                            <textarea
-                                class="form-input form-textarea"
-                                id="message"
-                                name="message"
-                                required
-                                placeholder="What's on your mind?"
-                                rows="4"></textarea>
-                        </div>
-
-                        <div class="form-actions">
-                            {
-                                turnstileSiteKey && (
+                            <div class="form-actions">
+                                {turnstileSiteKey && (
                                     <div
                                         id="turnstile-widget"
                                         data-sitekey={turnstileSiteKey}
                                     />
-                                )
-                            }
+                                )}
 
-                            <button
-                                type="submit"
-                                class="button"
-                                id="submit-button"
-                                data-umami-event="Contact Form Submit"
-                            >
-                                Send
-                            </button>
-                        </div>
-                        <p
-                            id="form-status"
-                            class="text-sm"
-                            style="margin-top: var(--space-2xs); display: none;"
-                        >
-                        </p>
-                    </form>
+                                <button
+                                    type="submit"
+                                    class="button"
+                                    id="submit-button"
+                                    data-umami-event="Contact Form Submit"
+                                >
+                                    Send
+                                </button>
+                            </div>
+                            <p
+                                id="form-status"
+                                class="text-sm"
+                                style="margin-top: var(--space-2xs); display: none;"
+                            ></p>
+                        </form>
+                    </div>
                 </div>
-            </div>
             </Band>
         </main>
     </PageWrapper>
 
-    {
-        turnstileSiteKey && (
-            <script
-                is:inline
-                src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-                async
-                defer
-            />
-        )
-    }
+    {turnstileSiteKey && (
+        <script
+            is:inline
+            src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+            async
+            defer
+        />
+    )}
 
     <style>
         .contact-text {
@@ -239,7 +242,8 @@ const {
             // A Turnstile token works once, so a failed send needs a new one.
             const resetWidget = () => {
                 const turnstile = (window as any).turnstile;
-                if (turnstile && widgetId !== undefined) turnstile.reset(widgetId);
+                if (turnstile && widgetId !== undefined)
+                    turnstile.reset(widgetId);
             };
 
             form.addEventListener("submit", async (e) => {
