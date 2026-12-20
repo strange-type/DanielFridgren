@@ -23,7 +23,7 @@ import danielImage from "../assets/images/daniel-fridgren.webp";
                     <div class="rule" data-rule></div>
                     <p class="index-label fadeup-st"><span>01</span>About</p>
                     <h1 class="display" data-split>A bit about me</h1>
-                    <figure class="about-figure" data-reveal-image data-ascii-image data-ascii-tap>
+                    <figure class="about-figure" data-reveal-image data-ascii-image>
                         <img
                             src={danielImage.src}
                             width={danielImage.width}
@@ -90,7 +90,7 @@ import danielImage from "../assets/images/daniel-fridgren.webp";
                 </div>
             </div>
 
-            <Band id="experience">
+            <Band id="experience" seamOut={false}>
                 <p class="index-label index-label--aside fadeup-st"><span>02</span>Experience</p>
                 <h1 class="display display--section experience-heading" data-split>Selected experience</h1>
                 <Spacer size="small" />
@@ -264,10 +264,9 @@ import danielImage from "../assets/images/daniel-fridgren.webp";
                         </div>
                     </div>
                 </div>
+                <Spacer size="2xl" />
+                <ContactSection number="03" inBand />
             </Band>
-
-            <Spacer size="large" />
-            <ContactSection number="03" band />
         </main>
     </PageWrapper>
 </Layout>

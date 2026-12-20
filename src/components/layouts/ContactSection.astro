@@ -9,15 +9,19 @@ interface Props {
   noRule?: boolean;
   /** Show the section in a dark glyph band that runs to the end of the page */
   band?: boolean;
+  /** Placed inside a band that is already on the page, so it adds no wrapper styles or end spacing */
+  inBand?: boolean;
 }
 
-const { number = "", noRule = false, band = false } = Astro.props;
+const { number = "", noRule = false, band = false, inBand = false } = Astro.props;
 const Wrapper = band ? Band : "section";
-const wrapperProps = band ? { id: "contact", seamOut: false } : { id: "contact", class: "section" };
+const wrapperProps = band
+  ? { id: "contact", seamOut: false }
+  : { id: "contact", class: inBand ? undefined : "section" };
 ---
 
 <Wrapper {...wrapperProps}>
-  {noRule || band ? null : <div class="rule" data-rule></div>}
+  {noRule || band || inBand ? null : <div class="rule" data-rule></div>}
   <p class="index-label index-label--aside fadeup-st">
     {number ? <span>{number}</span> : null}Contact
   </p>
@@ -32,7 +36,7 @@ const wrapperProps = band ? { id: "contact", seamOut: false } : { id: "contact",
         class="button fadeup-st"
         data-umami-event="Contact Section Click">Get in touch</a
       >
-      {band ? null : <Spacer size="2xl" />}
+      {band || inBand ? null : <Spacer size="2xl" />}
     </div>
   </div>
 </Wrapper>

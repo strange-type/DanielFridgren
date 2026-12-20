@@ -125,17 +125,24 @@ export function initAsciiImages(): void {
     figures
       .filter((f) => f.hasAttribute("data-ascii-tap"))
       .forEach((f) => f.addEventListener("click", () => f.classList.toggle("is-active"), { signal: ac.signal }));
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          const past = !!e.rootBounds && e.boundingClientRect.top <= e.rootBounds.top;
-          (e.target as HTMLElement).classList.toggle("is-active", past);
-        });
-      },
-      { rootMargin: "-50% 0px -50% 0px" },
-    );
-    figures.filter((f) => !f.hasAttribute("data-ascii-tap")).forEach((f) => io.observe(f));
-    observers.push(io);
+    // On touch a figure shows its photo once its top passes a line across the screen.
+    // The line is the middle, or near the top for a figure already above the middle on load,
+    // so that one too waits for a scroll.
+    const toggle = (entries: IntersectionObserverEntry[]) => {
+      entries.forEach((e) => {
+        const past = !!e.rootBounds && e.boundingClientRect.top <= e.rootBounds.top;
+        (e.target as HTMLElement).classList.toggle("is-active", past);
+      });
+    };
+    const middle = new IntersectionObserver(toggle, { rootMargin: "-50% 0px -50% 0px" });
+    const high = new IntersectionObserver(toggle, { rootMargin: "-12% 0px -88% 0px" });
+    figures
+      .filter((f) => !f.hasAttribute("data-ascii-tap"))
+      .forEach((f) => {
+        const top = f.getBoundingClientRect().top;
+        (top > 0 && top < window.innerHeight / 2 ? high : middle).observe(f);
+      });
+    observers.push(middle, high);
   }
 
   window
