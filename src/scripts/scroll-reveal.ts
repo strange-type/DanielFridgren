@@ -75,14 +75,17 @@ export function initScrollReveal(): void {
   }
   root.classList.remove("reveal-off");
 
-  // fonts.ready can resolve before a weight that is only used by one heading
-  // (the hero's medium) has loaded. Splitting before it arrives makes SplitText
+  // fonts.ready can resolve before a style that is only used by one heading
+  // (the hero's italic) has loaded. Splitting before it arrives makes SplitText
   // split again when it does, and the headline animation starts over.
-  const headingFonts = splits.map((el) => {
+  const headingFonts = splits.flatMap((el) => {
     const cs = getComputedStyle(el);
-    return document.fonts
-      .load(`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`, el.textContent ?? "")
-      .catch(() => []);
+    const font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const text = el.textContent ?? "";
+    // Italic words inside a heading (the hero's "whole") need the italic file too
+    return [cs.fontStyle, "italic"].map((style) =>
+      document.fonts.load(`${style} ${font}`, text).catch(() => []),
+    );
   });
 
   Promise.all([document.fonts.ready, ...headingFonts]).then(() => {

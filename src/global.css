@@ -53,6 +53,44 @@
 
 
 
+/* Instrument Serif for headings (SIL OFL, see public/fonts/InstrumentSerif/OFL.txt).
+   Google Fonts subsets: latin covers Swedish, latin-ext the rest. */
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/InstrumentSerif/regular-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/InstrumentSerif/regular-latin-ext.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/InstrumentSerif/italic-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/InstrumentSerif/italic-latin-ext.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 :root {
   /* Declares the built-in dark theme, which stops Safari from darkening the page itself */
   color-scheme: light dark;
@@ -63,7 +101,7 @@
   --space-160: 10rem;
 
   /* Fonts */
-  --font-heading: "TT Norms Pro", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-heading: "Instrument Serif", Georgia, "Times New Roman", serif;
   --font-body: "TT Norms Pro", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-sans: "TT Norms Pro", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 
@@ -353,18 +391,18 @@ body {
 
 /* Headings */
 h1 {
-  font-family: var(--font-sans);
+  font-family: var(--font-heading);
   font-weight: 400;
-  font-size: var(--fs-xl);
+  font-size: calc(var(--fs-xl) * 1.2);
   line-height: var(--leading-tighter);
-  letter-spacing: -0.04em;
+  letter-spacing: -0.01em;
   margin-bottom: var(--space-s);
   max-width: 1200px;
 }
 
 @media (max-width: 768px) {
   h1 {
-    font-size: var(--fs-lg);
+    font-size: calc(var(--fs-lg) * 1.45);
     line-height: var(--leading-tight);
     margin-bottom: var(--space-xs);
   }
@@ -373,11 +411,11 @@ h1 {
 .title-display {
   font-family: var(--font-heading);
   font-weight: 400;
-  font-size: clamp(2.8rem, 7vw, 6rem);
+  font-size: clamp(3.6rem, 8.4vw, 7.2rem);
   line-height: var(--leading-tight);
   margin: 0 0 var(--space-2xs) 0;
   color: var(--color-fg);
-  letter-spacing: -0.04em;
+  letter-spacing: -0.01em;
   max-width: 1100px;
 }
 
@@ -1332,6 +1370,13 @@ html.lenis.lenis-stopped {
   visibility: hidden;
 }
 
+/* The line masks from SplitText are as tall as the tight line height, which cuts
+   off descenders. Extra room below, taken back with a negative margin, keeps them. */
+[data-split] > div {
+  padding-bottom: 0.18em;
+  margin-bottom: -0.18em;
+}
+
 /* Hairlines draw in from the left, driven by scroll */
 .rule {
   height: 1px;
@@ -1410,16 +1455,16 @@ html.lenis.lenis-stopped {
 
 /* Display headings: page level (.display) and section level (.display--section) */
 .display {
-  font-family: var(--font-sans);
-  font-size: clamp(2.6rem, 6.4vw, 6.5rem);
-  font-weight: 300;
-  line-height: 1.12;
-  letter-spacing: -0.05em;
+  font-family: var(--font-heading);
+  font-size: clamp(3.6rem, 7.7vw, 7.8rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
   margin-bottom: var(--space-s);
 }
 
 .display--section {
-  font-size: clamp(2.2rem, 4.6vw, 4.5rem);
+  font-size: clamp(3.1rem, 5.5vw, 5.4rem);
 }
 
 /* Sections get their space from the grid gap; plain wrappers need it here */
