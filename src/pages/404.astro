@@ -70,15 +70,9 @@ const rows = [
 
 <style>
   .nf-title {
-    font-size: clamp(3.5rem, 13vw, 10.5rem);
+    font-size: clamp(4.2rem, 15.6vw, 12.6rem);
     line-height: 0.95;
     letter-spacing: -0.01em;
     margin: var(--space-xl) 0;
-  }
-  /* The line masks from SplitText are as tall as the tight line height, which cuts
-     off descenders. Extra room below, taken back with a negative margin, keeps them. */
-  .nf-title :global(> div) {
-    padding-bottom: 0.14em;
-    margin-bottom: -0.14em;
   }
 </style>
