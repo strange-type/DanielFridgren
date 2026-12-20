@@ -131,6 +131,8 @@ interface Surface {
   /** Word drawn in place of the sphere (data-shape), and its coverage per cell */
   word: string;
   mask: Float32Array | null;
+  /** Shows the release cue once a hold is fully charged */
+  onCharged: (() => void) | null;
 }
 
 /** Hash of three integers to a number in [0, 1) */
@@ -227,7 +229,8 @@ function fill(s: Surface, ctx: CanvasRenderingContext2D, c: number, r: number, c
 /** Sizes the backing store to the element and works out the grid */
 function resize(s: Surface): void {
   const rect = s.el.getBoundingClientRect();
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  // Fields never move and their glyphs are dim, so 1.5x is as sharp as the eye can tell
+  const dpr = Math.min(s.kind === "field" ? 1.5 : 2, window.devicePixelRatio || 1);
   s.dpr = dpr;
   s.w = Math.max(1, Math.round(rect.width * dpr));
   s.h = Math.max(1, Math.round(rect.height * dpr));
@@ -575,7 +578,7 @@ function drawHero(s: Surface, now: number, reveal: number): void {
   const mask = s.mask;
   const art = mask ? artBox(s) : null;
   const box = art ? { cx: art.x + art.w / 2, cy: art.y + art.h / 2, radius: Math.min(art.w, art.h) * 0.42 } : sphereBox(s);
-  if (!s.back || !box) return;
+  if (!s.back || !box || box.radius < 1) return;
   const t = s.touch;
   const ripples = t?.ripples ?? [];
   if (t && t.pending > 0) spawnBurst(s, t, box);
@@ -779,16 +782,11 @@ function bindTouch(s: Surface, onWake: () => void): () => void {
     if (t.holding) e.preventDefault();
   }, opts);
 
-  const watch = window.setInterval(() => {
-    if (t.holding && !t.charged && t.charge >= 1) {
-      t.charged = true;
-      label("charged");
-    }
-  }, 50);
+  s.onCharged = () => label("charged");
   label("idle");
   return () => {
     ac.abort();
-    window.clearInterval(watch);
+    s.onCharged = null;
   };
 }
 
@@ -826,22 +824,45 @@ export function initAsciiField(): void {
       cue: kind === "hero" ? (section?.querySelector<HTMLElement>("[data-ascii-cue]") ?? null) : null,
       back: null, touch: null, lastRegion: null,
       word: kind === "hero" ? (el.dataset.shape ?? "") : "", mask: null,
+      onCharged: null,
     });
   });
 
-  const markDirty = () => surfaces.forEach((s) => (s.dirty = true));
+  let raf = 0;
+  let timer = 0;
+  /** Runs a frame now, replacing a slower tick that was waiting */
+  const wake = () => {
+    if (timer) {
+      window.clearTimeout(timer);
+      timer = 0;
+    }
+    if (!raf) raf = requestAnimationFrame(frame);
+  };
+  const markDirty = () => {
+    surfaces.forEach((s) => (s.dirty = true));
+    wake();
+  };
   const remeasure = () => surfaces.forEach((s) => {
     if (!s.dirty) s.docTop = s.el.getBoundingClientRect().top + window.scrollY;
   });
+  const surfaceOf = (el: Element) => surfaces.find((x) => x.el === el);
 
-  const resizeObserver = new ResizeObserver(markDirty);
+  // Only the canvas that changed size is measured and drawn again
+  const resizeObserver = new ResizeObserver((entries) => {
+    entries.forEach((entry) => {
+      const s = surfaceOf(entry.target);
+      if (s) s.dirty = true;
+    });
+    wake();
+  });
   const pageObserver = new ResizeObserver(remeasure);
   const visibilityObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
-        const s = surfaces.find((x) => x.el === entry.target);
+        const s = surfaceOf(entry.target);
         if (s) s.visible = entry.isIntersecting;
       });
+      wake();
     },
     { rootMargin: "400px" },
   );
@@ -851,12 +872,11 @@ export function initAsciiField(): void {
   });
   pageObserver.observe(document.body);
   scheme.addEventListener("change", markDirty);
+  motion.addEventListener("change", markDirty);
   document.fonts?.ready.then(markDirty);
+  // Seams follow the scroll position, so a scroll is the only thing that has to wake them
+  window.addEventListener("scroll", wake, { passive: true });
 
-  let raf = 0;
-  const wake = () => {
-    if (!raf) raf = requestAnimationFrame(frame);
-  };
   const unbind = surfaces
     .filter((s) => s.kind === "hero" && !motion.matches)
     .map((s) => bindTouch(s, wake));
@@ -865,8 +885,16 @@ export function initAsciiField(): void {
   let lastTick = 0;
   let lastFrame = start;
 
+  /**
+   * Draws what has changed, then asks for the next frame only when something is
+   * moving: every frame while the hero reacts or reveals itself, a slow tick while
+   * a sphere turns or a seam stirs in view, and nothing at all otherwise. Scrolling,
+   * resizing, visibility and pointer input wake it again.
+   */
   function frame(now: number) {
-    raf = requestAnimationFrame(frame);
+    raf = 0;
+    let busyNext = false;
+    let tickNext = false;
     const still = motion.matches;
     const tick = now - lastTick >= (still ? 1000 : TICK_MS);
     if (tick) lastTick = now;
@@ -892,6 +920,7 @@ export function initAsciiField(): void {
         } else if (tick && !still && p > 0 && p < 1) {
           stirSeam(s);
         }
+        if (!still && p > 0 && p < 1) tickNext = true;
       } else if (s.kind === "field") {
         if (!s.drawn) paintField(s, s.ctx, s.colors.bandBg, s.colors.bandFg, 0.085, true);
       } else {
@@ -902,18 +931,45 @@ export function initAsciiField(): void {
           paintField(s, s.back.getContext("2d")!, s.colors.pageBg, s.colors.pageFg, 0.055);
           s.ctx.drawImage(s.back, 0, 0);
         }
-        if (s.touch) stepTouch(s.touch, dt, now);
+        if (s.touch) {
+          stepTouch(s.touch, dt, now);
+          if (s.touch.holding && !s.touch.charged && s.touch.charge >= 1) {
+            s.touch.charged = true;
+            s.onCharged?.();
+          }
+        }
         const busy = touchBusy(s.touch) || reveal < 1;
         if (!s.drawn || (!still && (busy || tick))) drawHero(s, now, reveal);
+        if (!still && s.visible) {
+          if (busy) busyNext = true;
+          else tickNext = true;
+        }
       }
       s.drawn = true;
     });
+
+    if (surfaces.some((s) => s.dirty) || busyNext) {
+      raf = requestAnimationFrame(frame);
+    } else if (tickNext) {
+      timer = window.setTimeout(() => {
+        timer = 0;
+        wake();
+      }, TICK_MS);
+    } else {
+      // Nothing moves: the next frame waits for a wake. Reset the clock so the first
+      // frame after a long pause does not jump.
+      lastFrame = performance.now();
+    }
   }
   raf = requestAnimationFrame(frame);
 
   teardown = () => {
     cancelAnimationFrame(raf);
+    window.clearTimeout(timer);
     raf = 0;
+    timer = 0;
+    window.removeEventListener("scroll", wake);
+    motion.removeEventListener("change", markDirty);
     unbind.forEach((fn) => fn());
     resizeObserver.disconnect();
     pageObserver.disconnect();
