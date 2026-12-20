@@ -2,7 +2,7 @@
 /**
  * A SoundCloud track in the site's own style. The SoundCloud widget plays in a
  * hidden iframe and is driven through its Widget API; the visible part is a
- * play button, the title and a progress line, docked to the bottom of the
+ * play button, the title and a progress line that can be dragged to seek, docked to the bottom of the
  * screen. Place it outside elements that animate with transforms, since a
  * transformed ancestor would stop it from staying fixed.
  *
@@ -45,8 +45,21 @@ const src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&aut
         {title}
       </a>
       <span class="sc-artist">{artist}</span>
-      <div class="sc-progress" aria-hidden="true">
-        <span data-sc-bar></span>
+      <div class="sc-progress">
+        <span class="sc-track" aria-hidden="true">
+          <span data-sc-bar></span>
+        </span>
+        <input
+          class="sc-seek"
+          type="range"
+          min="0"
+          max="1000"
+          step="1"
+          value="0"
+          aria-label={`Seek in ${title}`}
+          aria-valuetext="0:00"
+          data-sc-seek
+        />
       </div>
     </div>
     <span class="sc-time" data-sc-time>
@@ -151,11 +164,35 @@ const src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&aut
     font-variant-numeric: tabular-nums;
   }
   .sc-progress {
+    position: relative;
     height: 1px;
     margin-top: var(--space-3xs);
-    background: var(--color-subtle);
   }
-  .sc-progress span {
+  .sc-track {
+    display: block;
+    height: 100%;
+    background: var(--color-subtle);
+    transition: transform 150ms ease;
+  }
+  .sc-progress:hover .sc-track,
+  .sc-progress:has(.sc-seek:active) .sc-track {
+    transform: scaleY(3);
+  }
+  .sc-progress:has(.sc-seek:focus-visible) {
+    outline: 2px solid var(--color-orange);
+    outline-offset: 4px;
+  }
+  .sc-seek {
+    position: absolute;
+    inset: -0.75rem 0;
+    width: 100%;
+    height: calc(1.5rem + 1px);
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    touch-action: none;
+  }
+  .sc-track span {
     display: block;
     height: 100%;
     width: 100%;
@@ -193,6 +230,7 @@ const src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&aut
     pause(): void;
     toggle(): void;
     seekTo(ms: number): void;
+    getDuration(cb: (ms: number) => void): void;
   }
   type ScGlobal = {
     Widget: ((el: HTMLIFrameElement) => ScWidget) & {
@@ -241,10 +279,25 @@ const src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&aut
         player.querySelector<HTMLButtonElement>("[data-sc-toggle]");
       const bar = player.querySelector<HTMLElement>("[data-sc-bar]");
       const time = player.querySelector<HTMLElement>("[data-sc-time]");
-      if (!frame || !toggle || !bar || !time) return;
+      const seek = player.querySelector<HTMLInputElement>("[data-sc-seek]");
+      if (!frame || !toggle || !bar || !time || !seek) return;
       const startMs = Number(player.dataset.start || 0) * 1000;
       const widget = SC.Widget(frame);
       let started = false;
+      let duration = 0;
+      let dragging = false;
+      const readDuration = () =>
+        widget.getDuration((ms) => {
+          if (ms > 0) duration = ms;
+        });
+
+      /** Moves the bar, clock and slider to a share (0 to 1) of the track */
+      const show = (share: number, ms: number) => {
+        bar.style.transform = `scaleX(${share})`;
+        time.textContent = clock(ms);
+        seek.value = String(Math.round(share * 1000));
+        seek.setAttribute("aria-valuetext", clock(ms));
+      };
       const label = toggle.getAttribute("aria-label") ?? "";
 
       const firstGesture = (e: Event) => {
@@ -257,6 +310,7 @@ const src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&aut
         );
 
       widget.bind(E.READY, () => {
+        readDuration();
         widget.seekTo(startMs);
         widget.play();
         gestures.forEach((g) =>
@@ -278,9 +332,28 @@ const src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&aut
       });
       widget.bind(E.FINISH, () => player.classList.remove("is-playing"));
       widget.bind(E.PLAY_PROGRESS, (e) => {
-        if (!e) return;
-        bar.style.transform = `scaleX(${e.relativePosition})`;
-        time.textContent = clock(e.currentPosition);
+        if (!e || dragging) return;
+        show(e.relativePosition, e.currentPosition);
+      });
+      seek.addEventListener("input", () => {
+        if (!duration) return;
+        dragging = true;
+        const share = Number(seek.value) / 1000;
+        show(share, share * duration);
+      });
+      seek.addEventListener("change", () => {
+        dragging = false;
+        if (!duration) {
+          readDuration();
+          return;
+        }
+        const ms = (Number(seek.value) / 1000) * duration;
+        widget.seekTo(ms);
+        if (!started) {
+          started = true;
+          dropGestures();
+          widget.play();
+        }
       });
       toggle.addEventListener("click", (ev) => {
         ev.stopPropagation();
