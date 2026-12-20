@@ -21,6 +21,8 @@ const { title, desc, type, coverImage } = Astro.props;
     <meta name="robots" content="index, follow" />
     <meta name="googlebot" content="index, follow" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The site has its own dark theme, so browsers must not darken it themselves -->
+    <meta name="color-scheme" content="light dark" />
     <!-- SVG favicon for modern browsers -->
     <link rel="icon" type="image/svg+xml" href="/images/favicon/favicon.svg" />
     <!-- PNG fallbacks for modern devices -->
@@ -104,6 +106,7 @@ const { title, desc, type, coverImage } = Astro.props;
       /* Prevent horizontal overflow from full-width elements */
       body {
         position: relative;
+        overflow-x: clip;
       }
 
       /* Ensure footer is always above page backgrounds */
@@ -116,6 +119,18 @@ const { title, desc, type, coverImage } = Astro.props;
       .fadeup-st {
         opacity: 0;
         transform: translateY(26px);
+      }
+
+      /* Show them at once without motion, or if the reveal script never ran */
+      .reveal-off .fadeup-st {
+        opacity: 1;
+        transform: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .fadeup-st {
+          opacity: 1;
+          transform: none;
+        }
       }
     </style>
   </body>
@@ -133,6 +148,8 @@ const { title, desc, type, coverImage } = Astro.props;
   import { initNavScrim } from "../scripts/nav-scrim";
   import { initMobileMenuLinks } from "../scripts/mobile-menu";
   import { initLightbox } from "../scripts/lightbox";
+  import { initAsciiField, stopAsciiField } from "../scripts/ascii-field";
+  import { initAsciiImages } from "../scripts/ascii-image";
 
   // Make GSAP globally available
   window.gsap = gsap;
@@ -161,6 +178,8 @@ const { title, desc, type, coverImage } = Astro.props;
     initNavScrim();
     initMobileMenuLinks();
     initLightbox();
+    initAsciiField();
+    initAsciiImages();
   }
 
   function closeMobileMenu() {
@@ -176,8 +195,17 @@ const { title, desc, type, coverImage } = Astro.props;
   // Initialize immediately
   initAllAnimations();
 
-  // Run on every page navigation (View Transitions)
+  document.addEventListener("astro:before-swap", stopAsciiField);
+
+  // Run on every page navigation (View Transitions). The router also fires
+  // astro:page-load for the first page, which the call above already set up;
+  // starting again there restarts the headline and canvas animations.
+  let firstPageLoad = true;
   document.addEventListener("astro:page-load", () => {
+    if (firstPageLoad) {
+      firstPageLoad = false;
+      return;
+    }
     closeMobileMenu();
     initAllAnimations();
   });

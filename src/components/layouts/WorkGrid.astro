@@ -55,13 +55,14 @@ const placements = [
         >
           {image ? (
             <div class="portfolio-media">
-              <figure class="portfolio-figure" data-reveal-image>
+              <figure class="portfolio-figure" data-reveal-image data-ascii-image>
                 <img
                   {...image}
                   alt={p.title || ""}
                   loading="lazy"
                   decoding="async"
                 />
+                <canvas class="ascii-image" aria-hidden="true"></canvas>
               </figure>
             </div>
           ) : null}

@@ -169,9 +169,7 @@ const { frontmatter, prev, next } = Astro.props;
       )
     }
     <Spacer size="xl" />
-    <RssSubscribe />
-
-    <Spacer size="large" />
+    <RssSubscribe band />
   </PageWrapper>
 </Layout>
 
@@ -180,7 +178,6 @@ const { frontmatter, prev, next } = Astro.props;
     position: relative;
     width: 100vw;
     margin-left: calc(-50vw + 50%);
-    margin-top: calc(-1 * var(--space-2xl));
     margin-bottom: var(--space-xxl);
     height: 60vh;
     min-height: 400px;

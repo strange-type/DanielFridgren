@@ -1,10 +1,20 @@
 ---
 import Spacer from "../Spacer.astro";
+import Band from "../ascii/Band.astro";
+
+interface Props {
+  /** Show the section in a dark glyph band that runs to the end of the page */
+  band?: boolean;
+}
+
+const { band = false } = Astro.props;
+const Wrapper = band ? Band : "section";
+const wrapperProps = band ? { id: "subscribe", seamOut: false } : { id: "subscribe", class: "section" };
 ---
 
-<section id="subscribe" class="section">
-  <div class="rule" data-rule></div>
-  <p class="index-label fadeup-st"><span>02</span>Feed</p>
+<Wrapper {...wrapperProps}>
+  {band ? null : <div class="rule" data-rule />}
+  <p class="index-label index-label--aside fadeup-st"><span>02</span>Feed</p>
   <div class="grid-12">
     <div style="--col: 3 / 13">
       <h1 class="display display--section" data-split>Subscribe via RSS</h1>
@@ -15,4 +25,4 @@ import Spacer from "../Spacer.astro";
       <a href="/rss.xml" class="button button--outline fadeup-st">Subscribe via RSS</a>
     </div>
   </div>
-</section>
+</Wrapper>

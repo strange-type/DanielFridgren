@@ -1,17 +1,28 @@
 ---
 import Spacer from "../Spacer.astro";
+import Band from "../ascii/Band.astro";
 
 interface Props {
   /** Section number shown in the label, left out on pages without numbering */
   number?: string;
+  /** Hide the hairline when a glyph seam already separates the section */
+  noRule?: boolean;
+  /** Show the section in a dark glyph band that runs to the end of the page */
+  band?: boolean;
+  /** Placed inside a band that is already on the page, so it adds no wrapper styles or end spacing */
+  inBand?: boolean;
 }
 
-const { number = "" } = Astro.props;
+const { number = "", noRule = false, band = false, inBand = false } = Astro.props;
+const Wrapper = band ? Band : "section";
+const wrapperProps = band
+  ? { id: "contact", seamOut: false }
+  : { id: "contact", class: inBand ? undefined : "section" };
 ---
 
-<section id="contact" class="section">
-  <div class="rule" data-rule></div>
-  <p class="index-label fadeup-st">
+<Wrapper {...wrapperProps}>
+  {noRule || band || inBand ? null : <div class="rule" data-rule></div>}
+  <p class="index-label index-label--aside fadeup-st">
     {number ? <span>{number}</span> : null}Contact
   </p>
   <div class="grid-12">
@@ -25,10 +36,10 @@ const { number = "" } = Astro.props;
         class="button fadeup-st"
         data-umami-event="Contact Section Click">Get in touch</a
       >
-      <Spacer size="2xl" />
+      {band || inBand ? null : <Spacer size="2xl" />}
     </div>
   </div>
-</section>
+</Wrapper>
 
 <style>
   h1 {

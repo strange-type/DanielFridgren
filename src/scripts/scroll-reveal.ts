@@ -48,7 +48,6 @@ function prefersReducedMotion(): boolean {
 /**
  * Scroll driven reveals:
  * - [data-split]: headline lines slide up out of an overflow mask
- * - [data-rule]: hairlines draw from left to right, scrubbed to scroll
  * - [data-reveal-image]: clip-path inset plus scale, scrubbed to scroll
  * Everything is reverted before the next init so page transitions stay clean.
  */
@@ -62,7 +61,6 @@ export function initScrollReveal(): void {
 
   const root = document.documentElement;
   const splits = gsap.utils.toArray<HTMLElement>("[data-split]");
-  const rules = gsap.utils.toArray<HTMLElement>("[data-rule]");
   const images = gsap.utils.toArray<HTMLElement>("[data-reveal-image]");
   // Scroll runs on its own thread on a phone and the animation a frame behind it, which
   // looks like shaking. A little smoothing hides that. Desktop keeps the direct link.
@@ -77,7 +75,17 @@ export function initScrollReveal(): void {
   }
   root.classList.remove("reveal-off");
 
-  document.fonts.ready.then(() => {
+  // fonts.ready can resolve before a weight that is only used by one heading
+  // (the hero's medium) has loaded. Splitting before it arrives makes SplitText
+  // split again when it does, and the headline animation starts over.
+  const headingFonts = splits.map((el) => {
+    const cs = getComputedStyle(el);
+    return document.fonts
+      .load(`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`, el.textContent ?? "")
+      .catch(() => []);
+  });
+
+  Promise.all([document.fonts.ready, ...headingFonts]).then(() => {
     // A newer init has started while fonts were loading
     if (token !== initToken) return;
     clearTimeout(
@@ -104,23 +112,6 @@ export function initScrollReveal(): void {
             });
           },
         });
-      });
-
-      rules.forEach((el) => {
-        gsap.fromTo(
-          el,
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: el,
-              start: "top 92%",
-              end: "top 55%",
-              scrub: 0.6,
-            },
-          },
-        );
       });
 
       images.forEach((el) => {

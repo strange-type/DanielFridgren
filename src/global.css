@@ -54,6 +54,8 @@
 
 
 :root {
+  /* Declares the built-in dark theme, which stops Safari from darkening the page itself */
+  color-scheme: light dark;
   /* Spacing */
   --space-80: 5rem;
   --space-96: 6rem;
@@ -70,7 +72,7 @@
   --leading-tighter: 110%;
   --leading-tight: 120%;
   --leading-snug: 130%;
-  --leading-base: 145%;
+  --leading-base: 130%;
   --leading-loose: 170%;
   --leading-looser: 200%;
 
@@ -186,6 +188,14 @@
   /* Between the subtle colour and the background: for lines that sit behind markers */
   --color-subtle-soft: color-mix(in srgb, var(--color-subtle) 55%, var(--color-bg));
   --svg-icon-filter: none;
+
+  /* Page and band colours for the glyph canvases and .band sections. Set here, so
+     they keep the page values inside a band. */
+  --page-bg: var(--color-bg);
+  --page-fg: var(--color-fg);
+  --band-bg: var(--color-black);
+  --band-fg: var(--color-white);
+  --ascii-accent: var(--color-orange-bright);
 }
 
 /* Dark theme */
@@ -197,7 +207,34 @@
     --color-orange-text: var(--color-orange-bright);
     --color-subtle: var(--color-gray-600);
     --svg-icon-filter: invert(1) hue-rotate(180deg);
+    --band-bg: var(--color-gray-950);
   }
+}
+
+/* Band: a full width dark section. It swaps the theme colours, so everything
+   inside it (text, lines, buttons, link rows) follows without its own rules. */
+.band {
+  --color-bg: var(--band-bg);
+  --color-fg: var(--band-fg);
+  --color-muted: var(--color-gray-300);
+  --color-orange-text: var(--color-orange-bright);
+  /* gray-400 keeps small labels and field borders readable on both band colours */
+  --color-subtle: var(--color-gray-400);
+  --color-subtle-soft: color-mix(in srgb, var(--color-gray-600) 55%, var(--band-bg));
+  --svg-icon-filter: invert(1) hue-rotate(180deg);
+}
+
+/* A band that ends the page meets the footer directly */
+body main:has(.band-end) {
+  margin-bottom: 0;
+}
+body:has(.band-end) .footer {
+  margin-top: 0;
+}
+
+.band .button {
+  --hover-bg: var(--color-orange-bright);
+  --press-bg: var(--color-orange-bright-dark);
 }
 
 
@@ -745,13 +782,13 @@ mux-player {
   .grid-columns-2 {
     grid-template-columns: 1fr;
     grid-template-rows: auto auto;
-    grid-row-gap: var(--space-sm);
+    grid-row-gap: var(--space-s);
   }
 
   .grid-columns-2-reverse {
     grid-template-columns: 1fr;
     grid-template-rows: auto auto;
-    grid-row-gap: var(--space-sm);
+    grid-row-gap: var(--space-s);
   }
 
 }
@@ -884,16 +921,31 @@ mux-player {
     scale: 1.04;
   }
 
-  /* A very faint, wide shadow falling down and to the right. It sits on a wrapper
-     because the reveal clips the figure itself, which would cut a shadow off. */
+  /* A very faint, wide shadow falling down and to the right. It is a box-shadow on a
+     layer behind the figure that moves with it, because the reveal clips the figure
+     itself, and a drop-shadow filter on the wrapper would be redrawn on every frame
+     of the glyph fade. */
   .portfolio-media {
     --shadow: rgba(0, 0, 0, 0.1);
-    filter: drop-shadow(0 0 0 transparent);
-    transition: filter 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    position: relative;
   }
-  .portfolio-item:hover .portfolio-media,
-  .portfolio-item:focus-visible .portfolio-media {
-    filter: drop-shadow(8px 18px 24px var(--shadow));
+  .portfolio-media::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: 8px 18px 24px var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      translate 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      scale 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .portfolio-item:hover .portfolio-media::before,
+  .portfolio-item:focus-visible .portfolio-media::before {
+    opacity: 1;
+    translate: 0 -10px;
+    scale: 1.04;
   }
   @media (prefers-color-scheme: dark) {
     .portfolio-media {
@@ -1141,13 +1193,18 @@ span.metadata {
 
 .form-input {
   flex: 1;
-  padding: var(--space-2xs) var(--space-xs);
+  padding: calc(var(--space-2xs) + 1px) calc(var(--space-xs) + 1px);
   background: transparent;
-  border: 2px solid var(--color-subtle);
+  border: 1px solid var(--color-subtle);
   border-radius: 4px;
   font-size: var(--fs-sm);
   outline: none;
   transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+.form-input::placeholder {
+  color: var(--color-subtle);
+  opacity: 1;
 }
 
 .form-input:hover {
@@ -1157,7 +1214,7 @@ span.metadata {
 
 .form-input:focus {
   border-color: var(--color-orange);
-  outline: 2px solid var(--color-orange);
+  outline: 1px solid var(--color-orange);
   outline-offset: 0px;
 }
 
@@ -1187,6 +1244,43 @@ span.metadata {
 }
 */
 
+/* Glyph version of an image (data-ascii-image), shown until the image or its
+   card is hovered, or on touch screens scrolled past the middle of the screen */
+.ascii-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  opacity: 0;
+  pointer-events: none;
+}
+.is-ascii .ascii-image {
+  opacity: 1;
+}
+/* Only the glyph layer fades. The photo under it stays fully opaque, since an
+   image that fades in while GSAP scales it gets redrawn when the fade ends,
+   which shows as a flash. */
+.ascii-anim .ascii-image {
+  will-change: opacity;
+  /* Same curve and length as the card's lift, so the two move as one */
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.is-ascii::after {
+  opacity: 0;
+}
+.is-ascii:hover .ascii-image,
+.portfolio-item:hover .is-ascii .ascii-image,
+.portfolio-item:focus-visible .is-ascii .ascii-image,
+.is-ascii.is-active .ascii-image {
+  opacity: 0;
+}
+.portfolio-item .is-ascii.is-active::after {
+  opacity: 0.2;
+}
+
 /* About page layout */
 .about-text-wrapper {
   width: 100%;
@@ -1194,6 +1288,7 @@ span.metadata {
 }
 
 .about-figure {
+  position: relative;
   margin: var(--space-xl) 0;
   overflow: hidden;
   aspect-ratio: 3 / 1;
@@ -1246,10 +1341,6 @@ html.lenis.lenis-stopped {
   transform-origin: left center;
 }
 
-.js:not(.reveal-off) .rule {
-  transform: scaleX(0);
-}
-
 /* Section index label: number and name above a hairline */
 .index-label {
   display: flex;
@@ -1265,6 +1356,24 @@ html.lenis.lenis-stopped {
 
 .index-label span {
   color: var(--accent, var(--color-orange-text));
+}
+
+/* Aside label: in the two left columns, its cap height level with the cap
+   height of the section heading that starts in column 3 */
+@media (min-width: 769px) {
+  .index-label--aside {
+    position: relative;
+    z-index: 1;
+    height: 0;
+    margin-bottom: 0;
+    max-width: calc((100% - 11 * var(--space-m)) / 6 + var(--space-m));
+    --aside-top: calc(0.145 * clamp(2.2rem, 4.6vw, 4.5rem) - 0.262 * var(--fs-xs));
+    top: var(--aside-top);
+  }
+  /* In a .section grid the row gap still separates the empty label row */
+  .section > .index-label--aside {
+    top: calc(var(--aside-top) + var(--space-s));
+  }
 }
 
 /* _____________________ 12 column layout _____________________ */
@@ -1420,4 +1529,28 @@ html.lenis.lenis-stopped {
 .lightbox-close:focus-visible {
   outline: 2px solid var(--color-orange);
   outline-offset: 2px;
+}
+
+/* _____________________ Print _____________________ */
+/* Glyph fields and seams are decoration: print bands as plain page sections */
+@media print {
+  canvas[data-ascii],
+  [data-ascii-image] canvas,
+  .ascii-seam {
+    display: none !important;
+  }
+  .band {
+    --color-bg: #fff;
+    --color-fg: #000;
+    --color-muted: #444;
+    --color-subtle: #666;
+    break-inside: avoid;
+  }
+  .fadeup-st,
+  [data-split],
+  [data-split] * {
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

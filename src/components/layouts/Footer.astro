@@ -79,7 +79,6 @@ import Spacer from "../Spacer.astro";
     .footer-grid {
       display: grid;
       grid-template-columns: 1fr auto;
-      gap: var(--space-2xl);
       align-items: start;
       position: relative;
       z-index: 1;
@@ -88,7 +87,6 @@ import Spacer from "../Spacer.astro";
     .footer-left {
       display: flex;
       flex-direction: column;
-      gap: var(--space-lg);
       margin-left: var(--space-xl);
       align-self: start;
     }
@@ -106,6 +104,17 @@ import Spacer from "../Spacer.astro";
       }
     }
 
+    /* After a closing band the footer takes the band's colours, so the two read as one */
+    @media (prefers-color-scheme: dark) {
+      :global(body:has(.band-end)) .footer {
+        --color-fg: var(--band-bg);
+        --color-bg: var(--band-fg);
+      }
+      :global(body:has(.band-end)) .footer-logo {
+        color: var(--color-bg);
+      }
+    }
+
     .footer-copyright {
       font-size: var(--fs-xs);
       font-family: var(--font-sans);
@@ -118,20 +127,17 @@ import Spacer from "../Spacer.astro";
     .footer-nav {
       display: grid;
       grid-template-columns: repeat(2, minmax(150px, 200px));
-      gap: var(--space-2xl);
       align-self: start;
     }
 
     .footer-column {
       display: flex;
       flex-direction: column;
-      gap: var(--space-md);
     }
 
     .footer-column nav {
       display: flex;
       flex-direction: column;
-      gap: var(--space-md);
     }
 
     .footer-heading {
@@ -165,7 +171,6 @@ import Spacer from "../Spacer.astro";
 
     @media (max-width: 768px) {
       .footer-container {
-        padding: var(--space-2xl) var(--space-m);
       }
 
       .footer-grid {
@@ -194,7 +199,6 @@ import Spacer from "../Spacer.astro";
       .footer-nav {
         order: 2;
         grid-template-columns: repeat(2, 1fr);
-        gap: var(--space-lg);
       }
 
       .footer-column {
