@@ -46,7 +46,7 @@ const { title, desc, type, coverImage } = Astro.props;
     />
     <link rel="manifest" href="/manifest.json" />
 
-    <!-- Preload the two text weights so the fallback font is not shown first -->
+    <!-- Preload the two text weights and the heading font so the fallback font is not shown first -->
     <link
       rel="preload"
       href="/fonts/TTNormsProCompactRegular/font.woff2"
@@ -57,6 +57,13 @@ const { title, desc, type, coverImage } = Astro.props;
     <link
       rel="preload"
       href="/fonts/TTNormsProCompactMedium/font.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/InstrumentSerif/regular-latin.woff2"
       as="font"
       type="font/woff2"
       crossorigin

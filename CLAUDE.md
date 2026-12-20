@@ -127,7 +127,7 @@ The site uses **custom CSS with design tokens** (CSS custom properties), not Tai
 - **Component-scoped styles**: Individual `.astro` files can include `<style>` blocks for component-specific CSS
 - **Spacing system**: T-shirt sizing convention (`--space-3xs` through `--space-xxl`, plus `--space-80/96/128/160` for larger values). Note: Previously had duplicate numeric tokens (`--space-4` through `--space-64`) which have been consolidated.
 - **Font weights**: only 400 (regular), 500 (medium) and 400 italic are loaded. Requests for 300 or 200 fall back to 400 because there is no Light file, and 600+ would be faux bold, which `font-synthesis: none` on `body` prevents. Minimal italic usage across the site.
-- **Font files**: 6 font files (~1.7MB total) - TT Norms Pro Compact in Normal/Regular/Medium weights + italic variants
+- **Font files**: TT Norms Pro Compact (Regular, Medium, Italic) for body text, licensed. Instrument Serif (Regular, Italic, SIL OFL, licence in `public/fonts/InstrumentSerif/OFL.txt`) for h1, `.display` and `.title-display` via `--font-heading`. Instrument Serif has a single weight (400); do not set other weights on headings.
 - **Dark mode**: Automatic via `prefers-color-scheme` media query
 - **Animations**: GSAP with ScrollTrigger - elements with `.fadeup-st` class start hidden (`opacity: 0`) and animate in on scroll
 
