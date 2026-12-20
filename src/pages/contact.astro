@@ -101,23 +101,25 @@ const {
                                 rows="4"></textarea>
                         </div>
 
-                        {
-                            turnstileSiteKey && (
-                                <div
-                                    id="turnstile-widget"
-                                    data-sitekey={turnstileSiteKey}
-                                />
-                            )
-                        }
+                        <div class="form-actions">
+                            {
+                                turnstileSiteKey && (
+                                    <div
+                                        id="turnstile-widget"
+                                        data-sitekey={turnstileSiteKey}
+                                    />
+                                )
+                            }
 
-                        <button
-                            type="submit"
-                            class="button"
-                            id="submit-button"
-                            data-umami-event="Contact Form Submit"
-                        >
-                            Send Message
-                        </button>
+                            <button
+                                type="submit"
+                                class="button"
+                                id="submit-button"
+                                data-umami-event="Contact Form Submit"
+                            >
+                                Send
+                            </button>
+                        </div>
                         <p
                             id="form-status"
                             class="text-sm"
@@ -163,6 +165,22 @@ const {
             width: 100%;
             /* Solid fill so the glyphs behind the band don't show through the fields */
             background-color: var(--color-bg);
+        }
+
+        /* The check (300 × 65 px, Turnstile's smallest wide size) and the button
+           share a row when there is room, and the button wraps below otherwise.
+           The button fills the rest of the row, so it ends with the fields. */
+        .form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+
+        .form-actions .button {
+            --pad-x: 1.75rem;
+            flex: 1 0 auto;
+            justify-content: center;
         }
 
         .form-textarea {
@@ -269,7 +287,7 @@ const {
                         statusMessage.style.display = "block";
                         statusMessage.style.color = "var(--color-red)";
                         submitButton.disabled = false;
-                        submitButton.textContent = "Send Message";
+                        submitButton.textContent = "Send";
                         resetWidget();
                     }
                 } catch (error) {
@@ -279,7 +297,7 @@ const {
                     statusMessage.style.display = "block";
                     statusMessage.style.color = "var(--color-red)";
                     submitButton.disabled = false;
-                    submitButton.textContent = "Send Message";
+                    submitButton.textContent = "Send";
                     resetWidget();
                 }
             });
