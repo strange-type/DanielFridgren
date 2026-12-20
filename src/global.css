@@ -72,7 +72,7 @@
   --leading-tighter: 110%;
   --leading-tight: 120%;
   --leading-snug: 130%;
-  --leading-base: 145%;
+  --leading-base: 130%;
   --leading-loose: 170%;
   --leading-looser: 200%;
 
@@ -218,7 +218,8 @@
   --color-fg: var(--band-fg);
   --color-muted: var(--color-gray-300);
   --color-orange-text: var(--color-orange-bright);
-  --color-subtle: var(--color-gray-600);
+  /* gray-400 keeps small labels and field borders readable on both band colours */
+  --color-subtle: var(--color-gray-400);
   --color-subtle-soft: color-mix(in srgb, var(--color-gray-600) 55%, var(--band-bg));
   --svg-icon-filter: invert(1) hue-rotate(180deg);
 }
@@ -1201,6 +1202,11 @@ span.metadata {
   transition: border-color 200ms ease, background-color 200ms ease;
 }
 
+.form-input::placeholder {
+  color: var(--color-subtle);
+  opacity: 1;
+}
+
 .form-input:hover {
   border-color: var(--color-muted);
   background-color: rgba(0, 0, 0, 0.01);
@@ -1523,4 +1529,28 @@ html.lenis.lenis-stopped {
 .lightbox-close:focus-visible {
   outline: 2px solid var(--color-orange);
   outline-offset: 2px;
+}
+
+/* _____________________ Print _____________________ */
+/* Glyph fields and seams are decoration: print bands as plain page sections */
+@media print {
+  canvas[data-ascii],
+  [data-ascii-image] canvas,
+  .ascii-seam {
+    display: none !important;
+  }
+  .band {
+    --color-bg: #fff;
+    --color-fg: #000;
+    --color-muted: #444;
+    --color-subtle: #666;
+    break-inside: avoid;
+  }
+  .fadeup-st,
+  [data-split],
+  [data-split] * {
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

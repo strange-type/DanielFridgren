@@ -104,6 +104,17 @@ import Spacer from "../Spacer.astro";
       }
     }
 
+    /* After a closing band the footer takes the band's colours, so the two read as one */
+    @media (prefers-color-scheme: dark) {
+      :global(body:has(.band-end)) .footer {
+        --color-fg: var(--band-bg);
+        --color-bg: var(--band-fg);
+      }
+      :global(body:has(.band-end)) .footer-logo {
+        color: var(--color-bg);
+      }
+    }
+
     .footer-copyright {
       font-size: var(--fs-xs);
       font-family: var(--font-sans);
