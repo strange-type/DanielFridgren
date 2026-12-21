@@ -9,7 +9,13 @@
  */
 
 const RAMP = ".:-=+*#%@";
-const LEVELS = 64;
+/** CSS pixels per glyph column */
+const CELL = 4.5;
+/** How much local contrast is added, and over how many cells it is measured */
+const SHARPEN = 0.6;
+const SHARPEN_RADIUS = 4;
+/** Tone curve from light to ink; below 1 lifts the mid tones */
+const GAMMA = 0.95;
 const FONT_FAMILY = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 
 let teardown: (() => void) | null = null;
@@ -17,18 +23,69 @@ let teardown: (() => void) | null = null;
 /** Reads the image's object-position as fractions (0.5 is centred) */
 function objectPosition(img: HTMLImageElement): [number, number] {
   const parts = getComputedStyle(img).objectPosition.split(" ");
-  const frac = (v: string | undefined) => (v && v.endsWith("%") ? parseFloat(v) / 100 : 0.5);
+  const frac = (v: string | undefined) =>
+    v && v.endsWith("%") ? parseFloat(v) / 100 : 0.5;
   return [frac(parts[0]), frac(parts[1])];
 }
 
+/** Spreads values over 0..1, ignoring the darkest and lightest 2 % */
+function stretch(values: Float32Array): Float32Array {
+  const sorted = Float32Array.from(values).sort();
+  const lo = sorted[Math.floor(sorted.length * 0.02)];
+  const hi = Math.max(lo + 0.05, sorted[Math.floor(sorted.length * 0.98)]);
+  return values.map((v) => Math.min(1, Math.max(0, (v - lo) / (hi - lo))));
+}
+
+/** Average over a square of (2 * radius + 1) cells, done as two one-way passes */
+function boxBlur(
+  values: Float32Array,
+  cols: number,
+  rows: number,
+  radius: number,
+): Float32Array {
+  const across = new Float32Array(values.length);
+  const out = new Float32Array(values.length);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      let sum = 0;
+      let n = 0;
+      for (
+        let k = Math.max(0, c - radius);
+        k <= Math.min(cols - 1, c + radius);
+        k++, n++
+      )
+        sum += values[r * cols + k];
+      across[r * cols + c] = sum / n;
+    }
+  }
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      let sum = 0;
+      let n = 0;
+      for (
+        let k = Math.max(0, r - radius);
+        k <= Math.min(rows - 1, r + radius);
+        k++, n++
+      )
+        sum += across[k * cols + c];
+      out[r * cols + c] = sum / n;
+    }
+  }
+  return out;
+}
+
 /** Draws the glyph version of a loaded image into the canvas, sized to the figure */
-function draw(figure: HTMLElement, img: HTMLImageElement, canvas: HTMLCanvasElement): boolean {
+function draw(
+  figure: HTMLElement,
+  img: HTMLImageElement,
+  canvas: HTMLCanvasElement,
+): boolean {
   const rect = figure.getBoundingClientRect();
   if (rect.width < 1 || !img.naturalWidth) return false;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const w = Math.round(rect.width * dpr);
   const h = Math.round(rect.height * dpr);
-  const cols = Math.max(32, Math.round(rect.width / 6));
+  const cols = Math.max(32, Math.round(rect.width / CELL));
   const cellW = w / cols;
   const rows = Math.max(8, Math.round(h / (cellW / 0.6)));
   const cellH = h / rows;
@@ -47,7 +104,13 @@ function draw(figure: HTMLElement, img: HTMLImageElement, canvas: HTMLCanvasElem
   const [px0, py0] = objectPosition(img);
   const dx = (w - dw) * px0;
   const dy = (h - dh) * py0;
-  sctx.drawImage(img, (dx / w) * cols, (dy / h) * rows, (dw / w) * cols, (dh / h) * rows);
+  sctx.drawImage(
+    img,
+    (dx / w) * cols,
+    (dy / h) * rows,
+    (dw / w) * cols,
+    (dh / h) * rows,
+  );
   const px = sctx.getImageData(0, 0, cols, rows).data;
 
   canvas.width = w;
@@ -67,18 +130,22 @@ function draw(figure: HTMLElement, img: HTMLImageElement, canvas: HTMLCanvasElem
 
   const lums = new Float32Array(cols * rows);
   for (let k = 0; k < lums.length; k++) {
-    lums[k] = (0.2126 * px[k * 4] + 0.7152 * px[k * 4 + 1] + 0.0722 * px[k * 4 + 2]) / 255;
+    lums[k] =
+      (0.2126 * px[k * 4] + 0.7152 * px[k * 4 + 1] + 0.0722 * px[k * 4 + 2]) /
+      255;
   }
-  const sorted = Float32Array.from(lums).sort();
-  const lo = sorted[Math.floor(sorted.length * 0.02)];
-  const hi = Math.max(lo + 0.05, sorted[Math.floor(sorted.length * 0.98)]);
+  const tone = stretch(lums);
+  // Unsharp mask: push each cell away from the average around it, so edges and
+  // details stand out without moving the overall tone
+  const avg = boxBlur(tone, cols, rows, SHARPEN_RADIUS);
+  const sharp = stretch(tone.map((v, k) => v + SHARPEN * (v - avg[k])));
 
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      const lum = Math.min(1, Math.max(0, (lums[r * cols + c] - lo) / (hi - lo)));
-      const level = Math.round(lum * (LEVELS - 1)) / (LEVELS - 1);
-      const ink = (dark ? level : 1 - level) ** 1.3;
-      const ch = RAMP[Math.min(RAMP.length - 1, Math.round(ink * (RAMP.length - 1)))];
+      const lum = sharp[r * cols + c];
+      const ink = (dark ? lum : 1 - lum) ** GAMMA;
+      const ch =
+        RAMP[Math.min(RAMP.length - 1, Math.round(ink * (RAMP.length - 1)))];
       ctx.globalAlpha = 0.12 + 0.88 * ink ** 0.85;
       ctx.fillText(ch, (c + 0.5) * cellW, (r + 0.5) * cellH);
     }
@@ -93,7 +160,9 @@ export function initAsciiImages(): void {
   teardown = null;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  const figures = Array.from(document.querySelectorAll<HTMLElement>("[data-ascii-image]"));
+  const figures = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-ascii-image]"),
+  );
   if (!figures.length) return;
   const touch = window.matchMedia("(hover: none)").matches;
   const ac = new AbortController();
@@ -110,7 +179,9 @@ export function initAsciiImages(): void {
       if (draw(figure, img, canvas)) {
         width = now;
         figure.classList.add("is-ascii");
-        requestAnimationFrame(() => requestAnimationFrame(() => figure.classList.add("ascii-anim")));
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => figure.classList.add("ascii-anim")),
+        );
       }
     };
     if (img.complete) render();
@@ -127,18 +198,27 @@ export function initAsciiImages(): void {
     // A figure with data-ascii-tap shows its photo when tapped instead, and the glyphs on the next tap
     figures
       .filter((f) => f.hasAttribute("data-ascii-tap"))
-      .forEach((f) => f.addEventListener("click", () => f.classList.toggle("is-active"), { signal: ac.signal }));
+      .forEach((f) =>
+        f.addEventListener("click", () => f.classList.toggle("is-active"), {
+          signal: ac.signal,
+        }),
+      );
     // On touch a figure shows its photo once its top passes a line across the screen.
     // The line is the middle, or near the top for a figure already above the middle on load,
     // so that one too waits for a scroll.
     const toggle = (entries: IntersectionObserverEntry[]) => {
       entries.forEach((e) => {
-        const past = !!e.rootBounds && e.boundingClientRect.top <= e.rootBounds.top;
+        const past =
+          !!e.rootBounds && e.boundingClientRect.top <= e.rootBounds.top;
         (e.target as HTMLElement).classList.toggle("is-active", past);
       });
     };
-    const middle = new IntersectionObserver(toggle, { rootMargin: "-50% 0px -50% 0px" });
-    const high = new IntersectionObserver(toggle, { rootMargin: "-12% 0px -88% 0px" });
+    const middle = new IntersectionObserver(toggle, {
+      rootMargin: "-50% 0px -50% 0px",
+    });
+    const high = new IntersectionObserver(toggle, {
+      rootMargin: "-12% 0px -88% 0px",
+    });
     figures
       .filter((f) => !f.hasAttribute("data-ascii-tap"))
       .forEach((f) => {
