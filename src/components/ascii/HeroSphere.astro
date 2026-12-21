@@ -4,13 +4,15 @@ interface Props {
   id?: string;
   /** A word drawn in glyphs in place of the sphere, in a lower hero */
   shape?: string;
+  /** Where the word sits on wide screens */
+  shapeAlign?: "center" | "right";
 }
 
-const { id = "about", shape } = Astro.props;
+const { id = "about", shape, shapeAlign } = Astro.props;
 ---
 
 <section id={id} class:list={["hero-sphere", { "hero-sphere--word": shape }]}>
-  <canvas class="hero-field" data-ascii="hero" data-shape={shape} aria-hidden="true"></canvas>
+  <canvas class="hero-field" data-ascii="hero" data-shape={shape} data-shape-align={shapeAlign} aria-hidden="true"></canvas>
   <div class="hero-inner">
     <div class="hero-art" data-ascii-art>
       <slot name="heading" />
