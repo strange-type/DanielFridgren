@@ -647,7 +647,7 @@ function drawHero(s: Surface, now: number, reveal: number): void {
       // A word is drawn with dense glyphs so it reads at a glance; the sphere uses the phrase
       let ch = mask ? WORD_RAMP[Math.min(WORD_RAMP.length - 1, Math.floor(b * WORD_RAMP.length))] : PHRASE[(c + offset) % PHRASE.length];
       const shown = Math.min(1, Math.max(0, reveal * 1.4 - hash(c, r, 1) * 0.4 - (ny + 1) * 0.3));
-      let a = mask ? (0.3 + 0.65 * b) * shown : base + (0.6 - base) * b * shown;
+      let a = mask ? (0.18 + 0.42 * b) * shown : base + (0.6 - base) * b * shown;
       let scramble = ph > 0 && hash(c, r, ph) > 0.55 ? 1 : 0;
 
       if (hover > 0.01 && b > 0) {
