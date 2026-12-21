@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import Seo from "../components/seo.astro";
 import PageWrapper from "../components/layouts/PageWrapper.astro";
+import Spacer from "../components/Spacer.astro";
 import LinkRows from "../components/layouts/LinkRows.astro";
 import HeroSphere from "../components/ascii/HeroSphere.astro";
 import { getCollection } from "astro:content";
@@ -56,13 +57,18 @@ const rows = [
         This is not<br />the page.
       </h1>
       <p class="text nf-lead fadeup-st">
-        It may have been moved, or it never existed. Here are other good
-        places to go:
+        It may have been moved, or it never existed.
       </p>
     </HeroSphere>
-
+    <Spacer size="large" />
     <div class="grid-12">
-      <div style="--col: 1 / 13; --offset: var(--space-s); --offset-sm: var(--space-s)">
+      <h2 class="display display--section" data-split style="--col: 3 / 13">
+        Things to explore instead
+      </h2>
+    </div>
+    <Spacer size="small" />
+    <div class="grid-12">
+      <div style="--col: 1 / 13">
         <LinkRows rows={rows} />
       </div>
     </div>
@@ -76,7 +82,9 @@ const rows = [
     width: 100%;
   }
 
+  /* Pulled up towards the heading, just under the glyph word */
   .nf-lead {
+    margin-top: calc(-1 * var(--space-xxl));
     max-width: 36rem;
     margin-inline: auto;
     text-align: center;
