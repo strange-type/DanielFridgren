@@ -53,10 +53,15 @@ const { rows } = Astro.props;
 </ul>
 
 <style>
+  /* No dividers: the gap between rows is far larger than the gaps inside a
+     row, so proximity alone groups label, title, text and image */
   .link-rows {
     list-style: none;
     margin: 0;
     padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--row-gap, var(--space-xl));
   }
   .link-row {
     align-items: baseline;
@@ -68,24 +73,25 @@ const { rows } = Astro.props;
     text-transform: uppercase;
     color: var(--color-orange-text);
   }
-  /* The hairlines start on the grid axis, so the label hangs outside them */
   .link-row-main {
     display: flex;
     justify-content: space-between;
     gap: var(--space-m);
     align-items: flex-start;
-    padding: var(--space-m) 0;
-    border-top: 1px solid var(--color-subtle);
-  }
-  li:last-child .link-row-main {
-    border-bottom: 1px solid var(--color-subtle);
   }
   .link-row-body {
     display: flex;
     flex-direction: column;
     gap: var(--space-3xs);
   }
+  /* Title a step up and description a step down, so the title leads */
+  .link-row-title .heading-sub-lg {
+    font-size: var(--fs-md);
+    line-height: 1.25;
+    margin-bottom: 0;
+  }
   .link-row-text {
+    font-size: var(--fs-sm);
     color: var(--color-muted);
     max-width: 52ch;
   }
@@ -152,12 +158,9 @@ const { rows } = Astro.props;
     }
   }
   @media (max-width: 768px) {
-    .link-row {
-      border-top: 1px solid var(--color-subtle);
-      padding-top: var(--space-m);
-    }
-    li:last-child .link-row {
-      border-bottom: 1px solid var(--color-subtle);
+    /* Rows are taller when stacked, so they need more air between them */
+    .link-rows {
+      gap: var(--space-xxl);
     }
     /* Title, then the image across the full width, then the description */
     .link-row-main {
@@ -180,11 +183,7 @@ const { rows } = Astro.props;
       order: 2;
     }
     .link-row-main {
-      border: 0;
-      padding: var(--space-3xs) 0 var(--space-m);
-    }
-    li:last-child .link-row-main {
-      border: 0;
+      padding-top: var(--space-3xs);
     }
   }
 </style>
