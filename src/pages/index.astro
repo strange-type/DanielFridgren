@@ -153,17 +153,19 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 				>
 					Work in motion
 				</h1>
-				<div class="text fadeup-st" style="--col: 3 / 9">
-					Selected work from earlier roles, including Min Doktor and
-					TOPP. The reel was put together while I was at In Wise
-					Company.
-				</div>
 			</div>
 			<Spacer size="small" />
 			<FilmCard
 				playbackId="heEyyMTCGulT0201qoOrDX4sj4mi6Kvw7Kc8ryw7MbviY"
 				title="Daniel Fridgren - UX and service design for complex digital services"
 			/>
+			<div class="portfolio-card-header film-caption">
+				<div class="text portfolio-card-title">
+					A reel with selected work, put together while I was
+					consulting.
+				</div>
+				<h3 class="portfolio-card-subtitle">In Wise Company</h3>
+			</div>
 		</Band>
 		<Spacer size="large" />
 		<section id="work" class="section section-index">
@@ -245,6 +247,11 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 </Layout>
 
 <style>
+	/* Same gap as between image and caption in the work grid */
+	.film-caption {
+		margin-top: var(--space-xs);
+	}
+
 	.section-index {
 		--accent: var(--color-orange-text);
 	}
