@@ -459,14 +459,16 @@ function wordMask(s: Surface): Float32Array {
   octx.font = `500 100px ${family}`;
   const m = octx.measureText(s.word);
   const inkH = (m.actualBoundingBoxAscent || 72) + (m.actualBoundingBoxDescent || 0);
-  const size = 100 * Math.min((art.h * 0.62) / inkH, (art.w * 0.92) / Math.max(1, m.width));
+  // On wide screens a word can sit to the right (data-shape-align="right"), leaving room for a heading
+  const right = s.el.dataset.shapeAlign === "right" && art.w / s.dpr > 768;
+  const size = 100 * Math.min((art.h * 0.62) / inkH, (art.w * (right ? 0.5 : 0.92)) / Math.max(1, m.width));
   octx.font = `500 ${size}px ${family}`;
-  octx.textAlign = "center";
+  octx.textAlign = right ? "right" : "center";
   octx.textBaseline = "alphabetic";
   const asc = (m.actualBoundingBoxAscent || 72) * (size / 100);
   const desc = (m.actualBoundingBoxDescent || 0) * (size / 100);
   octx.fillStyle = "#000";
-  octx.fillText(s.word, art.x + art.w / 2, art.y + art.h / 2 + (asc - desc) / 2);
+  octx.fillText(s.word, right ? art.x + art.w : art.x + art.w / 2, art.y + art.h / 2 + (asc - desc) / 2);
   const data = octx.getImageData(0, 0, s.cols, s.rows).data;
   for (let i = 0; i < mask.length; i++) mask[i] = data[i * 4 + 3] / 255;
   return mask;
