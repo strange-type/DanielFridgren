@@ -84,7 +84,14 @@ const { rows } = Astro.props;
     flex-direction: column;
     gap: var(--space-3xs);
   }
+  /* Title a step up and description a step down, so the title leads */
+  .link-row-title .heading-sub-lg {
+    font-size: var(--fs-md);
+    line-height: 1.25;
+    margin-bottom: 0;
+  }
   .link-row-text {
+    font-size: var(--fs-sm);
     color: var(--color-muted);
     max-width: 52ch;
   }
