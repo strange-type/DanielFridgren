@@ -151,7 +151,7 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 					data-split
 					style="--col: 3 / 13"
 				>
-					The mandatory showreel
+					Work in motion
 				</h1>
 			</div>
 			<Spacer size="small" />
@@ -159,6 +159,13 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 				playbackId="heEyyMTCGulT0201qoOrDX4sj4mi6Kvw7Kc8ryw7MbviY"
 				title="Daniel Fridgren - UX and service design for complex digital services"
 			/>
+			<div class="portfolio-card-header film-caption">
+				<div class="text portfolio-card-title">
+					Selected work from earlier roles, put together while I was
+					consulting.
+				</div>
+				<h3 class="portfolio-card-subtitle">In Wise Company</h3>
+			</div>
 		</Band>
 		<Spacer size="large" />
 		<section id="work" class="section section-index">
@@ -240,6 +247,11 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 </Layout>
 
 <style>
+	/* Same gap as between image and caption in the work grid */
+	.film-caption {
+		margin-top: var(--space-xs);
+	}
+
 	.section-index {
 		--accent: var(--color-orange-text);
 	}
