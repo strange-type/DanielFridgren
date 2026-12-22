@@ -88,7 +88,7 @@ Configured in `astro.config.mjs`:
 
 ### Key Dependencies
 
-- **Video**: `@mux/mux-player` for video playback
+- **Video**: `@mux/mux-player` for video playback. The film card on the homepage loops with the much smaller `@mux/mux-background-video` and loads `@mux/mux-player` only when it is opened with sound
 - **Email**: Resend's HTTP API (plain `fetch`, no SDK dependency) for transactional emails
 - **Animations**: `gsap@^3.13.0` (local npm package, not CDN) for animations with ScrollTrigger plugin, `lottie-web` + `astro-integration-lottie` for Lottie animations
 - **SEO**: SEO component at `src/components/seo.astro`
