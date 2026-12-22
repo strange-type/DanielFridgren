@@ -6,6 +6,7 @@
  * - "seam": a boundary between the page colour and the band colour, shaped by
  *   layered noise. It shifts a few rows as the page scrolls, and only the cells
  *   that change are redrawn. Add data-flip to put the band on top, and
+ *   data-tail with a number of rows to let the glyphs thin out below it, and
  *   data-field to carry on the text field of the hero or page field right above it.
  * - "field": rows of dim text that never move, in the band colours. Add data-page
  *   for the even field in the page colours that the hero has.
@@ -123,6 +124,8 @@ interface Surface {
   docTop: number;
   cssH: number;
   // seam
+  /** Rows at the bottom where the glyphs thin out, outside the seam itself */
+  tail: number;
   step: number;
   flipWithin: Float32Array;
   dustWithin: Float32Array;
@@ -243,7 +246,7 @@ function alignSeamBelow(s: Surface): void {
   if (!seam) return;
   const rest = (s.h % s.cellH) / s.dpr;
   seam.style.top = `${-rest}px`;
-  seam.style.height = `calc(100% + ${rest}px)`;
+  seam.style.height = `calc(100% + var(--tail, 0px) + ${rest}px)`;
 }
 
 /** Sizes the backing store to the element and works out the grid */
@@ -287,14 +290,32 @@ function resize(s: Surface): void {
     s.solid = new Uint8Array(n);
     s.charIdx = new Uint8Array(n);
     s.state = new Int16Array(n).fill(-1);
-    s.levelWithin = Float32Array.from({ length: 4 }, (_, i) => -0.1 * s.rows * Math.log(((i + 0.5) / 4) ** 1.43));
+    s.levelWithin = Float32Array.from({ length: 4 }, (_, i) => -0.1 * seamRows(s) * Math.log(((i + 0.5) / 4) ** 1.43));
     for (let r = 0; r < s.rows; r++) for (let c = 0; c < s.cols; c++) prepareSeamCell(s, c, r);
   }
 }
 
+/** Number of rows that belong to the seam itself, without its tail */
+function seamRows(s: Surface): number {
+  return s.rows - s.tail;
+}
+
+/**
+ * How much is left of a faint band glyph in a seam with a tail, from 1 down to 0
+ * at the last row. Patches and single glyphs go at different depths, so the text
+ * dissolves unevenly instead of ending on a line.
+ */
+function tailFade(s: Surface, c: number, r: number): number {
+  if (!s.tail) return 1;
+  const from = 0.6 * seamRows(s);
+  const depth = (r + 1 - from) / (s.rows - from);
+  const uneven = 0.7 * (noise2(c * 0.06, r * 0.22, 31) - 0.5) + 0.5 * (hash(c, r, 32) - 0.5);
+  return (1 - ramp(0.1, 0.8, depth + uneven)) * (1 - ramp(0.75, 1, depth));
+}
+
 /** Works out how close to the boundary a seam cell flips colour or shows a loose glyph */
 function prepareSeamCell(s: Surface, c: number, r: number): void {
-  const { rows } = s;
+  const rows = seamRows(s);
   const i = r * s.cols + c;
   const ph = s.phase[i];
   const fade = ramp(0, 0.14 * rows, Math.min(r, rows - 1 - r));
@@ -310,11 +331,12 @@ function prepareSeamCell(s: Surface, c: number, r: number): void {
 
 /** Row (fractional) where a seam crosses the given column */
 function edge(s: Surface, c: number): number {
-  let v = s.rows / 2 + s.step / 2;
+  const rows = seamRows(s);
+  let v = rows / 2 + s.step / 2;
   OCTAVES.forEach(([f, a], i) => {
-    v += (noise1(c * f + 0.045 * s.step * i, 10 + i) - 0.5) * 2 * a * s.rows;
+    v += (noise1(c * f + 0.045 * s.step * i, 10 + i) - 0.5) * 2 * a * rows;
   });
-  return Math.min(Math.max(v, 0.14 * s.rows), 0.86 * s.rows);
+  return Math.min(Math.max(v, 0.14 * rows), 0.86 * rows);
 }
 
 /**
@@ -346,7 +368,7 @@ function paintSeamCell(s: Surface, c: number, r: number, st: number): void {
   const ch = PHRASE[s.charIdx[r * s.cols + c]];
   if (type === 1) glyph(s, ctx, ch, c, r, bandBg ? colors.pageBg : colors.bandBg, 1);
   else if (type === 2) glyph(s, ctx, ch, c, r, bandBg ? colors.bandFg : colors.pageFg, 0.28 + (((st >> 3) & 7) / 4) * 0.72);
-  else glyph(s, ctx, ch, c, r, bandBg ? colors.bandFg : colors.pageFg, bandBg ? 0.07 : PAGE_FIELD_ALPHA);
+  else glyph(s, ctx, ch, c, r, bandBg ? colors.bandFg : colors.pageFg, bandBg ? 0.07 * tailFade(s, c, r) : PAGE_FIELD_ALPHA);
 }
 
 /** Redraws the seam cells whose state changed since the last draw */
@@ -369,7 +391,7 @@ function stirSeam(s: Surface): void {
   for (let k = 0; k < 12; k++) {
     const c = Math.floor(Math.random() * s.cols);
     const b = edge(s, c);
-    const r = Math.round(b + (Math.random() - 0.5) * s.rows * 0.4);
+    const r = Math.round(b + (Math.random() - 0.5) * seamRows(s) * 0.4);
     if (r < 0 || r >= s.rows) continue;
     const i = r * s.cols + c;
     s.phase[i] = (s.phase[i] + 1) % 251;
@@ -837,6 +859,7 @@ export function initAsciiField(): void {
       flip: el.hasAttribute("data-flip"),
       field: el.hasAttribute("data-field"),
       page: el.hasAttribute("data-page"),
+      tail: Number(el.dataset.tail) || 0,
       dpr: 1, w: 0, h: 0, cols: 1, rows: 1,
       xs: new Int32Array(2), cellH: CELL_H,
       colors: readColors(el), sprites: new Map(),
@@ -936,7 +959,7 @@ export function initAsciiField(): void {
       if (s.kind === "seam") {
         const top = s.docTop - scrollY;
         const p = Math.min(1, Math.max(0, (vh - top) / (vh + s.cssH)));
-        const step = still ? 0 : Math.round((0.5 - p) * 0.26 * s.rows * 2);
+        const step = still ? 0 : Math.round((0.5 - p) * 0.26 * seamRows(s) * 2);
         if (!s.drawn) {
           s.step = step;
           updateSeam(s);

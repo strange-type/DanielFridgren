@@ -135,7 +135,7 @@ const {
                 </div>
             </div>
         </section>
-        <AsciiSeam direction="into" field />
+        <AsciiSeam direction="into" field fadeOut />
     </PageWrapper>
 
     {turnstileSiteKey && (
@@ -154,11 +154,6 @@ const {
             width: 100vw;
             margin-left: calc(50% - 50vw);
             overflow: hidden;
-        }
-
-        /* Overlap the seam by a pixel so Safari leaves no hairline at a fractional edge */
-        :global(body:has(section.contact) .footer) {
-            margin-top: -1px;
         }
 
         .contact-field {
