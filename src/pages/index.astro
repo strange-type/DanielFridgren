@@ -212,9 +212,8 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 					choose to build.
 				</div>
 			</div>
-			<Spacer size="small" />
 			<div class="grid-12">
-				<div style="--col: 1 / 13">
+				<div style="--col: 1 / 13; --offset: var(--space-xl); --offset-sm: var(--space-xxl)">
 					<LinkRows
 						rows={featuredPosts.map((post) => ({
 							label: formatDate(post.data.pubDate),
