@@ -38,7 +38,7 @@ The site uses Astro's content collections system defined in `src/content/config.
 
 - **work** collection: Portfolio/case studies in `src/content/work/`
   - Schema includes: title, slug, date, type, client, description, heroImage, ogImage, secondaryImage, tags, seoKeywords
-  - Video support via Mux: playbackId, playbackAccent, thumbnailTime, loop, autoplay
+  - Video support via Mux: playbackId, playbackAccent, thumbnailTime
 
 Both collections use MDX format and have frontmatter validation via Zod schemas.
 
@@ -88,7 +88,7 @@ Configured in `astro.config.mjs`:
 
 ### Key Dependencies
 
-- **Video**: `@mux/mux-player` for video playback. The film card on the homepage loops with the much smaller `@mux/mux-background-video` and loads `@mux/mux-player` only when it is opened with sound
+- **Video**: `@mux/mux-player` for video playback. Film cards (`FilmCard.astro`, on the homepage and in case studies) loop with the much smaller `@mux/mux-background-video` and load `@mux/mux-player` only when they are opened with sound
 - **Email**: Resend's HTTP API (plain `fetch`, no SDK dependency) for transactional emails
 - **Animations**: `gsap@^3.13.0` (local npm package, not CDN) for animations with ScrollTrigger plugin, `lottie-web` + `astro-integration-lottie` for Lottie animations
 - **SEO**: SEO component at `src/components/seo.astro`
