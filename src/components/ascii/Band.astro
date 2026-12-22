@@ -6,12 +6,14 @@ interface Props {
   class?: string;
   /** Glyph seam back to the page colour below the band. Leave it off for a band that ends the page. */
   seamOut?: boolean;
+  /** The band follows a hero, whose text field runs on down to the seam */
+  afterHero?: boolean;
 }
 
-const { id, class: className, seamOut = true } = Astro.props;
+const { id, class: className, seamOut = true, afterHero = false } = Astro.props;
 ---
 
-<AsciiSeam direction="into" />
+<AsciiSeam direction="into" field={afterHero} />
 <section id={id} class:list={["band", { "band-end": !seamOut }, className]}>
   <canvas class="band-field" data-ascii="field" aria-hidden="true"></canvas>
   <div class="band-inner">
