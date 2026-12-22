@@ -53,12 +53,14 @@ const rows = [
   />
   <PageWrapper>
     <HeroSphere id="not-found" shape="404" shapeAlign="right">
-      <h1 slot="heading" class="display nf-title" data-split>
-        This is not<br />the page.
-      </h1>
-      <p class="text nf-lead fadeup-st">
-        It may have been moved, or it never existed.
-      </p>
+      <div slot="heading" class="nf-head">
+        <h1 class="display nf-title" data-split>
+          This is not<br />the page.
+        </h1>
+        <p class="text nf-lead fadeup-st">
+          It may have been moved, or it never existed.
+        </p>
+      </div>
     </HeroSphere>
     <Spacer size="large" />
     <div class="grid-12">
@@ -84,9 +86,14 @@ const rows = [
     text-align: left;
   }
 
-  /* Pulled up towards the heading, just under the glyph word */
+  /* Heading and lead are centred together, so the gap stays the same on every screen height */
+  .nf-head {
+    width: 100%;
+    text-align: left;
+  }
+
   .nf-lead {
-    margin-top: calc(-1 * var(--space-xxl));
+    margin-top: var(--space-m);
     max-width: 36rem;
   }
 
