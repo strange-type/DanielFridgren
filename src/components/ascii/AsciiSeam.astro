@@ -4,13 +4,18 @@ interface Props {
   direction?: "into" | "out";
   /** Carry on the text field of a hero placed right above the seam */
   field?: boolean;
+  /** The seam meets a plain surface in the band colour: its glyphs run on over the top of it and thin out */
+  fadeOut?: boolean;
 }
 
-const { direction = "into", field = false } = Astro.props;
+/** Rows of glyphs that run on below the seam with fadeOut */
+const TAIL_ROWS = 7;
+
+const { direction = "into", field = false, fadeOut = false } = Astro.props;
 ---
 
-<div class:list={["ascii-seam", direction]} aria-hidden="true">
-  <canvas data-ascii="seam" data-flip={direction === "out" ? "" : undefined} data-field={field ? "" : undefined}></canvas>
+<div class:list={["ascii-seam", direction, { "fade-out": fadeOut }]} style={fadeOut ? `--tail: ${TAIL_ROWS * 14}px` : undefined} aria-hidden="true">
+  <canvas data-ascii="seam" data-flip={direction === "out" ? "" : undefined} data-field={field ? "" : undefined} data-tail={fadeOut ? TAIL_ROWS : undefined}></canvas>
 </div>
 
 <style>
@@ -27,7 +32,13 @@ const { direction = "into", field = false } = Astro.props;
     position: relative;
     display: block;
     width: 100%;
-    height: 100%;
+    height: calc(100% + var(--tail, 0px));
+  }
+  /* The tail lies over the empty top of the footer, which has z-index 10 */
+  .fade-out {
+    position: relative;
+    z-index: 11;
+    pointer-events: none;
   }
   @media (max-width: 768px) {
     .ascii-seam,
