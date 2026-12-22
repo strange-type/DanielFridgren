@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import PageWrapper from "../components/layouts/PageWrapper.astro";
 import Spacer from "../components/Spacer.astro";
+import AsciiSeam from "../components/ascii/AsciiSeam.astro";
 import SEO from "../components/seo.astro";
 
 interface Props {
@@ -19,7 +20,8 @@ const {
 
 <Layout title={title} desc={desc}>
     <PageWrapper>
-        <section class="contact">
+        {/* band-end: the seam below goes straight into the footer, which takes the band colour */}
+        <section class="contact band-end">
             <canvas
                 class="contact-field"
                 data-ascii="field"
@@ -133,6 +135,7 @@ const {
                 </div>
             </div>
         </section>
+        <AsciiSeam direction="into" field />
     </PageWrapper>
 
     {turnstileSiteKey && (
@@ -145,7 +148,7 @@ const {
     )}
 
     <style>
-        /* Full width, so the text field reaches both edges and runs down to the footer */
+        /* Full width, so the text field reaches both edges and runs on into the seam */
         .contact {
             position: relative;
             width: 100vw;
@@ -153,12 +156,9 @@ const {
             overflow: hidden;
         }
 
-        :global(main:has(> .contact)) {
-            margin-bottom: 0;
-        }
-
-        :global(body:has(.contact)) :global(.footer) {
-            margin-top: 0;
+        /* Overlap the seam by a pixel so Safari leaves no hairline at a fractional edge */
+        :global(body:has(section.contact) .footer) {
+            margin-top: -1px;
         }
 
         .contact-field {
@@ -174,7 +174,7 @@ const {
             position: relative;
             max-width: 1440px;
             margin: 0 auto;
-            padding: 0 var(--space-l) var(--space-128);
+            padding: 0 var(--space-l) var(--space-xl);
         }
 
         /* The first field label shares its baseline with the lead */
@@ -184,7 +184,7 @@ const {
 
         @media (max-width: 768px) {
             .contact-inner {
-                padding: 0 var(--space-m) var(--space-xxl);
+                padding: 0 var(--space-m) var(--space-l);
             }
         }
 

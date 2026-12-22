@@ -6,7 +6,7 @@
  * - "seam": a boundary between the page colour and the band colour, shaped by
  *   layered noise. It shifts a few rows as the page scrolls, and only the cells
  *   that change are redrawn. Add data-flip to put the band on top, and
- *   data-field to carry on the text field of the hero right above it.
+ *   data-field to carry on the text field of the hero or page field right above it.
  * - "field": rows of dim text that never move, in the band colours. Add data-page
  *   for the even field in the page colours that the hero has.
  * - "hero": the same field in the page colours, with a sphere drawn into the
@@ -235,7 +235,7 @@ function fill(s: Surface, ctx: CanvasRenderingContext2D, c: number, r: number, c
 }
 
 /**
- * Lets the seam below a hero start where the hero's last whole row ends, so the
+ * Lets the seam below a hero or page field start where its last whole row ends, so the
  * field runs on across the edge without a clipped row.
  */
 function alignSeamBelow(s: Surface): void {
@@ -250,7 +250,7 @@ function alignSeamBelow(s: Surface): void {
 function resize(s: Surface): void {
   const rect = s.el.getBoundingClientRect();
   // Fields never move and their glyphs are dim, so 1.5x is as sharp as the eye can tell
-  const dpr = Math.min(s.kind === "field" ? 1.5 : 2, window.devicePixelRatio || 1);
+  const dpr = Math.min(s.kind === "field" && !s.page ? 1.5 : 2, window.devicePixelRatio || 1);
   s.dpr = dpr;
   s.w = Math.max(1, Math.round(rect.width * dpr));
   s.h = Math.max(1, Math.round(rect.height * dpr));
@@ -260,7 +260,7 @@ function resize(s: Surface): void {
   s.docTop = rect.top + window.scrollY;
   s.cellH = Math.max(1, Math.round(CELL_H * dpr));
   s.rows = Math.ceil(s.h / s.cellH);
-  if (s.kind === "hero") alignSeamBelow(s);
+  if (s.kind === "hero" || s.page) alignSeamBelow(s);
 
   if (s.kind === "seam") {
     s.cols = Math.max(8, Math.round(rect.width / (CELL_H * 0.55)));
