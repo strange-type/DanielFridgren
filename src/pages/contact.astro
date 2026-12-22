@@ -108,28 +108,26 @@ const {
                                 ></textarea>
                             </div>
 
-                            <div class="form-actions">
-                                {turnstileSiteKey && (
-                                    <div
-                                        id="turnstile-widget"
-                                        data-sitekey={turnstileSiteKey}
-                                    />
-                                )}
-
-                                <button
-                                    type="submit"
-                                    class="button"
-                                    id="submit-button"
-                                    data-umami-event="Contact Form Submit"
-                                >
-                                    Send
-                                </button>
-                            </div>
+                            <button
+                                type="submit"
+                                class="button form-submit"
+                                id="submit-button"
+                                data-umami-event="Contact Form Submit"
+                            >
+                                Send
+                            </button>
                             <p
                                 id="form-status"
                                 class="text-sm"
+                                role="status"
                                 style="margin-top: var(--space-2xs); display: none;"
                             ></p>
+                            {turnstileSiteKey && (
+                                <div
+                                    id="turnstile-widget"
+                                    data-sitekey={turnstileSiteKey}
+                                />
+                            )}
                         </form>
                     </div>
                 </div>
@@ -211,20 +209,15 @@ const {
             }
         }
 
-        /* The check (300 × 65 px, Turnstile's smallest wide size) and the button
-           share a row when there is room, and the button wraps below otherwise.
-           The button fills the rest of the row, so it ends with the fields. */
-        .form-actions {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: var(--space-xs);
+        /* As wide as the fields */
+        .form-submit {
+            width: 100%;
+            justify-content: center;
         }
 
-        .form-actions .button {
-            --pad-x: 1.75rem;
-            flex: 1 0 auto;
-            justify-content: center;
+        /* The check takes no space until Cloudflare needs the visitor to act */
+        #turnstile-widget.is-interactive {
+            margin-top: var(--space-xs);
         }
 
         .form-textarea {
@@ -252,6 +245,12 @@ const {
             // never runs the script's automatic render.
             const widget = document.getElementById("turnstile-widget");
             let widgetId: string | undefined;
+            let token = "";
+            let needsVisitor = false;
+            const setNeedsVisitor = (value: boolean) => {
+                needsVisitor = value;
+                widget?.classList.toggle("is-interactive", value);
+            };
             const renderWidget = (attempt = 0) => {
                 const turnstile = (window as any).turnstile;
                 if (turnstile) {
@@ -259,6 +258,19 @@ const {
                         sitekey: widget?.dataset.sitekey,
                         // Follows the visitor's light or dark mode, like the page
                         theme: "auto",
+                        // Hidden unless Cloudflare needs the visitor to act
+                        appearance: "interaction-only",
+                        size: "flexible",
+                        callback: (value: string) => {
+                            token = value;
+                        },
+                        "expired-callback": () => {
+                            token = "";
+                        },
+                        "before-interactive-callback": () =>
+                            setNeedsVisitor(true),
+                        "after-interactive-callback": () =>
+                            setNeedsVisitor(false),
                     });
                 } else if (attempt < 100) {
                     window.setTimeout(() => renderWidget(attempt + 1), 100);
@@ -284,9 +296,40 @@ const {
 
             // A Turnstile token works once, so a failed send needs a new one.
             const resetWidget = () => {
+                token = "";
+                setNeedsVisitor(false);
                 const turnstile = (window as any).turnstile;
                 if (turnstile && widgetId !== undefined)
                     turnstile.reset(widgetId);
+            };
+
+            const showStatus = (text: string, color: string) => {
+                statusMessage.textContent = text;
+                statusMessage.style.color = color;
+                statusMessage.style.display = "block";
+            };
+
+            // Send can be pressed before the hidden check is done. Waits for it,
+            // up to 15 s, or for as long as the visitor needs if it asks them to act.
+            const waitForToken = async () => {
+                const step = 100;
+                let waited = 0;
+                while (!token && waited < 15000 && form.isConnected) {
+                    if (needsVisitor) {
+                        waited = 0;
+                        if (statusMessage.style.display === "none")
+                            showStatus(
+                                "Please complete the check below to send your message.",
+                                "inherit",
+                            );
+                    } else {
+                        waited += step;
+                        statusMessage.style.display = "none";
+                    }
+                    await new Promise((done) => setTimeout(done, step));
+                }
+                statusMessage.style.display = "none";
+                return token !== "";
             };
 
             form.addEventListener("submit", async (e) => {
@@ -298,6 +341,18 @@ const {
                 submitButton.textContent = "Sending...";
                 statusMessage.style.display = "none";
 
+                if (widget && !(await waitForToken())) {
+                    showStatus(
+                        "The spam check didn't finish. Please reload the page and try again.",
+                        "var(--color-red)",
+                    );
+                    submitButton.disabled = false;
+                    submitButton.textContent = "Send";
+                    return;
+                }
+                // The visitor left the page while the check was running
+                if (!form.isConnected) return;
+
                 try {
                     const formData = new FormData(form);
 
@@ -306,6 +361,7 @@ const {
                     formData.forEach((value, key) => {
                         params.append(key, value.toString());
                     });
+                    if (token) params.set("cf-turnstile-response", token);
 
                     const response = await fetch(
                         "/.netlify/functions/contact",
@@ -324,23 +380,23 @@ const {
                         window.location.href = "/confirmation";
                     } else {
                         const data = await response.json();
-                        statusMessage.textContent =
+                        showStatus(
                             (Array.isArray(data.details) &&
                                 data.details.join(" ")) ||
-                            data.error ||
-                            "Something went wrong. Please try again.";
-                        statusMessage.style.display = "block";
-                        statusMessage.style.color = "var(--color-red)";
+                                data.error ||
+                                "Something went wrong. Please try again.",
+                            "var(--color-red)",
+                        );
                         submitButton.disabled = false;
                         submitButton.textContent = "Send";
                         resetWidget();
                     }
                 } catch (error) {
                     console.error("Form submission error:", error);
-                    statusMessage.textContent =
-                        "Network error. Please try again.";
-                    statusMessage.style.display = "block";
-                    statusMessage.style.color = "var(--color-red)";
+                    showStatus(
+                        "Network error. Please try again.",
+                        "var(--color-red)",
+                    );
                     submitButton.disabled = false;
                     submitButton.textContent = "Send";
                     resetWidget();
