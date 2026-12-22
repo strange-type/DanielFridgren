@@ -1,5 +1,16 @@
 ---
 import Spacer from "../Spacer.astro";
+
+/** The logo's squares as [column, row] on a 4 × 4 grid, in the order they fade in */
+const logoSquares = [
+  [0, 3],
+  [1, 2],
+  [2, 2],
+  [1, 1],
+  [1, 0],
+  [2, 0],
+  [3, 0],
+];
 ---
 
 <footer class="footer">
@@ -11,12 +22,22 @@ import Spacer from "../Spacer.astro";
         height="136"
         viewBox="0 0 384 384"
         fill="none"
+        shape-rendering="crispEdges"
         xmlns="http://www.w3.org/2000/svg"
         class="footer-logo"
       >
-        <path
-          d="M96 0H384V96H192V192H288V288H96ZM0 288H96V384H0Z"
-          fill="currentColor"></path>
+        {
+          logoSquares.map(([column, row]) => (
+            <rect
+              class="footer-logo-square"
+              x={column * 96}
+              y={row * 96}
+              width="96"
+              height="96"
+              fill="currentColor"
+            />
+          ))
+        }
       </svg>
 
       <p class="footer-copyright footer-animate">
