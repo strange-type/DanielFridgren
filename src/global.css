@@ -1236,7 +1236,7 @@ span.metadata {
   padding: calc(var(--space-2xs) + 1px) calc(var(--space-xs) + 1px);
   background: transparent;
   border: 1px solid var(--color-subtle);
-  border-radius: 4px;
+  border-radius: 0;
   color: var(--color-fg);
   font-size: var(--fs-sm);
   outline: none;
