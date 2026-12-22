@@ -5,7 +5,8 @@
  * Every canvas is marked with data-ascii:
  * - "seam": a boundary between the page colour and the band colour, shaped by
  *   layered noise. It shifts a few rows as the page scrolls, and only the cells
- *   that change are redrawn. Add data-flip to put the band on top.
+ *   that change are redrawn. Add data-flip to put the band on top, and
+ *   data-field to carry on the text field of the hero right above it.
  * - "field": rows of dim text that never move.
  * - "hero": the same field in the page colours, with a sphere drawn into the
  *   element marked data-ascii-art in the same section. A click on that
@@ -32,6 +33,8 @@ const OCTAVES: [number, number][] = [
   [0.12, 0.04],
   [0.33, 0.02],
 ];
+/** Strength of the still text field on the page colour */
+const PAGE_FIELD_ALPHA = 0.055;
 const CHARGE_S = 0.9;
 const RIPPLE_S = 1.8;
 const RIPPLE_REACH = 2.3;
@@ -96,6 +99,8 @@ interface Surface {
   ctx: CanvasRenderingContext2D;
   kind: "seam" | "field" | "hero";
   flip: boolean;
+  /** Seam only: the page side carries on the hero's text field */
+  field: boolean;
   dpr: number;
   /** Size in device pixels */
   w: number;
@@ -226,6 +231,18 @@ function fill(s: Surface, ctx: CanvasRenderingContext2D, c: number, r: number, c
   ctx.fillRect(s.xs[c], r * s.cellH, s.xs[c + 1] - s.xs[c], s.cellH);
 }
 
+/**
+ * Lets the seam below a hero start where the hero's last whole row ends, so the
+ * field runs on across the edge without a clipped row.
+ */
+function alignSeamBelow(s: Surface): void {
+  const seam = s.el.closest("section")?.nextElementSibling?.querySelector<HTMLElement>("canvas[data-field]");
+  if (!seam) return;
+  const rest = (s.h % s.cellH) / s.dpr;
+  seam.style.top = `${-rest}px`;
+  seam.style.height = `calc(100% + ${rest}px)`;
+}
+
 /** Sizes the backing store to the element and works out the grid */
 function resize(s: Surface): void {
   const rect = s.el.getBoundingClientRect();
@@ -240,6 +257,7 @@ function resize(s: Surface): void {
   s.docTop = rect.top + window.scrollY;
   s.cellH = Math.max(1, Math.round(CELL_H * dpr));
   s.rows = Math.ceil(s.h / s.cellH);
+  if (s.kind === "hero") alignSeamBelow(s);
 
   if (s.kind === "seam") {
     s.cols = Math.max(8, Math.round(rect.width / (CELL_H * 0.55)));
@@ -311,7 +329,8 @@ function seamState(s: Surface, c: number, r: number, b: number): number {
     while (level < 4 && d < s.levelWithin[level]) level++;
     return (band ? 1 : 0) | (2 << 1) | (level << 3);
   }
-  return band ? 1 | (3 << 1) : 0;
+  if (band) return 1 | (3 << 1);
+  return s.field ? 3 << 1 : 0;
 }
 
 /** Paints one seam cell from its state */
@@ -324,7 +343,7 @@ function paintSeamCell(s: Surface, c: number, r: number, st: number): void {
   const ch = PHRASE[s.charIdx[r * s.cols + c]];
   if (type === 1) glyph(s, ctx, ch, c, r, bandBg ? colors.pageBg : colors.bandBg, 1);
   else if (type === 2) glyph(s, ctx, ch, c, r, bandBg ? colors.bandFg : colors.pageFg, 0.28 + (((st >> 3) & 7) / 4) * 0.72);
-  else glyph(s, ctx, ch, c, r, colors.bandFg, 0.07);
+  else glyph(s, ctx, ch, c, r, bandBg ? colors.bandFg : colors.pageFg, bandBg ? 0.07 : PAGE_FIELD_ALPHA);
 }
 
 /** Redraws the seam cells whose state changed since the last draw */
@@ -610,7 +629,7 @@ function drawHero(s: Surface, now: number, reveal: number): void {
   ctx.drawImage(s.back, x, y, w, h, x, y, w, h);
   s.lastRegion = region;
 
-  const base = 0.055;
+  const base = PAGE_FIELD_ALPHA;
   const charge = t ? smooth(t.charge) : 0;
   const radius = box.radius * (1 - 0.05 * charge);
   const angle = t ? t.angle : (now / 1000) * 0.12;
@@ -813,6 +832,7 @@ export function initAsciiField(): void {
     surfaces.push({
       el, ctx, kind,
       flip: el.hasAttribute("data-flip"),
+      field: el.hasAttribute("data-field"),
       dpr: 1, w: 0, h: 0, cols: 1, rows: 1,
       xs: new Int32Array(2), cellH: CELL_H,
       colors: readColors(el), sprites: new Map(),
@@ -930,7 +950,7 @@ export function initAsciiField(): void {
           s.back = document.createElement("canvas");
           s.back.width = s.w;
           s.back.height = s.h;
-          paintField(s, s.back.getContext("2d")!, s.colors.pageBg, s.colors.pageFg, 0.055);
+          paintField(s, s.back.getContext("2d")!, s.colors.pageBg, s.colors.pageFg, PAGE_FIELD_ALPHA);
           s.ctx.drawImage(s.back, 0, 0);
         }
         if (s.touch) {
