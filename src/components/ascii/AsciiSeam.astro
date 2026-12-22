@@ -1,4 +1,6 @@
 ---
+import { TAIL_HEIGHT, TAIL_ROWS } from "../../scripts/ascii-field";
+
 interface Props {
   /** "into" goes from the page colour down into a band, "out" from a band back to the page */
   direction?: "into" | "out";
@@ -8,13 +10,10 @@ interface Props {
   fadeOut?: boolean;
 }
 
-/** Rows of glyphs that run on below the seam with fadeOut */
-const TAIL_ROWS = 7;
-
 const { direction = "into", field = false, fadeOut = false } = Astro.props;
 ---
 
-<div class:list={["ascii-seam", direction, { "fade-out": fadeOut }]} style={fadeOut ? `--tail: ${TAIL_ROWS * 14}px` : undefined} aria-hidden="true">
+<div class:list={["ascii-seam", direction, { "fade-out": fadeOut }]} style={fadeOut ? `--tail: ${TAIL_HEIGHT}px` : undefined} aria-hidden="true">
   <canvas data-ascii="seam" data-flip={direction === "out" ? "" : undefined} data-field={field ? "" : undefined} data-tail={fadeOut ? TAIL_ROWS : undefined}></canvas>
 </div>
 

@@ -9,7 +9,8 @@
  *   data-tail with a number of rows to let the glyphs thin out below it, and
  *   data-field to carry on the text field of the hero or page field right above it.
  * - "field": rows of dim text that never move, in the band colours. Add data-page
- *   for the even field in the page colours that the hero has.
+ *   for the even field in the page colours that the hero has, or data-tail with a
+ *   number of rows to let the glyphs thin out at the bottom.
  * - "hero": the same field in the page colours, with a sphere drawn into the
  *   element marked data-ascii-art in the same section. A click on that
  *   element throws glyphs out of the sphere, which itself stays as it is;
@@ -26,6 +27,9 @@ const PHRASE =
 const ATLAS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/+*#@";
 const CHARS = Array.from(new Set(PHRASE + ATLAS + "·#")).join("");
 const CELL_H = 14;
+/** Rows that run on below a seam or band and thin out over the plain surface there, and their height in CSS pixels */
+export const TAIL_ROWS = 7;
+export const TAIL_HEIGHT = TAIL_ROWS * CELL_H;
 const FONT_SIZE = 10.4;
 const FONT_FAMILY = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 const TICK_MS = 120;
@@ -123,9 +127,9 @@ interface Surface {
   /** Distance from the top of the document, in CSS pixels */
   docTop: number;
   cssH: number;
-  // seam
-  /** Rows at the bottom where the glyphs thin out, outside the seam itself */
+  /** Seam and field: rows at the bottom where the glyphs thin out, outside the section itself */
   tail: number;
+  // seam
   step: number;
   flipWithin: Float32Array;
   dustWithin: Float32Array;
@@ -301,13 +305,13 @@ function seamRows(s: Surface): number {
 }
 
 /**
- * How much is left of a faint band glyph in a seam with a tail, from 1 down to 0
+ * How much is left of a faint band glyph in a seam or field with a tail, from 1 down to 0
  * at the last row. Patches and single glyphs go at different depths, so the text
  * dissolves unevenly instead of ending on a line.
  */
 function tailFade(s: Surface, c: number, r: number): number {
   if (!s.tail) return 1;
-  const from = 0.6 * seamRows(s);
+  const from = s.kind === "seam" ? 0.6 * seamRows(s) : s.rows - 2 * s.tail;
   const depth = (r + 1 - from) / (s.rows - from);
   const uneven = 0.7 * (noise2(c * 0.06, r * 0.22, 31) - 0.5) + 0.5 * (hash(c, r, 32) - 0.5);
   return (1 - ramp(0.1, 0.8, depth + uneven)) * (1 - ramp(0.75, 1, depth));
@@ -459,7 +463,7 @@ function paintField(s: Surface, ctx: CanvasRenderingContext2D, bg: string, fg: s
       let a = alpha;
       if (fade) {
         const k = ramp(0.3, 0.75, 0.75 * noise2(c * 0.035, r * 0.16, 21) + 0.25 * noise2(c * 0.11, r * 0.4, 22));
-        a *= (0.55 + 0.6 * k) * (1 - 0.6 * cover![r * s.cols + c]);
+        a *= (0.55 + 0.6 * k) * (1 - 0.6 * cover![r * s.cols + c]) * tailFade(s, c, r);
       }
       glyph(s, ctx, PHRASE[(c + offset) % PHRASE.length], c, r, fg, a);
     }
