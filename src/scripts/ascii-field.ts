@@ -7,7 +7,8 @@
  *   layered noise. It shifts a few rows as the page scrolls, and only the cells
  *   that change are redrawn. Add data-flip to put the band on top, and
  *   data-field to carry on the text field of the hero right above it.
- * - "field": rows of dim text that never move.
+ * - "field": rows of dim text that never move, in the band colours. Add data-page
+ *   for the even field in the page colours that the hero has.
  * - "hero": the same field in the page colours, with a sphere drawn into the
  *   element marked data-ascii-art in the same section. A click on that
  *   element throws glyphs out of the sphere, which itself stays as it is;
@@ -101,6 +102,8 @@ interface Surface {
   flip: boolean;
   /** Seam only: the page side carries on the hero's text field */
   field: boolean;
+  /** Field only: drawn in the page colours, like the hero's field */
+  page: boolean;
   dpr: number;
   /** Size in device pixels */
   w: number;
@@ -833,6 +836,7 @@ export function initAsciiField(): void {
       el, ctx, kind,
       flip: el.hasAttribute("data-flip"),
       field: el.hasAttribute("data-field"),
+      page: el.hasAttribute("data-page"),
       dpr: 1, w: 0, h: 0, cols: 1, rows: 1,
       xs: new Int32Array(2), cellH: CELL_H,
       colors: readColors(el), sprites: new Map(),
@@ -944,7 +948,10 @@ export function initAsciiField(): void {
         }
         if (!still && p > 0 && p < 1) tickNext = true;
       } else if (s.kind === "field") {
-        if (!s.drawn) paintField(s, s.ctx, s.colors.bandBg, s.colors.bandFg, 0.085, true);
+        if (!s.drawn) {
+          if (s.page) paintField(s, s.ctx, s.colors.pageBg, s.colors.pageFg, PAGE_FIELD_ALPHA);
+          else paintField(s, s.ctx, s.colors.bandBg, s.colors.bandFg, 0.085, true);
+        }
       } else {
         if (!s.drawn) {
           s.back = document.createElement("canvas");
