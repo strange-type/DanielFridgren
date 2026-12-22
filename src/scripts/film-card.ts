@@ -28,8 +28,8 @@ function addPlayer(card: HTMLElement): MuxPlayerElement {
   const attributes = {
     "playback-id": card.dataset.playbackId ?? "",
     "metadata-video-title": card.dataset.filmTitle ?? "",
-    "accent-color": "var(--color-orange-bright)",
-    "thumbnail-time": "2",
+    "accent-color": card.dataset.filmAccent ?? "",
+    "thumbnail-time": card.dataset.filmThumbnail ?? "",
     tabindex: "-1",
     muted: "",
     loop: "",

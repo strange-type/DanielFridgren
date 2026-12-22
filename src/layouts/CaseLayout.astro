@@ -3,6 +3,7 @@ import Layout from "./Layout.astro";
 import Spacer from "../components/Spacer.astro";
 import PageWrapper from "../components/layouts/PageWrapper.astro";
 import ContactSection from "../components/layouts/ContactSection.astro";
+import FilmCard from "../components/FilmCard.astro";
 import SEO from "../components/seo.astro";
 import { responsiveImage } from "../utils/images";
 const { frontmatter } = Astro.props;
@@ -33,10 +34,6 @@ const tags: string[] = (frontmatter.tags as string[]) ?? [];
 const playbackId = frontmatter.playbackId as string | undefined;
 ---
 
-<script>
-  import "@mux/mux-player";
-</script>
-
 <Layout>
   <SEO
     slot="head"
@@ -60,13 +57,12 @@ const playbackId = frontmatter.playbackId as string | undefined;
       </section>
       {
         playbackId ? (
-          <mux-player
-            id={`${frontmatter.slug || "case"}-player`}
-            playback-id={playbackId}
-            accent-color={frontmatter.playbackAccent || "#e6a92c"}
-            thumbnail-time={frontmatter.thumbnailTime ?? 2}
-            loop={frontmatter.loop ? "true" : undefined}
-            autoplay={frontmatter.autoplay || undefined}
+          <FilmCard
+            playbackId={playbackId}
+            title={title}
+            accent={frontmatter.playbackAccent}
+            thumbnailTime={frontmatter.thumbnailTime}
+            sound={frontmatter.playbackSound}
           />
         ) : frontmatter.heroImage ? (
           <figure class="portfolio-figure" data-reveal-image>
@@ -108,9 +104,3 @@ const playbackId = frontmatter.playbackId as string | undefined;
     </PageWrapper>
   </main>
 </Layout>
-
-<style>
-  mux-player {
-    --controls: none;
-  }
-</style>

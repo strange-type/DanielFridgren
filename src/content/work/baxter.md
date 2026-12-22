@@ -27,8 +27,7 @@ seoKeywords:
 playbackId: "dot6oCZwKfsxyJHvzybeKZ1csRQuz7lMNs8h7D9OfsA"
 playbackAccent: "#e6a92c"
 thumbnailTime: 2
-loop: true
-autoplay: "any"
+playbackSound: false
 ---
 
 In a clinical environment, confusion is expensive.

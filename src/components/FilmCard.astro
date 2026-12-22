@@ -3,9 +3,21 @@ interface Props {
   playbackId: string;
   /** Accessible name for the player */
   title: string;
+  /** Color of the full player's progress bar */
+  accent?: string;
+  /** Second of the film to use as still image */
+  thumbnailTime?: number;
+  /** False for a silent film, which leaves out the sound label */
+  sound?: boolean;
 }
 
-const { playbackId, title } = Astro.props;
+const {
+  playbackId,
+  title,
+  accent = "var(--color-orange-bright)",
+  thumbnailTime = 2,
+  sound = true,
+} = Astro.props;
 ---
 
 <figure
@@ -14,20 +26,26 @@ const { playbackId, title } = Astro.props;
   data-film
   data-playback-id={playbackId}
   data-film-title={title}
+  data-film-accent={accent}
+  data-film-thumbnail={thumbnailTime}
 >
   <mux-background-video data-film-loop noautoplay aria-hidden="true">
     <img
-      src={`https://image.mux.com/${playbackId}/thumbnail.webp?time=2&width=1376`}
+      src={`https://image.mux.com/${playbackId}/thumbnail.webp?time=${thumbnailTime}&width=1376`}
       alt=""
       loading="lazy"
       decoding="async"
     />
   </mux-background-video>
-  <button type="button" class="film-open" data-film-open aria-label={`Play ${title} full screen with sound`}>
-    <span class="film-hint">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="m23 9-6 6M17 9l6 6"></path></svg>
-      Sound
-    </span>
+  <button type="button" class="film-open" data-film-open aria-label={`Play ${title} full screen${sound ? " with sound" : ""}`}>
+    {
+      sound && (
+        <span class="film-hint">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="m23 9-6 6M17 9l6 6"></path></svg>
+          Sound
+        </span>
+      )
+    }
     <span class="film-expand">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>
     </span>
@@ -115,6 +133,7 @@ const { playbackId, title } = Astro.props;
     display: flex;
     align-items: center;
     justify-content: center;
+    margin-left: auto;
     width: 3.5rem;
     height: 3.5rem;
     border-radius: 50%;
