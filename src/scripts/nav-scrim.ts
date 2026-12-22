@@ -65,7 +65,7 @@ function findMediaSource(candidates: Element[]): HTMLImageElement | HTMLVideoEle
         if (el instanceof HTMLImageElement || el instanceof HTMLVideoElement) {
             return el;
         }
-        if (el.tagName === "MUX-PLAYER") {
+        if (el.tagName === "MUX-PLAYER" || el.tagName === "MUX-BACKGROUND-VIDEO") {
             const video = findVideoInShadowTree((el as HTMLElement).shadowRoot);
             if (video) return video;
         }

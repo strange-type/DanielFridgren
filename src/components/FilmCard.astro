@@ -8,18 +8,21 @@ interface Props {
 const { playbackId, title } = Astro.props;
 ---
 
-<figure class="film-card" data-film>
-  <mux-player
-    playback-id={playbackId}
-    tabindex="-1"
-    metadata-video-title={title}
-    accent-color="var(--color-orange-bright)"
-    muted
-    loop
-    playsinline
-    autoplay="muted"
-    nohotkeys
-    thumbnail-time="2"></mux-player>
+<figure
+  class="film-card"
+  id={`film-${playbackId}`}
+  data-film
+  data-playback-id={playbackId}
+  data-film-title={title}
+>
+  <mux-background-video data-film-loop noautoplay aria-hidden="true">
+    <img
+      src={`https://image.mux.com/${playbackId}/thumbnail.webp?time=2&width=1376`}
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+  </mux-background-video>
   <button type="button" class="film-open" data-film-open aria-label={`Play ${title} full screen with sound`}>
     <span class="film-hint">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"></path><path d="m23 9-6 6M17 9l6 6"></path></svg>
@@ -32,7 +35,7 @@ const { playbackId, title } = Astro.props;
 </figure>
 
 <script>
-  import "@mux/mux-player";
+  import "@mux/mux-background-video/html";
   import { initFilmCards } from "../scripts/film-card";
 
   initFilmCards();
@@ -48,18 +51,41 @@ const { playbackId, title } = Astro.props;
     border-radius: var(--border-radius-base);
     background: #000;
   }
-  mux-player {
+  mux-background-video {
+    display: block;
     width: 100%;
     height: 100%;
+    object-fit: cover;
+  }
+  mux-background-video img {
     display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* The full player is added by the script, so it has no scope attribute */
+  .film-card :global(mux-player) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
     --media-object-fit: cover;
     --controls: none;
     --dialog: none;
     --loading-indicator: none;
   }
-  .film-card.is-full mux-player {
+  .film-card.is-fallback :global(mux-player) {
+    display: block;
+  }
+  .film-card.is-full :global(mux-player) {
+    display: block;
     --controls: initial;
     --media-object-fit: contain;
+  }
+  .film-card.is-full mux-background-video,
+  .film-card.is-fallback mux-background-video {
+    visibility: hidden;
   }
   .film-open {
     position: absolute;
