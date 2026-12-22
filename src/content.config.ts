@@ -48,6 +48,7 @@ const workCollection = defineCollection({
         playbackId: z.string().optional(),
         playbackAccent: z.string().optional(),
         thumbnailTime: z.number().optional(),
+        playbackSound: z.boolean().optional(),
     }),
 });
 

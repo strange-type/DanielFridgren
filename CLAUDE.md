@@ -38,7 +38,7 @@ The site uses Astro's content collections system defined in `src/content/config.
 
 - **work** collection: Portfolio/case studies in `src/content/work/`
   - Schema includes: title, slug, date, type, client, description, heroImage, ogImage, secondaryImage, tags, seoKeywords
-  - Video support via Mux: playbackId, playbackAccent, thumbnailTime
+  - Video support via Mux: playbackId, playbackAccent, thumbnailTime, playbackSound (false for a silent film)
 
 Both collections use MDX format and have frontmatter validation via Zod schemas.
 
