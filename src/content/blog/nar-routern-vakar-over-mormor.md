@@ -12,6 +12,8 @@ tags:
   - WiFi
   - AI
   - integritet
+heroImage: /images/blog-images/nar-routern-vakar-over-mormor/heroImage.jpg
+heroImageCaption: Stillbild ur RuViews demoläge
 ---
 Jag sprang på ett <a href="https://github.com/ruvnet/ruview" target="_blank" rel="noopener noreferrer">GitHub repo</a> som gör det möjligt att avläsa vitalparametrar och rörelsemönster via WiFi, med hjälp av hårdvara som du kan köpa för omkring 300 kr. Den bakomliggande tekniken har funnits ett tag men nu börjar det bli ganska lätt att applicera. I princip vem som helst kan bygga ihop något relativt välfungerande med hjälp av detta repo och billig hårdvara.
 

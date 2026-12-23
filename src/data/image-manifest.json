@@ -167,6 +167,29 @@
       }
     ]
   },
+  "/images/blog-images/nar-routern-vakar-over-mormor/heroImage.jpg": {
+    "hash": "c9fb8d9e6de2",
+    "width": 1560,
+    "height": 952,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/blog-images/nar-routern-vakar-over-mormor/heroImage-640.webp"
+      },
+      {
+        "width": 1024,
+        "url": "/images/optimized/blog-images/nar-routern-vakar-over-mormor/heroImage-1024.webp"
+      },
+      {
+        "width": 1536,
+        "url": "/images/optimized/blog-images/nar-routern-vakar-over-mormor/heroImage-1536.webp"
+      },
+      {
+        "width": 1560,
+        "url": "/images/optimized/blog-images/nar-routern-vakar-over-mormor/heroImage-1560.webp"
+      }
+    ]
+  },
   "/images/blog-images/postnord-paketbox.jpg": {
     "hash": "de28451258ec",
     "width": 1920,
