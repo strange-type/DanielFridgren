@@ -190,6 +190,21 @@
       }
     ]
   },
+  "/images/blog-images/om-skarvar/heroImage.jpg": {
+    "hash": "18bda7e4fb20",
+    "width": 736,
+    "height": 736,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/blog-images/om-skarvar/heroImage-640.webp"
+      },
+      {
+        "width": 736,
+        "url": "/images/optimized/blog-images/om-skarvar/heroImage-736.webp"
+      }
+    ]
+  },
   "/images/blog-images/postnord-paketbox.jpg": {
     "hash": "de28451258ec",
     "width": 1920,

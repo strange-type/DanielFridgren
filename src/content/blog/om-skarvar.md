@@ -12,6 +12,7 @@ tags:
   - sjukvård
   - standardisering
   - helhet
+heroImage: /images/blog-images/om-skarvar/heroImage.jpg
 ---
 När vi löser problem tenderar vi att ingenjörsmässigt bryta ner dem till hanterbara enheter och lösa dem isolerat. Vi brukar kalla det utveckling. Men det som blir bättre i delarna återspeglas inte alltid i helheten.
 
