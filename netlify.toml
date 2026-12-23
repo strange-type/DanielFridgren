@@ -26,6 +26,13 @@
   status = 301
   force = true
 
+# Renamed blog post
+[[redirects]]
+  from = "/blog/om-skarvar"
+  to = "/blog/att-gora-delarna-i-ett-system-battre/"
+  status = 301
+  force = true
+
 # Security headers
 [[headers]]
   for = "/*"
