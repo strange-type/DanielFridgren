@@ -1,8 +1,8 @@
 ---
-title: Vad tekniken får ersätta
+title: När routern vakar över mormor
 description: >-
-  WiFi och billig hårdvara kan läsa av andning, puls och fall. Om vad det betyder för
-  äldreomsorgen, och vad tekniken inte bör ersätta.
+  Tekniken för att övervaka äldre via WiFi är både billig och nästan redo. Ger
+  det bättre omsorg eller optimerar vi bort mänsklig närvaro?
 pubDate: 2026-12-23
 draft: false
 author: Daniel Fridgren
