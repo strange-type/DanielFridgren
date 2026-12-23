@@ -1,8 +1,8 @@
 ---
-title: Om skarvar och framsteg
+title: Att göra delarna i ett system bättre
 description: >-
-  Att göra delarna i ett system bättre är inte detsamma som att förbättra
-  helheten. Om hur vi lätt gör helheten sämre när vi suboptimerar. 
+  Vi bryter ner problem, löser dem ett och ett och kallar det utveckling. Men
+  vad händer med helheten under tiden?
 pubDate: 2026-10-10
 draft: false
 author: Daniel Fridgren
@@ -12,6 +12,7 @@ tags:
   - sjukvård
   - standardisering
   - helhet
+heroImage: /images/blog-images/om-skarvar/heroImage.jpg
 ---
 När vi löser problem tenderar vi att ingenjörsmässigt bryta ner dem till hanterbara enheter och lösa dem isolerat. Vi brukar kalla det utveckling. Men det som blir bättre i delarna återspeglas inte alltid i helheten.
 
