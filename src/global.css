@@ -286,6 +286,24 @@ body:has(.band-end) .footer {
 }
 
 
+/* Films in blog posts, served from public/videos */
+.prose figure {
+  margin: var(--space-m) 0;
+}
+
+.prose figure video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.prose figcaption {
+  margin-top: var(--space-2xs);
+  font-size: var(--fs-sm);
+  color: var(--color-muted);
+}
+
+
 /* CSS Reset */
 /* Box sizing rules */
 *,
