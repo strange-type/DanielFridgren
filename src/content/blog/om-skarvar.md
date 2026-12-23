@@ -1,8 +1,8 @@
 ---
-title: Om skarvar och framsteg
+title: Att göra delarna i ett system bättre
 description: >-
-  Att göra delarna i ett system bättre är inte detsamma som att förbättra
-  helheten. Om hur vi lätt gör helheten sämre när vi suboptimerar. 
+  Vi bryter ner problem, löser dem ett och ett och kallar det utveckling. Men
+  vad händer med helheten under tiden?
 pubDate: 2026-10-10
 draft: false
 author: Daniel Fridgren
