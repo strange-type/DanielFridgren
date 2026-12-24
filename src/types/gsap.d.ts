@@ -1,6 +1,6 @@
 /**
  * Global GSAP type declarations
- * GSAP is loaded via CDN and made available globally
+ * Layout.astro bundles GSAP and puts it on window
  */
 
 import type gsap from "gsap";
@@ -10,7 +10,6 @@ declare global {
     interface Window {
         gsap: typeof gsap;
         ScrollTrigger: typeof ScrollTrigger;
-        gsapReady?: boolean;
     }
 }
 

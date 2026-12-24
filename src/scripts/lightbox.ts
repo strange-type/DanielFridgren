@@ -1,4 +1,4 @@
-const SELECTOR = ".prose img:not(.list-styled img)";
+const SELECTOR = ".prose img";
 
 let overlay: HTMLDivElement | null = null;
 let lastTrigger: HTMLElement | null = null;

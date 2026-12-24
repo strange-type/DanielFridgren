@@ -19,7 +19,6 @@
  
  * © 2026 MyFonts Inc. */
 
-
 @font-face {
   font-family: "TT Norms Pro";
   src:
@@ -49,9 +48,6 @@
   font-style: normal;
   font-display: swap;
 }
-
-
-
 
 /* Instrument Serif for headings (SIL OFL, see public/fonts/InstrumentSerif/OFL.txt).
    Google Fonts subsets: latin covers Swedish, latin-ext the rest. */
@@ -95,10 +91,7 @@
   /* Declares the built-in dark theme, which stops Safari from darkening the page itself */
   color-scheme: light dark;
   /* Spacing */
-  --space-80: 5rem;
-  --space-96: 6rem;
   --space-128: 8rem;
-  --space-160: 10rem;
 
   /* Fonts */
   --font-heading: "Instrument Serif", Georgia, "Times New Roman", serif;
@@ -106,44 +99,16 @@
   --font-sans: "TT Norms Pro", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 
   /* Leading */
-  --leading-ultratight: 100%;
   --leading-tighter: 110%;
   --leading-tight: 120%;
   --leading-snug: 130%;
   --leading-base: 130%;
   --leading-loose: 170%;
-  --leading-looser: 200%;
 
   /* Border radius */
-  --border-radius-sm: 0.2rem;
   --border-radius-base: 0.4rem;
-  --border-radius-lg: 0.6rem;
 
   /* Box Shadows */
-  --box-shadow-sm:
-    0.2px 0.2px 0.8px -10px rgba(40, 10, 0, 0.014),
-    0.4px 0.4px 2px -10px rgba(40, 10, 0, 0.02),
-    0.8px 0.8px 3.8px -10px rgba(40, 10, 0, 0.025),
-    1.3px 1.3px 6.7px -10px rgba(40, 10, 0, 0.03),
-    2.5px 2.5px 12.5px -10px rgba(40, 10, 0, 0.036),
-    6px 6px 30px -10px rgba(40, 10, 0, 0.05);
-
-  --box-shadow-md:
-    1px 0.9px 2.3px -3px rgba(30, 10, 10, 0.04),
-    2.4px 2.2px 5.5px -3px rgba(30, 10, 10, 0.05),
-    4.5px 4.1px 10.4px -3px rgba(30, 10, 10, 0.06),
-    8px 7.4px 18.5px -3px rgba(30, 10, 10, 0.07),
-    15px 13.8px 34.7px -3px rgba(30, 10, 10, 0.08),
-    36px 33px 83px -3px rgba(30, 10, 10, 0.2);
-
-  --box-shadow-lg:
-    0.2px 0.4px 0.8px -10px rgba(0, 0, 0, 0.03),
-    0.4px 0.9px 2px -10px rgba(0, 0, 0, 0.03),
-    0.8px 1.8px 3.8px -10px rgba(0, 0, 0, 0.038),
-    1.3px 3.1px 6.7px -10px rgba(0, 0, 0, 0.045),
-    2.5px 5.8px 12.5px -10px rgba(0, 0, 0, 0.06),
-    6px 14px 30px -10px rgba(0, 0, 0, 0.08);
-
 
   /* Spacing */
   --space-3xs: 0.25rem;
@@ -155,8 +120,6 @@
   --space-xl: 3rem;
   --space-xxl: 4rem;
 
-
-
   /* Typographic scale (fluid via clamp) */
 
   /* Major Third ratio (1.25) */
@@ -167,37 +130,18 @@
   --fs-lg: clamp(2.441rem, 3.2vw, 2.8rem);
   --fs-xl: clamp(3.052rem, 4vw, 3.5rem);
 
-  /* Perfect Fourth ratio (1.333) */
-  /*
-  --fs-xs: clamp(0.75rem, 0.9vw, 0.85rem);
-  --fs-sm: clamp(1rem, 1.1vw, 1.05rem);
-  --fs-base: clamp(1.333rem, 1.5vw, 1.4rem);
-  --fs-md: clamp(1.777rem, 2vw, 1.875rem);
-  --fs-lg: clamp(2.369rem, 3.2vw, 2.8rem);
-  --fs-xl: clamp(3.157rem, 4vw, 3.5rem); */
-
-
   --measure-min: 40ch;
   --measure-preferred: 64ch;
   --measure-max: 72ch;
 
   /* Colors */
   --color-white: #E1E1E1;
-  /*--color-black: #100F0F; */
   --color-black: #252F38;
   --color-gray-950: #1C1B1A;
-  --color-gray-900: #282726;
-  --color-gray-850: #343331;
-  --color-gray-800: #403E3C;
   --color-gray-700: #575653;
   --color-gray-600: #6F6E69;
-  --color-gray-500: #878580;
   --color-gray-400: #9F9D96;
   --color-gray-300: #B7B5AC;
-  --color-gray-200: #CECDC3;
-  --color-gray-150: #DAD8CE;
-  --color-gray-100: #E6E4D9;
-  --color-gray-50: #F2F0E5;
 
   --color-yellow: #AD8301;
   /* Accent for lines and focus rings */
@@ -214,9 +158,7 @@
   --arrow-w: 0.4375rem;
   --arrow-h: 0.6875rem;
   --arrow-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 11' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M1 .75 5.75 5.5 1 10.25'/%3E%3C/svg%3E");
-  --color-magenta: #A02F6F;
   --color-red: #AF3029;
-  --color-sea-blue: #205EA6;
 
   /* Light theme */
   --color-bg: var(--color-white);
@@ -225,7 +167,6 @@
   --color-subtle: var(--color-gray-300);
   /* Between the subtle colour and the background: for lines that sit behind markers */
   --color-subtle-soft: color-mix(in srgb, var(--color-subtle) 55%, var(--color-bg));
-  --svg-icon-filter: none;
 
   /* Page and band colours for the glyph canvases and .band sections. Set here, so
      they keep the page values inside a band. */
@@ -244,7 +185,6 @@
     --color-muted: var(--color-gray-300);
     --color-orange-text: var(--color-orange-bright);
     --color-subtle: var(--color-gray-600);
-    --svg-icon-filter: invert(1) hue-rotate(180deg);
     --band-bg: var(--color-gray-950);
   }
 }
@@ -259,7 +199,6 @@
   /* gray-400 keeps small labels and field borders readable on both band colours */
   --color-subtle: var(--color-gray-400);
   --color-subtle-soft: color-mix(in srgb, var(--color-gray-600) 55%, var(--band-bg));
-  --svg-icon-filter: invert(1) hue-rotate(180deg);
   /* Browser-drawn parts (caret, autofill, scrollbars) follow the dark band */
   color-scheme: dark;
 }
@@ -277,14 +216,12 @@ body:has(.band-end) .footer {
   --press-bg: var(--color-orange-bright-dark);
 }
 
-
 /* utility: constrain content for readability */
 .prose {
   max-width: clamp(var(--measure-min), var(--measure-preferred), var(--measure-max));
   margin-left: 0;
   margin-right: auto;
 }
-
 
 /* Films in blog posts, served from public/videos */
 .prose figure {
@@ -302,7 +239,6 @@ body:has(.band-end) .footer {
   font-size: var(--fs-sm);
   color: var(--color-muted);
 }
-
 
 /* CSS Reset */
 /* Box sizing rules */
@@ -439,7 +375,6 @@ h1 {
   max-width: 1100px;
 }
 
-
 h2 {
   font-family: var(--font-sans);
   font-weight: 400;
@@ -496,8 +431,6 @@ a:focus-visible {
   outline-offset: 4px;
 }
 
-
-
 /* Utility: link without underline  */
 .link-unstyled,
 .link-unstyled:link,
@@ -534,15 +467,6 @@ picture {
   margin-bottom: 0;
 }
 
-.text-md {
-  font-family: var(--font-body);
-  font-size: var(--fs-md);
-  line-height: var(--leading-base);
-  max-width: var(--measure-preferred);
-  color: var(--color-fg);
-  margin-bottom: 0;
-}
-
 .text-sm {
   font-family: var(--font-body);
   font-size: var(--fs-sm);
@@ -556,23 +480,6 @@ picture {
   }
 }
 
-
-@media (max-width: 768px) {
-  .hero-secondary {
-    display: none;
-  }
-}
-
-.heading-sub {
-  font-family: var(--font-sans);
-  font-size: var(--fs-xs);
-  font-weight: 500;
-  color: var(--color-muted);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  margin-bottom: var(--space-xs);
-}
-
 .heading-sub-lg {
   font-family: var(--font-sans);
   font-size: var(--fs-base);
@@ -584,9 +491,6 @@ picture {
 /* BUTTON */
 :root {
   --shadow: 0 6px 18px rgba(24, 24, 24, 0.06);
-  --shadow-hover: 0 10px 28px rgba(24, 24, 24, 0.06);
-  --transition-speed: 180ms;
-  --scale-hover: 1.04;
 }
 
 /*
@@ -759,7 +663,6 @@ picture {
   }
 }
 
-
 blockquote {
   margin: var(--space-xl) 0;
   padding-left: var(--space-m);
@@ -813,65 +716,7 @@ mux-player {
   --rendition-menu-button: none;
 }
 
-.grid-columns-2 {
-  grid-column-gap: 0rem;
-  grid-row-gap: 5rem;
-  grid-template-rows: auto;
-  grid-template-columns: 1fr 2fr;
-  grid-auto-columns: 1fr;
-  display: grid;
-  position: relative;
-}
-
-.grid-columns-2-reverse {
-  grid-column-gap: 4rem;
-  grid-row-gap: 5rem;
-  grid-template-rows: auto;
-  grid-template-columns: 1fr 1fr;
-  grid-auto-columns: 1fr;
-  display: grid;
-  position: relative;
-}
-
-
-
-
-@media (max-width: 768px) {
-  .grid-columns-2 {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
-    grid-row-gap: var(--space-s);
-  }
-
-  .grid-columns-2-reverse {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
-    grid-row-gap: var(--space-s);
-  }
-
-}
-
-
 /* 3) Lists */
-.list-styled {
-  margin: 0 0 0 var(--space-s);
-  padding: 0;
-}
-
-.list-styled li {
-  display: flex;
-  gap: 1.75rem;
-  align-items: flex-start;
-  margin-top: var(--space-m);
-  margin-bottom: var(--space-l);
-  list-style: none;
-}
-
-.list-styled li img {
-  flex: 0 0 28px;
-  margin-top: 0.25rem;
-  filter: var(--svg-icon-filter, none);
-}
 
 /* 4) Work cards */
 .portfolio-item {
@@ -879,26 +724,6 @@ mux-player {
   gap: var(--space-xs);
   flex-wrap: wrap;
   align-items: stretch;
-}
-
-.portfolio {
-  display: flex;
-  flex-flow: column;
-  gap: var(--space-xxl);
-}
-
-.portfolio-item .work-card.w-inline-block {
-  display: inline-block;
-  text-decoration: none;
-  color: inherit;
-  background: transparent;
-  width: calc(50% - (var(--space-m) / 2));
-  box-sizing: border-box;
-  vertical-align: top;
-}
-
-.card-w-inline-block:hover .work-card-subtitle {
-  color: var(--color-fg);
 }
 
 .figure-inline {
@@ -1012,20 +837,12 @@ mux-player {
   }
 }
 
-.portfolio-card-sub {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: var(--fs-base);
-  color: var(--color-muted);
-}
-
 /* hover */
 @media (hover: hover) {
   .portfolio-item:hover .portfolio-figure::after {
     opacity: 0;
   }
 }
-
 
 /* Timeline Styles */
 .timeline {
@@ -1105,8 +922,6 @@ mux-player {
   }
 }
 
-
-
 /* Responsive: one column on small screens */
 @media (max-width: 768px) {
   .portfolio-item {
@@ -1150,68 +965,7 @@ mux-player {
   }
 }
 
-.text-subtitle {
-  font-size: var(--fs-base);
-  font-family: var(--font-body);
-  font-weight: 400;
-  color: var(--color-muted);
-  line-height: 1.4;
-  margin-bottom: var(--space-xs);
-}
-
-@media (max-width: 640px) {
-  .text-subtitle {
-    font-size: var(--fs-xs);
-  }
-}
-
-
-
 /* 7) Secondary & typographic elements */
-.text-muted {
-  font-size: var(--fs-base);
-  font-family: var(--font-body);
-  font-weight: 400;
-  color: var(--color-muted);
-  line-height: 1.4;
-  margin-bottom: var(--space-xs);
-}
-
-.h2-link {
-  font-family: var(--font-body);
-  font-weight: 100;
-  color: var(--color-muted);
-  margin-top: var(--space-3xs);
-}
-
-.title-section {
-  font-size: var(--fs-xs);
-  font-weight: 500;
-  color: var(--color-subtle);
-  margin-bottom: var(--space-m);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.section-header {
-  display: flex;
-  flex-direction: column;
-  margin-top: var(--space-xl);
-}
-
-.title-page {
-  margin-top: 2rem;
-  margin-bottom: 0.2rem;
-  max-width: 1100px;
-}
-
-.metadata span,
-span.metadata {
-  font-size: var(--fs-smm);
-  font-family: var(--font-sans);
-  color: var(--color-muted);
-}
-
 
 .sr-only {
   clip: rect(0 0 0 0);
@@ -1295,20 +1049,6 @@ span.metadata {
     outline-color: var(--color-orange-bright);
   }
 }
-
-
-/* Lead for blogposts 
-.blogpost-content>p:first-of-type {
-  font-size: var(--fs-base);
-  line-height: var(--leading-snug);
-  font-weight: 400;
-  font-style: italic;
-  color: var(--color-muted);
-  max-width: 60ch;
-  margin-top: var(--space-xs);
-  margin-bottom: var(--space-m);
-}
-*/
 
 /* Glyph version of an image (data-ascii-image), shown until the image or its
    card is hovered, or on touch screens scrolled past the middle of the screen */
@@ -1546,7 +1286,6 @@ html.lenis.lenis-stopped {
     max-width: 56ch;
   }
 }
-
 
 /* _____________________ Image preview (lightbox) _____________________ */
 .prose img.zoomable {
