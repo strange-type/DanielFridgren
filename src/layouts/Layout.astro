@@ -9,13 +9,15 @@ export interface Props {
   desc?: string;
   type?: string;
   coverImage?: string;
+  /** Language of the page's content */
+  lang?: "en" | "sv";
 }
 
-const { title, desc, type, coverImage } = Astro.props;
+const { title, desc, type, coverImage, lang = "en" } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="robots" content="index, follow" />

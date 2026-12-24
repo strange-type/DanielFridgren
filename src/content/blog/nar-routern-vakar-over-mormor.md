@@ -5,6 +5,7 @@ description: >-
   det bättre omsorg eller optimerar vi bort mänsklig närvaro?
 pubDate: 2026-12-23
 draft: false
+lang: sv
 author: Daniel Fridgren
 tags:
   - vård

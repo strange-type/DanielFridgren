@@ -6,10 +6,17 @@ import { fileURLToPath } from 'url';
 import { parseStringPromise } from 'xml2js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const SITEMAP_PATH = path.join(__dirname, '../dist/sitemap-index.xml');
+const DIST_PATH = path.join(__dirname, '../dist');
+const SITEMAP_PATH = path.join(DIST_PATH, 'sitemap-index.xml');
 const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
 
 async function submitToIndexNow() {
+    // Netlify sets CONTEXT. Previews may hold pages that are not published yet.
+    if (process.env.CONTEXT && process.env.CONTEXT !== 'production') {
+        console.log('Not a production build. Skipping IndexNow submission.');
+        return;
+    }
+
     const indexNowKey = process.env.INDEXNOW_KEY;
 
     if (!indexNowKey) {
@@ -27,31 +34,15 @@ async function submitToIndexNow() {
         const sitemapContent = fs.readFileSync(SITEMAP_PATH, 'utf-8');
         const parsed = await parseStringPromise(sitemapContent);
 
-        // Extract URLs from sitemap
-        const urls = parsed.sitemapindex.sitemap
-            .map(sitemap => sitemap.loc[0])
-            .flatMap(sitemapUrl => {
-                // For each sitemap file, we'd need to parse it too
-                // For now, we'll submit the main sitemap URLs
-                return sitemapUrl;
-            });
-
-        // If using sitemap-index, get all sitemap files and extract URLs from them
+        // Read the sitemaps from this build. The published ones still belong to the
+        // previous deploy, so pages that are new in this build are missing there.
         const allUrls = [];
 
-        for (const sitemapUrl of urls) {
-            try {
-                const response = await fetch(sitemapUrl);
-                const sitemapXml = await response.text();
-                const sitemapData = await parseStringPromise(sitemapXml);
-
-                if (sitemapData.urlset?.url) {
-                    const pageUrls = sitemapData.urlset.url.map(item => item.loc[0]);
-                    allUrls.push(...pageUrls);
-                }
-            } catch (err) {
-                console.warn(`⚠️  Failed to parse sitemap: ${sitemapUrl}`, err.message);
-            }
+        for (const { loc } of parsed.sitemapindex.sitemap) {
+            const file = path.join(DIST_PATH, path.basename(new URL(loc[0]).pathname));
+            const sitemapData = await parseStringPromise(fs.readFileSync(file, 'utf-8'));
+            const pageUrls = (sitemapData.urlset?.url ?? []).map(item => item.loc[0]);
+            allUrls.push(...pageUrls);
         }
 
         if (allUrls.length === 0) {
