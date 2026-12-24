@@ -1241,62 +1241,6 @@ span.metadata {
   }
 }
 
-/* Input style */
-.form-label {
-  display: block;
-  margin-bottom: var(--space-2xs);
-  font-size: var(--fs-sm);
-  color: var(--color-fg);
-}
-
-.form-input {
-  flex: 1;
-  padding: calc(var(--space-2xs) + 1px) calc(var(--space-xs) + 1px);
-  background: transparent;
-  border: 1px solid var(--color-subtle);
-  border-radius: 0;
-  color: var(--color-fg);
-  font-size: var(--fs-sm);
-  outline: none;
-  transition: border-color 200ms ease, background-color 200ms ease;
-}
-
-/* Autofill paints its own pale fill and dark text; keep the field's colours */
-.form-input:-webkit-autofill {
-  -webkit-text-fill-color: var(--color-fg);
-  caret-color: var(--color-fg);
-  box-shadow: 0 0 0 100px var(--color-bg) inset;
-}
-
-.form-input::placeholder {
-  color: var(--color-subtle);
-  opacity: 1;
-}
-
-.form-input:hover {
-  border-color: var(--color-muted);
-  background-color: rgba(0, 0, 0, 0.01);
-}
-
-.form-input:focus {
-  border-color: var(--color-orange);
-  outline: 1px solid var(--color-orange);
-  outline-offset: 0px;
-}
-
-@media (prefers-color-scheme: dark) {
-  .form-input {
-    background: rgba(0, 0, 0, 0.25);
-    color: var(--color-fg);
-  }
-
-  .form-input:focus {
-    border-color: var(--color-orange-bright);
-    outline-color: var(--color-orange-bright);
-  }
-}
-
-
 /* Lead for blogposts 
 .blogpost-content>p:first-of-type {
   font-size: var(--fs-base);

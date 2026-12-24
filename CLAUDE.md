@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a personal website built with Astro, TypeScript, and MDX. The site features a blog, work/case studies portfolio, and contact functionality. It's deployed on Netlify with serverless functions.
+This is a personal website built with Astro, TypeScript, and MDX. The site features a blog and a work/case studies portfolio. It's a static site deployed on Netlify.
 
 **Tech Stack**: Astro 7, TypeScript (strict mode), MDX
 **Package Manager**: pnpm 10.28.1+
@@ -47,7 +47,6 @@ Both collections use MDX format and have frontmatter validation via Zod schemas.
 - `src/pages/`: Routes and pages (.astro files)
   - `index.astro`: Homepage
   - `about.astro`: About page
-  - `contact.astro`: Contact form page
   - `colophon.astro`: Site details/credits
   - `blog/[slug].astro`: Dynamic blog post pages
   - `blog/index.astro`: Blog listing
@@ -63,16 +62,9 @@ Core layout files in `src/layouts/`:
 - `BlogPost.astro`: Blog post layout with frontmatter display
 - `CaseLayout.astro`: Case study/work layout
 
-### Serverless Functions
+### Contact
 
-Netlify functions in `netlify/functions/`:
-
-1. **contact.js**: Contact form handler
-   - Uses Resend for email delivery
-   - Implements rate limiting (3 submissions per minute per IP)
-   - Anti-spam: Cloudflare Turnstile (verified server side), honeypot field + minimum form fill time (3 seconds, required)
-   - Validates name (2 to 100 chars), email format, message (10 to 5000 chars); user input is HTML-escaped in the email
-   - Environment variables: `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, `CONTACT_EMAIL`, `TURNSTILE_SECRET_KEY` (server) and `PUBLIC_TURNSTILE_SITE_KEY` (build time, public). Without the secret the captcha check is skipped with a warning; without the site key the widget is not rendered
+There is no contact page or form. `ContactSection.astro` closes the homepage, About and other pages with the email address, and `/contact/` redirects to `/about/#contact` in `netlify.toml`.
 
 ### Editing content
 
@@ -89,7 +81,6 @@ Configured in `astro.config.mjs`:
 ### Key Dependencies
 
 - **Video**: `@mux/mux-player` for video playback. Film cards (`FilmCard.astro`, on the homepage and in case studies) loop with the much smaller `@mux/mux-background-video` and load `@mux/mux-player` only when they are opened with sound
-- **Email**: Resend's HTTP API (plain `fetch`, no SDK dependency) for transactional emails
 - **Animations**: `gsap@^3.13.0` (local npm package, not CDN) for animations with ScrollTrigger plugin, `lottie-web` + `astro-integration-lottie` for Lottie animations
 - **SEO**: SEO component at `src/components/seo.astro`
 
@@ -103,7 +94,6 @@ Configured in `astro.config.mjs`:
 - **Deployment**: Netlify (configured via `netlify.toml`)
 - **Build command**: `pnpm build` (includes IndexNow submission)
 - **Redirects**: All www → non-www, all http → https (configured in netlify.toml)
-- **Functions**: Uses esbuild bundler for Netlify functions
 
 ### IndexNow Integration
 

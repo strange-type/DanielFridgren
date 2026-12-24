@@ -1,6 +1,6 @@
 # Personal Site
 
-My personal website built with Astro, featuring a blog, case studies portfolio, and serverless contact functionality.
+My personal website built with Astro, featuring a blog and a case studies portfolio.
 
 **Live Site:** [fridgren.se](https://fridgren.se)
 
@@ -12,14 +12,12 @@ My personal website built with Astro, featuring a blog, case studies portfolio, 
 - **Custom CSS** - Design tokens and CSS custom properties (no Tailwind)
 - **GSAP 3.13** - Scroll animations with ScrollTrigger
 - **Mux** - Video playback
-- **SendGrid** - Transactional emails via Netlify functions
-- **Netlify** - Deployment with serverless functions
+- **Netlify** - Deployment
 
 ## Features
 
 - 📝 **MDX Blog** with draft support and RSS feed
 - 💼 **Case Studies** with video support via Mux
-- 📧 **Contact Form** with rate limiting and spam protection
 - 🌙 **Dark Mode** via `prefers-color-scheme`
 - ✨ **Scroll Animations** using GSAP
 - 🔍 **SEO Optimized** with IndexNow integration
@@ -55,7 +53,6 @@ The build command runs `astro build` followed by `scripts/submit-indexnow.js` wh
 
 ```
 scripts/              # Build scripts (IndexNow submission)
-netlify/functions/    # Serverless functions (contact)
 src/
   components/         # Reusable UI components (.astro)
   content/
@@ -73,16 +70,12 @@ public/               # Static assets (fonts, images)
 
 Required for full functionality:
 
-- `RESEND_API_KEY` - Resend API key for contact form
-- `CONTACT_FROM_EMAIL` - Verified sender email
-- `CONTACT_EMAIL` - Recipient email for contact form
 - `INDEXNOW_KEY` - Key for IndexNow API (optional)
 
 ## Deployment
 
 Deployed on **Netlify** with:
 - Automatic builds on push
-- Serverless functions for contact
 - Redirects: www → non-www, http → https
 - Build command: `pnpm build`
 
