@@ -5,6 +5,7 @@ description: >-
   Creative Cloud på några veckor?
 pubDate: 2026-10-15
 draft: false
+lang: sv
 author: Daniel Fridgren
 tags:
   - AI

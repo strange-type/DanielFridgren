@@ -5,6 +5,7 @@ description: >-
   vad händer med helheten under tiden?
 pubDate: 2026-10-10
 draft: false
+lang: sv
 author: Daniel Fridgren
 tags:
   - systemtänkande

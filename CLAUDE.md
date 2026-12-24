@@ -33,7 +33,7 @@ Note: `pnpm build` runs three steps: (1) `scripts/optimize-images.mjs`, (2) `ast
 The site uses Astro's content collections system defined in `src/content/config.ts`:
 
 - **blog** collection: Blog posts in `src/content/blog/`
-  - Schema includes: title, description, shareDescription (optional, shorter text for search results and link previews), pubDate, tags, draft, author, readingTime, heroImage, heroImageCaption
+  - Schema includes: title, description, shareDescription (optional, shorter text for search results and link previews), pubDate, tags, draft, author, readingTime, heroImage, heroImageCaption, lang (`sv` for posts in Swedish, default `en`)
   - Draft posts are supported via `draft: true` frontmatter
 
 - **work** collection: Portfolio/case studies in `src/content/work/`
@@ -108,7 +108,7 @@ Configured in `astro.config.mjs`:
 ### IndexNow Integration
 
 Post-build script `scripts/submit-indexnow.js`:
-- Reads generated sitemap from `dist/sitemap-index.xml`
+- Reads the sitemaps generated in `dist/`, and skips Netlify previews (`CONTEXT` other than `production`)
 - Parses all sitemap URLs and extracts page URLs
 - Submits URLs to IndexNow API for fast search engine indexing
 - Requires `INDEXNOW_KEY` environment variable
