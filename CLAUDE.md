@@ -30,10 +30,10 @@ Note: `pnpm build` runs three steps: (1) `scripts/optimize-images.mjs`, (2) `ast
 
 ### Content Collections
 
-The site uses Astro's content collections system defined in `src/content/config.ts`:
+The site uses Astro's content collections system defined in `src/content.config.ts`:
 
 - **blog** collection: Blog posts in `src/content/blog/`
-  - Schema includes: title, description, shareDescription (optional, shorter text for search results and link previews), pubDate, tags, draft, author, readingTime, heroImage, heroImageCaption
+  - Schema includes: title, description, shareDescription (optional, shorter text for search results and link previews), pubDate, tags, draft, author, readingTime, heroImage, heroImageCaption, lang (`sv` for posts in Swedish, default `en`)
   - Draft posts are supported via `draft: true` frontmatter
 
 - **work** collection: Portfolio/case studies in `src/content/work/`
@@ -75,13 +75,12 @@ Blog posts and case studies are plain files in `src/content/`. `main` is protect
 Configured in `astro.config.mjs`:
 - `@astrojs/sitemap`: Automatic sitemap generation (used by IndexNow script)
 - `astro-robots`: robots.txt generation
-- `astro-llms-generate`: LLM-powered content generation
-- `astro-icon`: Icon system using Iconify (@iconify-json/heroicons, @iconify-json/mdi)
+- `astro-icon`: Icon system using Iconify (@iconify-json/mdi)
 
 ### Key Dependencies
 
 - **Video**: `@mux/mux-player` for video playback. Film cards (`FilmCard.astro`, on the homepage and in case studies) loop with the much smaller `@mux/mux-background-video` and load `@mux/mux-player` only when they are opened with sound
-- **Animations**: `gsap@^3.13.0` (local npm package, not CDN) for animations with ScrollTrigger plugin, `lottie-web` + `astro-integration-lottie` for Lottie animations
+- **Animations**: `gsap@^3.13.0` (local npm package, not CDN) for animations with ScrollTrigger plugin
 - **SEO**: SEO component at `src/components/seo.astro`
 
 ### TypeScript Configuration
@@ -98,7 +97,7 @@ Configured in `astro.config.mjs`:
 ### IndexNow Integration
 
 Post-build script `scripts/submit-indexnow.js`:
-- Reads generated sitemap from `dist/sitemap-index.xml`
+- Reads the sitemaps generated in `dist/`, and skips Netlify previews (`CONTEXT` other than `production`)
 - Parses all sitemap URLs and extracts page URLs
 - Submits URLs to IndexNow API for fast search engine indexing
 - Requires `INDEXNOW_KEY` environment variable
@@ -115,7 +114,7 @@ The site uses **custom CSS with design tokens** (CSS custom properties), not Tai
   - Utility classes (`.prose`, `.text`, `.button`, etc.)
   - Component styles (some component-specific styles exist here but should ideally be scoped)
 - **Component-scoped styles**: Individual `.astro` files can include `<style>` blocks for component-specific CSS
-- **Spacing system**: T-shirt sizing convention (`--space-3xs` through `--space-xxl`, plus `--space-80/96/128/160` for larger values). Note: Previously had duplicate numeric tokens (`--space-4` through `--space-64`) which have been consolidated.
+- **Spacing system**: T-shirt sizing convention (`--space-3xs` through `--space-xxl`, plus `--space-128` for larger gaps). Note: Previously had duplicate numeric tokens (`--space-4` through `--space-64`) which have been consolidated.
 - **Font weights**: only 400 (regular), 500 (medium) and 400 italic are loaded. Requests for 300 or 200 fall back to 400 because there is no Light file, and 600+ would be faux bold, which `font-synthesis: none` on `body` prevents. Minimal italic usage across the site.
 - **Font files**: TT Norms Pro Compact (Regular, Medium, Italic) for body text, licensed. Instrument Serif (Regular, Italic, SIL OFL, licence in `public/fonts/InstrumentSerif/OFL.txt`) for h1, `.display` and `.title-display` via `--font-heading`. Instrument Serif has a single weight (400); do not set other weights on headings.
 - **Dark mode**: Automatic via `prefers-color-scheme` media query
@@ -144,4 +143,4 @@ The site uses **custom CSS with design tokens** (CSS custom properties), not Tai
 1. **Content authoring**: All blog posts and case studies use MDX format with validated frontmatter schemas
 2. **Dynamic routes**: Use `[slug].astro` pattern for blog and work pages
 3. **SEO**: Use the `src/components/seo.astro` component consistently across pages
-4. **Icons**: Use astro-icon with Iconify icon sets (heroicons and mdi available)
+4. **Icons**: Use astro-icon with the Iconify set mdi

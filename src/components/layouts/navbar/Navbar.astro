@@ -12,11 +12,6 @@ import { Icon } from "astro-icon/components";
       <span class="sr-only">Home</span>
       <Logo />
     </a>
-
-    <!-- Brand Text 
-    <div class="brand-text">
-      <a href="/" aria-label="home">Fridgren</a>
-    </div> -->
   </div>
 
   <div class="nav-right">
@@ -142,24 +137,6 @@ import { Icon } from "astro-icon/components";
     transform-origin: center;
   }
 
-  .brand-text {
-    font-size: var(--fs-xs);
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  @media (prefers-color-scheme: light) {
-    .brand-text {
-      font-weight: 400;
-    }
-  }
-
-  .brand-text a {
-    text-decoration: none;
-    color: inherit;
-  }
-
   .navbar,
   .navbar * {
     color: var(--color-bg);
@@ -178,8 +155,6 @@ import { Icon } from "astro-icon/components";
     border: none;
     cursor: pointer;
     padding: var(--space-xs);
-    color: var(--color-text);
-    font-size: var(--fs-l);
     position: relative;
     -webkit-tap-highlight-color: transparent;
     tap-highlight-color: transparent;
@@ -206,10 +181,6 @@ import { Icon } from "astro-icon/components";
   @media screen and (max-width: 576px) {
     .navbar {
       padding: var(--space-xs) calc(var(--space-2xs) * 0.1) 0 var(--space-s);
-    }
-
-    .brand-text {
-      display: none;
     }
 
     .logo-link {

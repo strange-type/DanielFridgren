@@ -28,6 +28,8 @@ const blogCollection = defineCollection({
         readingTime: z.number().optional(),
         heroImage: z.string().optional(),
         heroImageCaption: z.string().optional(),
+        /** Language the post is written in. */
+        lang: z.enum(['en', 'sv']).default('en'),
     }),
 });
 

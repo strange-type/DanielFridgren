@@ -6,11 +6,11 @@ My personal website built with Astro, featuring a blog and a case studies portfo
 
 ## Tech Stack
 
-- **Astro 5.16+** - Static site generator with content collections
+- **Astro 7** - Static site generator with content collections
 - **TypeScript** - Strict mode enabled
 - **MDX** - Content with frontmatter validation (Zod schemas)
 - **Custom CSS** - Design tokens and CSS custom properties (no Tailwind)
-- **GSAP 3.13** - Scroll animations with ScrollTrigger
+- **GSAP 3** - Scroll animations with ScrollTrigger
 - **Mux** - Video playback
 - **Netlify** - Deployment
 
@@ -58,7 +58,7 @@ src/
   content/
     blog/             # Blog posts (MDX with frontmatter)
     work/             # Case studies (MDX with frontmatter)
-    config.ts         # Content collection schemas (Zod)
+  content.config.ts   # Content collection schemas (Zod)
   layouts/            # Page layouts (Layout, BlogPost, CaseLayout)
   pages/              # Routes and pages (.astro)
   scripts/            # Client-side scripts (GSAP animations)

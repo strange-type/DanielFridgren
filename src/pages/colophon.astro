@@ -1,14 +1,18 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import Seo from "../components/seo.astro";
 import PageWrapper from "../components/layouts/PageWrapper.astro";
 import Spacer from "../components/Spacer.astro";
 import ContactSection from "../components/layouts/ContactSection.astro";
 ---
 
-<Layout
-    title="About this site"
-    desc="A brief description of the site, its purpose, and the technologies used to build it."
->
+<Layout>
+    <Seo
+        slot="head"
+        title="About this site"
+        description="How fridgren.se is designed and built, from typography and design tokens to hosting."
+        pathname={Astro.url.pathname}
+    />
     <PageWrapper>
         <Spacer size="2xl" />
         <main>
@@ -23,8 +27,11 @@ import ContactSection from "../components/layouts/ContactSection.astro";
                         tools, including AI-assisted code completion for
                         refactoring and optimization. I
                         chose a code-first workflow to retain full control over structure
-                        and presentation. The codebase is kept in a private
-                        repository, and content and design are copyrighted.
+                        and presentation. The codebase is <a
+                            href="https://github.com/strange-type/DanielFridgren"
+                            target="_blank"
+                            rel="noopener noreferrer">public on GitHub</a
+                        >, while content and design are copyrighted.
                         <Spacer size="xs" />
                         The backbone is <a
                             href="https://astro.build"
