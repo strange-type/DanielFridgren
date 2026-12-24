@@ -174,10 +174,6 @@ const { title, desc, type, coverImage, lang = "en" } = Astro.props;
     ignoreMobileResize: true,
   });
 
-  // Signal that GSAP is ready
-  window.gsapReady = true;
-  window.dispatchEvent(new Event("gsap-ready"));
-
   function initAllAnimations() {
     initFadeUpAnimations();
     initScrollReveal();

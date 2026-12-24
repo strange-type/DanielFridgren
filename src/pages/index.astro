@@ -12,30 +12,8 @@ import FilmCard from "../components/FilmCard.astro";
 import { getCollection } from "astro:content";
 import { formatDate } from "../utils/date";
 import { responsiveImage } from "../utils/images";
-import fs from "fs";
 
-// gather SVG logos from public/images/logos at build time
-type LogoEntry = { name: string; svg: string };
-let logoSvgs: LogoEntry[] = [];
-try {
-	const logosDir = new URL("../../public/images/logos/", import.meta.url);
-	const items = fs.readdirSync(logosDir, { withFileTypes: true });
-	logoSvgs = items
-		.filter((d) => d.isFile() && d.name.toLowerCase().endsWith(".svg"))
-		.map((d) => {
-			const fileUrl = new URL(d.name, logosDir);
-			const svg = fs.readFileSync(fileUrl, "utf8");
-			return { name: d.name, svg };
-		});
-} catch (err) {
-	logoSvgs = [];
-}
-
-const logosHtml = logoSvgs
-	.map((l) => `<div class="logo-item fadeup-st">${l.svg}</div>`)
-	.join("");
-
-//gathering work items for work section
+// Gather work items for work section
 const allWorkItems = await getCollection("work");
 const posts = allWorkItems
 	.map((item) => ({
@@ -265,99 +243,4 @@ const featuredPosts = allBlogPosts.slice(0, 2);
 	}
 
 	/* Logo grid for Employers & Clients */
-	.logo-grid {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 3rem;
-		align-items: center;
-		justify-items: left;
-	}
-
-	.logo-item img,
-	.logo-item svg {
-		max-width: 160px;
-		width: 100%;
-		height: auto;
-		display: block;
-		object-fit: contain;
-	}
-
-	@media (max-width: 640px) {
-		.logo-grid {
-			grid-template-columns: repeat(2, 1fr);
-			gap: 2.5rem;
-		}
-		.logo-item img,
-		.logo-item svg {
-			max-width: 120px;
-		}
-	}
-
-	.portfolio-card-stacked {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-m);
-	}
-
-	.portfolio-card-stacked:hover {
-		color: var(--color-muted);
-	}
-
-	.portfolio-card-stacked .portfolio-figure {
-		margin: 0;
-		overflow: hidden;
-		border-radius: var(--border-radius-base);
-	}
-
-	.portfolio-card-stacked .portfolio-figure img {
-		width: 100%;
-		height: auto;
-		display: block;
-		transition:
-			transform 240ms ease,
-			opacity 240ms ease;
-	}
-
-	.portfolio-card-stacked:hover .portfolio-figure img {
-		transform: scale(1.02);
-		opacity: 0.95;
-	}
-
-	.portfolio-card-description {
-		font-family: var(--font-body);
-		font-size: var(--fs-md);
-		line-height: var(--leading-base);
-		color: var(--color-muted);
-		max-width: 60ch;
-		margin: 0;
-	}
-
-	@media (max-width: 768px) {
-		.portfolio-card-description {
-			font-size: var(--fs-base);
-		}
-	}
 </style>
-
-<script>
-	import { initMuxPlayerFallback } from "../scripts/mux-player-fallback";
-	// import { initServiceHighlight } from "../scripts/service-highlight";
-
-	// Run on initial load
-	initMuxPlayerFallback(
-		"baxter-player",
-		"/images/baxter.png",
-		"Baxter dialysis user interface",
-	);
-	// initServiceHighlight();
-
-	// Run on every page navigation
-	document.addEventListener("astro:page-load", () => {
-		initMuxPlayerFallback(
-			"baxter-player",
-			"/images/baxter.png",
-			"Baxter dialysis user interface",
-		);
-		// initServiceHighlight();
-	});
-</script>
