@@ -1,3 +1,5 @@
+import { setMobileMenu } from "./mobile-menu";
+
 /**
  * Initialize navbar behavior: mobile menu toggle and shy navbar on scroll
  */
@@ -46,21 +48,8 @@ export function initNavbar() {
     }
 
     // Mobile menu toggle
-    menuToggleHandler = () => {
-        mobileMenu?.classList.toggle("open");
-        menuToggle?.classList.toggle("open");
-        const isOpen = mobileMenu?.classList.contains("open");
-
-        if (isOpen) {
-            const scrollbarWidth =
-                window.innerWidth - document.documentElement.clientWidth;
-            document.body.style.overflow = "hidden";
-            document.body.style.paddingRight = `${scrollbarWidth}px`;
-        } else {
-            document.body.style.overflow = "auto";
-            document.body.style.paddingRight = "0";
-        }
-    };
+    menuToggleHandler = () =>
+        setMobileMenu(!mobileMenu?.classList.contains("open"));
 
     menuToggle?.addEventListener("click", menuToggleHandler);
 

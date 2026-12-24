@@ -5,7 +5,7 @@ import PageWrapper from "../components/layouts/PageWrapper.astro";
 import Spacer from "../components/Spacer.astro";
 import LinkRows from "../components/layouts/LinkRows.astro";
 import HeroSphere from "../components/ascii/HeroSphere.astro";
-import { getCollection } from "astro:content";
+import { getCases, getPosts } from "../utils/content";
 import { responsiveImage } from "../utils/images";
 
 /** Thumbnail props for a hero image path, if it has one. */
@@ -15,17 +15,10 @@ const thumb = (src?: string) =>
 /** Essay shown as the writing teaser; falls back to the latest post if it is removed. */
 const FEATURED_POST = "the-fallacy-of-scalability";
 
-const posts = (await getCollection("blog"))
-  .filter((post) => import.meta.env.DEV || !post.data.draft)
-  .sort(
-    (a, b) =>
-      new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime(),
-  );
+const posts = await getPosts();
 const post = posts.find((p) => p.id === FEATURED_POST) ?? posts[0];
 
-const [work] = (await getCollection("work")).sort(
-  (a, b) => (Date.parse(b.data.date || "") || 0) - (Date.parse(a.data.date || "") || 0),
-);
+const [work] = await getCases();
 
 const rows = [
   post && {

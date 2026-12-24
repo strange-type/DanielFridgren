@@ -1,17 +1,22 @@
 /**
- * Close mobile menu when clicking on a link
+ * Opens or closes the mobile menu and locks page scroll while it is open.
+ * @param open Whether the menu should be open
  */
-export function initMobileMenuLinks() {
-    const mobileMenu = document.getElementById("mobile-menu");
-    const menuToggle = document.getElementById("menu-toggle");
-    const links = mobileMenu?.querySelectorAll("a");
+export function setMobileMenu(open: boolean): void {
+  // Measured before the lock, which removes the scrollbar
+  const scrollbarWidth =
+    window.innerWidth - document.documentElement.clientWidth;
+  document.getElementById("mobile-menu")?.classList.toggle("open", open);
+  document.getElementById("menu-toggle")?.classList.toggle("open", open);
+  document.body.style.overflow = open ? "hidden" : "auto";
+  document.body.style.paddingRight = open ? `${scrollbarWidth}px` : "0";
+}
 
-    links?.forEach((link) => {
-        link.addEventListener("click", () => {
-            mobileMenu?.classList.remove("open");
-            menuToggle?.classList.remove("open");
-            document.body.style.overflow = "auto";
-            document.body.style.paddingRight = "0";
-        });
-    });
+/**
+ * Closes the mobile menu when one of its links is clicked.
+ */
+export function initMobileMenuLinks(): void {
+  document.querySelectorAll("#mobile-menu a").forEach((link) => {
+    link.addEventListener("click", () => setMobileMenu(false));
+  });
 }

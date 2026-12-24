@@ -155,7 +155,7 @@ const { title, desc, type, coverImage, lang = "en" } = Astro.props;
   import { initScrollReveal } from "../scripts/scroll-reveal";
   import { initSmoothScroll } from "../scripts/smooth-scroll";
   import { initNavScrim } from "../scripts/nav-scrim";
-  import { initMobileMenuLinks } from "../scripts/mobile-menu";
+  import { initMobileMenuLinks, setMobileMenu } from "../scripts/mobile-menu";
   import { initLightbox } from "../scripts/lightbox";
   import { initAsciiField, stopAsciiField } from "../scripts/ascii-field";
   import { initAsciiImages } from "../scripts/ascii-image";
@@ -187,16 +187,6 @@ const { title, desc, type, coverImage, lang = "en" } = Astro.props;
     initAsciiImages();
   }
 
-  function closeMobileMenu() {
-    const mobileMenu = document.getElementById("mobile-menu");
-    const menuToggle = document.getElementById("menu-toggle");
-
-    mobileMenu?.classList.remove("open");
-    menuToggle?.classList.remove("open");
-    document.body.style.overflow = "auto";
-    document.body.style.paddingRight = "0";
-  }
-
   // Initialize immediately
   initAllAnimations();
 
@@ -211,7 +201,7 @@ const { title, desc, type, coverImage, lang = "en" } = Astro.props;
       firstPageLoad = false;
       return;
     }
-    closeMobileMenu();
+    setMobileMenu(false);
     initAllAnimations();
   });
 </script>

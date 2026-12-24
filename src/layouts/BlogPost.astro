@@ -23,6 +23,12 @@ export const remarkPlugins = [
 ];
 
 const { frontmatter, prev, next } = Astro.props;
+const hasHero = Boolean(frontmatter.heroImage);
+const date = new Date(frontmatter.pubDate).toLocaleDateString("sv-SE", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
 ---
 
 <Layout lang={frontmatter.lang}>
@@ -59,115 +65,47 @@ const { frontmatter, prev, next } = Astro.props;
       )
     }
 
-    {!frontmatter.heroImage && <Spacer size="2xl" />}
+    {!hasHero && <Spacer size="2xl" />}
 
-    {
-      !frontmatter.heroImage && (
-        <div class="grid-blog">
-          <aside class="blog-side">
-            <div class="post-date">
-              {new Date(frontmatter.pubDate).toLocaleDateString("sv-SE", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })}
-            </div>
-          </aside>
+    <div class="grid-blog">
+      <aside class="blog-side">
+        <div class="post-date">{date}</div>
+      </aside>
 
-          <article class="blog-main">
-            <header class="blogpost-header">
-              <h1 data-split>{frontmatter.title}</h1>
-              <p class="blogpost-meta">
-                {frontmatter.readingTime ?? "—"} min read
-                <span class="meta-date-mobile">
-                  •{" "}
-                  {new Date(frontmatter.pubDate).toLocaleDateString("sv-SE", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })}
-                </span>
-              </p>
-            </header>
+      <article>
+        {!hasHero && <h1 data-split>{frontmatter.title}</h1>}
+        <p class:list={["blogpost-meta", { "fadeup-st": hasHero }]}>
+          {frontmatter.readingTime ?? "—"} min read
+          <span class="meta-date-mobile">• {date}</span>
+        </p>
 
-            <section class="blogpost-content prose">
-              <slot />
-            </section>
+        <section class:list={["prose", { "fadeup-st": hasHero }]}>
+          <slot />
+        </section>
 
-            <Spacer size="large" />
-            <nav class="post-nav fadeup-st" aria-label="Post navigation">
-              <div class="post-nav-alt-inline">
-                {prev && (
-                  <a class="inline prev" href={prev.url} rel="prev">
-                    <span class="nav-label">← Previous post</span>
-                    <span class="nav-title">{prev.title}</span>
-                  </a>
-                )}
-
-                {next && (
-                  <a class="inline next" href={next.url} rel="next">
-                    <span class="nav-label">Next post →</span>
-                    <span class="nav-title">{next.title}</span>
-                  </a>
-                )}
-              </div>
-            </nav>
-          </article>
-        </div>
-      )
-    }
-
-    {
-      frontmatter.heroImage && (
-        <div class="grid-blog">
-          <aside class="blog-side">
-            <div class="post-date">
-              {new Date(frontmatter.pubDate).toLocaleDateString("sv-SE", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })}
-            </div>
-          </aside>
-
-          <article>
-            <p class="blogpost-meta fadeup-st">
-              {frontmatter.readingTime ?? "—"} min read
-              <span class="meta-date-mobile">
-                •{" "}
-                {new Date(frontmatter.pubDate).toLocaleDateString("sv-SE", {
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric",
-                })}
-              </span>
-            </p>
-
-            <section class="prose fadeup-st">
-              <slot />
-            </section>
-            <Spacer size="large" />
-            <nav class="fadeup-st" aria-label="Post navigation">
-              <div class="post-nav-alt-inline">
-                {prev && (
-                  <a class="inline prev" href={prev.url} rel="prev">
-                    <span class="nav-label">← Previous post</span>
-                    <span class="nav-title">{prev.title}</span>
-                  </a>
-                )}
-
-                {next && (
-                  <a class="inline next" href={next.url} rel="next">
-                    <span class="nav-label">Next post →</span>
-                    <span class="nav-title">{next.title}</span>
-                  </a>
-                )}
-              </div>
-            </nav>
-          </article>
-        </div>
-      )
-    }
+        <Spacer size="large" />
+        <nav class="fadeup-st" aria-label="Post navigation">
+          <div class="post-nav-alt-inline">
+            {
+              prev && (
+                <a class="inline prev" href={prev.url} rel="prev">
+                  <span class="nav-label">← Previous post</span>
+                  <span class="nav-title">{prev.title}</span>
+                </a>
+              )
+            }
+            {
+              next && (
+                <a class="inline next" href={next.url} rel="next">
+                  <span class="nav-label">Next post →</span>
+                  <span class="nav-title">{next.title}</span>
+                </a>
+              )
+            }
+          </div>
+        </nav>
+      </article>
+    </div>
     <Spacer size="xl" />
     <RssSubscribe band />
   </PageWrapper>
