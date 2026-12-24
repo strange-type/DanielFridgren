@@ -1,18 +1,14 @@
 // src/pages/rss.xml.ts
-import { getCollection } from 'astro:content';
-import type { CollectionEntry } from 'astro:content';
+import { getPosts } from '../utils/content';
 
 const SITE = 'https://fridgren.se';
 const SITE_TITLE = 'Daniel Fridgren';
 const SITE_DESCRIPTION = 'Senior UX Design for product leaders. Thoughts on design, complex systems and technology.';
 
 export async function GET() {
-  const posts = (await getCollection('blog')) as CollectionEntry<'blog'>[];
-  const visible = posts
-    .filter((p) => !p.data.draft)
-    .sort((a, b) => (a.data.pubDate > b.data.pubDate ? -1 : 1));
+  const posts = await getPosts();
 
-  const items = visible.map((p) => `
+  const items = posts.map((p) => `
     <item>
       <title><![CDATA[${p.data.title}]]></title>
       <link>${SITE}/blog/${p.id}/</link>

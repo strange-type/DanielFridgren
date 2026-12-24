@@ -9,34 +9,18 @@ import LinkRows from "../components/layouts/LinkRows.astro";
 import HeroSphere from "../components/ascii/HeroSphere.astro";
 import Band from "../components/ascii/Band.astro";
 import FilmCard from "../components/FilmCard.astro";
-import { getCollection } from "astro:content";
+import { getCases, getPosts } from "../utils/content";
 import { formatDate } from "../utils/date";
 import { responsiveImage } from "../utils/images";
 
-// Gather work items for work section
-const allWorkItems = await getCollection("work");
-const posts = allWorkItems
-	.map((item) => ({
-		...item.data,
-		slug: item.id,
-		url: `/work/${item.id}/`,
-	}))
-	.sort(
-		(a, b) =>
-			(Date.parse(b.date || "") || 0) - (Date.parse(a.date || "") || 0),
-	);
-
-// Fetch recent blog posts for featured section
-const allBlogPosts = (await getCollection("blog"))
-	.filter((post) => import.meta.env.DEV || !post.data.draft)
-	.sort(
-		(a, b) =>
-			new Date(b.data.pubDate).getTime() -
-			new Date(a.data.pubDate).getTime(),
-	);
+const posts = (await getCases()).map((item) => ({
+	...item.data,
+	slug: item.id,
+	url: `/work/${item.id}/`,
+}));
 
 // Get the 2 most recent posts
-const featuredPosts = allBlogPosts.slice(0, 2);
+const featuredPosts = (await getPosts()).slice(0, 2);
 ---
 
 <Layout>

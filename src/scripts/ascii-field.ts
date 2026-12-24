@@ -398,10 +398,6 @@ function stirSeam(s: Surface): void {
   s.ctx.globalAlpha = 1;
 }
 
-/**
- * Draws rows of dim text into a context covering the whole surface. With
- * fade, the words come and go in soft patches instead of an even tone.
- */
 /** Elements in a band whose glyphs behind them are dimmed */
 const CONTENT = "h1, h2, h3, h4, p, li, label, input, textarea, button, figure, iframe, .button, .text, .index-label, .timeline-content, .timeline-year";
 
@@ -516,14 +512,8 @@ function wordMask(s: Surface): Float32Array {
 
 /** Centre and radius of the sphere in device pixels */
 function sphereBox(s: Surface): { cx: number; cy: number; radius: number } | null {
-  if (!s.art) return null;
-  const cr = s.el.getBoundingClientRect();
-  const ar = s.art.getBoundingClientRect();
-  return {
-    cx: (ar.left - cr.left + ar.width / 2) * s.dpr,
-    cy: (ar.top - cr.top + ar.height / 2) * s.dpr,
-    radius: Math.min(ar.width, ar.height) * 0.42 * s.dpr,
-  };
+  const art = artBox(s);
+  return art && { cx: art.x + art.w / 2, cy: art.y + art.h / 2, radius: Math.min(art.w, art.h) * 0.42 };
 }
 
 /** Advances the press and hold state by dt seconds */
@@ -619,7 +609,7 @@ function drawHero(s: Surface, now: number, reveal: number): void {
   if (s.word && !s.mask) s.mask = wordMask(s);
   const mask = s.mask;
   const art = mask ? artBox(s) : null;
-  const box = art ? { cx: art.x + art.w / 2, cy: art.y + art.h / 2, radius: Math.min(art.w, art.h) * 0.42 } : sphereBox(s);
+  const box = sphereBox(s);
   if (!s.back || !box || box.radius < 1) return;
   const t = s.touch;
   const ripples = t?.ripples ?? [];

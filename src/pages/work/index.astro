@@ -5,18 +5,13 @@ import PageWrapper from "../../components/layouts/PageWrapper.astro";
 import ContactSection from "../../components/layouts/ContactSection.astro";
 import WorkGrid from "../../components/layouts/WorkGrid.astro";
 import SEO from "../../components/seo.astro";
-import { getCollection } from "astro:content";
+import { getCases } from "../../utils/content";
 
-const workItems = await getCollection("work");
-const posts = workItems
-  .map((item) => ({
-    ...item.data,
-    slug: item.id,
-    url: `/work/${item.id}/`,
-  }))
-  .sort(
-    (a, b) => (Date.parse(b.date || "") || 0) - (Date.parse(a.date || "") || 0),
-  );
+const posts = (await getCases()).map((item) => ({
+  ...item.data,
+  slug: item.id,
+  url: `/work/${item.id}/`,
+}));
 ---
 
 <Layout title="Work">
