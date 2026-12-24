@@ -32,7 +32,11 @@ const wrapperProps = band
       </h1>
       <Spacer size="small" />
       <p class="text-md fadeup-st">
+        {/* Cloudflare hides addresses and restores them with a script that only runs on a full
+            page load, so after a client-side navigation the link would stay broken */}
+        <!--email_off-->
         <a href="mailto:daniel@fridgren.se">daniel@fridgren.se</a>
+        <!--/email_off-->
       </p>
       {band || inBand ? null : <Spacer size="2xl" />}
     </div>
