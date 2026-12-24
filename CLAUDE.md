@@ -18,6 +18,7 @@ pnpm install          # Install dependencies
 pnpm dev              # Optimise images, then start dev server at http://localhost:4321
 pnpm images           # Optimise images only (see docs/bilder.md)
 pnpm build            # Optimise images, build for production, submit URLs to IndexNow
+pnpm check            # Type check, also run in CI before the build
 pnpm preview          # Preview production build
 
 # Direct Astro access

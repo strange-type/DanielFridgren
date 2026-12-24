@@ -14,23 +14,9 @@ const seoKeywords: string[] = (frontmatter.seoKeywords as string[]) ?? [];
 const pathname = Astro.url.pathname;
 const ogImage =
   frontmatter.ogImage || frontmatter.heroImage || "/images/og-image.png";
-const secondaryImage = frontmatter.secondaryImage || "";
 const client = frontmatter.client || "";
 const dateRaw = frontmatter.date || "";
-let formattedDate = "";
-try {
-  formattedDate = dateRaw
-    ? new Date(dateRaw).toLocaleDateString("sv-SE", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
-    : "";
-} catch (e) {
-  formattedDate = dateRaw;
-}
 const year = dateRaw ? String(new Date(dateRaw).getFullYear()) : "";
-const tags: string[] = (frontmatter.tags as string[]) ?? [];
 const playbackId = frontmatter.playbackId as string | undefined;
 ---
 

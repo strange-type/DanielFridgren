@@ -5,15 +5,11 @@ import Footer from "../components/layouts/Footer.astro";
 import Navbar from "../components/layouts/navbar/Navbar.astro";
 
 export interface Props {
-  title?: string;
-  desc?: string;
-  type?: string;
-  coverImage?: string;
   /** Language of the page's content */
   lang?: "en" | "sv";
 }
 
-const { title, desc, type, coverImage, lang = "en" } = Astro.props;
+const { lang = "en" } = Astro.props;
 ---
 
 <!doctype html>

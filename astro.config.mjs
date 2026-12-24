@@ -4,6 +4,8 @@ import robots from "astro-robots";
 import sitemap from "@astrojs/sitemap";
 import icon from "astro-icon";
 
+// astro-robots only types the crawlers it knows about, but writes any name as it is
+/** @type {any[]} */
 const aiCrawlers = [
   "GPTBot",
   "ClaudeBot",

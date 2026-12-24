@@ -2,7 +2,6 @@
 // src/pages/work/[slug].astro
 import CaseLayout from "../../layouts/CaseLayout.astro";
 import { getCollection, render } from "astro:content";
-import type { CollectionEntry } from "astro:content";
 
 export async function getStaticPaths() {
   const workItems = await getCollection("work");
