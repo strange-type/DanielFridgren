@@ -6,11 +6,9 @@
  * - "seam": a boundary between the page colour and the band colour, shaped by
  *   layered noise. It shifts a few rows as the page scrolls, and only the cells
  *   that change are redrawn. Add data-flip to put the band on top, and
- *   data-tail with a number of rows to let the glyphs thin out below it, and
- *   data-field to carry on the text field of the hero or page field right above it.
- * - "field": rows of dim text that never move, in the band colours. Add data-page
- *   for the even field in the page colours that the hero has, or data-tail with a
- *   number of rows to let the glyphs thin out at the bottom.
+ *   data-field to carry on the text field of the hero right above it.
+ * - "field": rows of dim text that never move, in the band colours. Add
+ *   data-tail with a number of rows to let the glyphs thin out at the bottom.
  * - "hero": the same field in the page colours, with a sphere drawn into the
  *   element marked data-ascii-art in the same section. A click on that
  *   element throws glyphs out of the sphere, which itself stays as it is;
@@ -107,8 +105,6 @@ interface Surface {
   flip: boolean;
   /** Seam only: the page side carries on the hero's text field */
   field: boolean;
-  /** Field only: drawn in the page colours, like the hero's field */
-  page: boolean;
   dpr: number;
   /** Size in device pixels */
   w: number;
@@ -127,7 +123,7 @@ interface Surface {
   /** Distance from the top of the document, in CSS pixels */
   docTop: number;
   cssH: number;
-  /** Seam and field: rows at the bottom where the glyphs thin out, outside the section itself */
+  /** Field only: rows at the bottom where the glyphs thin out, outside the section itself */
   tail: number;
   // seam
   step: number;
@@ -242,7 +238,7 @@ function fill(s: Surface, ctx: CanvasRenderingContext2D, c: number, r: number, c
 }
 
 /**
- * Lets the seam below a hero or page field start where its last whole row ends, so the
+ * Lets the seam below a hero start where its last whole row ends, so the
  * field runs on across the edge without a clipped row.
  */
 function alignSeamBelow(s: Surface): void {
@@ -250,14 +246,14 @@ function alignSeamBelow(s: Surface): void {
   if (!seam) return;
   const rest = (s.h % s.cellH) / s.dpr;
   seam.style.top = `${-rest}px`;
-  seam.style.height = `calc(100% + var(--tail, 0px) + ${rest}px)`;
+  seam.style.height = `calc(100% + ${rest}px)`;
 }
 
 /** Sizes the backing store to the element and works out the grid */
 function resize(s: Surface): void {
   const rect = s.el.getBoundingClientRect();
   // Fields never move and their glyphs are dim, so 1.5x is as sharp as the eye can tell
-  const dpr = Math.min(s.kind === "field" && !s.page ? 1.5 : 2, window.devicePixelRatio || 1);
+  const dpr = Math.min(s.kind === "field" ? 1.5 : 2, window.devicePixelRatio || 1);
   s.dpr = dpr;
   s.w = Math.max(1, Math.round(rect.width * dpr));
   s.h = Math.max(1, Math.round(rect.height * dpr));
@@ -267,7 +263,7 @@ function resize(s: Surface): void {
   s.docTop = rect.top + window.scrollY;
   s.cellH = Math.max(1, Math.round(CELL_H * dpr));
   s.rows = Math.ceil(s.h / s.cellH);
-  if (s.kind === "hero" || s.page) alignSeamBelow(s);
+  if (s.kind === "hero") alignSeamBelow(s);
 
   if (s.kind === "seam") {
     s.cols = Math.max(8, Math.round(rect.width / (CELL_H * 0.55)));
@@ -294,24 +290,20 @@ function resize(s: Surface): void {
     s.solid = new Uint8Array(n);
     s.charIdx = new Uint8Array(n);
     s.state = new Int16Array(n).fill(-1);
-    s.levelWithin = Float32Array.from({ length: 4 }, (_, i) => -0.1 * seamRows(s) * Math.log(((i + 0.5) / 4) ** 1.43));
+    s.levelWithin = Float32Array.from({ length: 4 }, (_, i) => -0.1 * s.rows * Math.log(((i + 0.5) / 4) ** 1.43));
     for (let r = 0; r < s.rows; r++) for (let c = 0; c < s.cols; c++) prepareSeamCell(s, c, r);
   }
 }
 
-/** Number of rows that belong to the seam itself, without its tail */
-function seamRows(s: Surface): number {
-  return s.rows - s.tail;
-}
 
 /**
- * How much is left of a faint band glyph in a seam or field with a tail, from 1 down to 0
+ * How much is left of a faint band glyph in a field with a tail, from 1 down to 0
  * at the last row. Patches and single glyphs go at different depths, so the text
  * dissolves unevenly instead of ending on a line.
  */
 function tailFade(s: Surface, c: number, r: number): number {
   if (!s.tail) return 1;
-  const from = s.kind === "seam" ? 0.6 * seamRows(s) : s.rows - 2 * s.tail;
+  const from = s.rows - 2 * s.tail;
   const depth = (r + 1 - from) / (s.rows - from);
   const uneven = 0.7 * (noise2(c * 0.06, r * 0.22, 31) - 0.5) + 0.5 * (hash(c, r, 32) - 0.5);
   return (1 - ramp(0.1, 0.8, depth + uneven)) * (1 - ramp(0.75, 1, depth));
@@ -319,7 +311,7 @@ function tailFade(s: Surface, c: number, r: number): number {
 
 /** Works out how close to the boundary a seam cell flips colour or shows a loose glyph */
 function prepareSeamCell(s: Surface, c: number, r: number): void {
-  const rows = seamRows(s);
+  const rows = s.rows;
   const i = r * s.cols + c;
   const ph = s.phase[i];
   const fade = ramp(0, 0.14 * rows, Math.min(r, rows - 1 - r));
@@ -335,7 +327,7 @@ function prepareSeamCell(s: Surface, c: number, r: number): void {
 
 /** Row (fractional) where a seam crosses the given column */
 function edge(s: Surface, c: number): number {
-  const rows = seamRows(s);
+  const rows = s.rows;
   let v = rows / 2 + s.step / 2;
   OCTAVES.forEach(([f, a], i) => {
     v += (noise1(c * f + 0.045 * s.step * i, 10 + i) - 0.5) * 2 * a * rows;
@@ -372,7 +364,7 @@ function paintSeamCell(s: Surface, c: number, r: number, st: number): void {
   const ch = PHRASE[s.charIdx[r * s.cols + c]];
   if (type === 1) glyph(s, ctx, ch, c, r, bandBg ? colors.pageBg : colors.bandBg, 1);
   else if (type === 2) glyph(s, ctx, ch, c, r, bandBg ? colors.bandFg : colors.pageFg, 0.28 + (((st >> 3) & 7) / 4) * 0.72);
-  else glyph(s, ctx, ch, c, r, bandBg ? colors.bandFg : colors.pageFg, bandBg ? 0.07 * tailFade(s, c, r) : PAGE_FIELD_ALPHA);
+  else glyph(s, ctx, ch, c, r, bandBg ? colors.bandFg : colors.pageFg, bandBg ? 0.07 : PAGE_FIELD_ALPHA);
 }
 
 /** Redraws the seam cells whose state changed since the last draw */
@@ -395,7 +387,7 @@ function stirSeam(s: Surface): void {
   for (let k = 0; k < 12; k++) {
     const c = Math.floor(Math.random() * s.cols);
     const b = edge(s, c);
-    const r = Math.round(b + (Math.random() - 0.5) * seamRows(s) * 0.4);
+    const r = Math.round(b + (Math.random() - 0.5) * s.rows * 0.4);
     if (r < 0 || r >= s.rows) continue;
     const i = r * s.cols + c;
     s.phase[i] = (s.phase[i] + 1) % 251;
@@ -862,7 +854,6 @@ export function initAsciiField(): void {
       el, ctx, kind,
       flip: el.hasAttribute("data-flip"),
       field: el.hasAttribute("data-field"),
-      page: el.hasAttribute("data-page"),
       tail: Number(el.dataset.tail) || 0,
       dpr: 1, w: 0, h: 0, cols: 1, rows: 1,
       xs: new Int32Array(2), cellH: CELL_H,
@@ -963,7 +954,7 @@ export function initAsciiField(): void {
       if (s.kind === "seam") {
         const top = s.docTop - scrollY;
         const p = Math.min(1, Math.max(0, (vh - top) / (vh + s.cssH)));
-        const step = still ? 0 : Math.round((0.5 - p) * 0.26 * seamRows(s) * 2);
+        const step = still ? 0 : Math.round((0.5 - p) * 0.26 * s.rows * 2);
         if (!s.drawn) {
           s.step = step;
           updateSeam(s);
@@ -975,10 +966,7 @@ export function initAsciiField(): void {
         }
         if (!still && p > 0 && p < 1) tickNext = true;
       } else if (s.kind === "field") {
-        if (!s.drawn) {
-          if (s.page) paintField(s, s.ctx, s.colors.pageBg, s.colors.pageFg, PAGE_FIELD_ALPHA);
-          else paintField(s, s.ctx, s.colors.bandBg, s.colors.bandFg, 0.085, true);
-        }
+        if (!s.drawn) paintField(s, s.ctx, s.colors.bandBg, s.colors.bandFg, 0.085, true);
       } else {
         if (!s.drawn) {
           s.back = document.createElement("canvas");
