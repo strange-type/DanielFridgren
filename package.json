@@ -6,6 +6,7 @@
     "dev": "node scripts/optimize-images.mjs && astro dev",
     "images": "node scripts/optimize-images.mjs",
     "build": "node scripts/optimize-images.mjs && astro build && node scripts/submit-indexnow.js",
+    "check": "astro check",
     "preview": "astro preview",
     "astro": "astro"
   },
@@ -21,10 +22,12 @@
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@iconify-json/mdi": "^1.2.3",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
     "sharp": "^0.35.6",
+    "typescript": "^5.9.3",
     "xml2js": "^0.6.2"
   },
   "packageManager": "pnpm@10.28.1",
