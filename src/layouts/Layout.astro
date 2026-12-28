@@ -7,17 +7,20 @@ import Navbar from "../components/layouts/navbar/Navbar.astro";
 export interface Props {
   /** Language of the page's content */
   lang?: "en" | "sv";
+  /** Keeps the page out of search engines */
+  noindex?: boolean;
 }
 
-const { lang = "en" } = Astro.props;
+const { lang = "en", noindex = false } = Astro.props;
+const robots = noindex ? "noindex, nofollow" : "index, follow";
 ---
 
 <!doctype html>
 <html lang={lang}>
   <head>
     <meta charset="UTF-8" />
-    <meta name="robots" content="index, follow" />
-    <meta name="googlebot" content="index, follow" />
+    <meta name="robots" content={robots} />
+    <meta name="googlebot" content={robots} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!-- The site has its own dark theme, so browsers must not darken it themselves -->
     <meta name="color-scheme" content="light dark" />
