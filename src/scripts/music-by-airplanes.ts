@@ -1,22 +1,20 @@
 /**
- * Himlen, långsamt: simulated aircraft and ships around a listener, where every
- * craft repeats one note on a loop of its own length. Everything runs in the
- * browser with Web Audio, without samples or network calls.
+ * Music by Airplanes: simulated airplane around a listener, where every plane
+ * repeats one note on a loop of its own length. Everything runs in the browser
+ * with Web Audio, without samples or network calls.
  */
 
-type Mood = "ljus" | "sky" | "dis";
-type Instrument = "bell" | "piano" | "voice" | "sea";
-type Slider =
-  "breath" | "room" | "tape" | "nair" | "nsea" | "vair" | "vsea" | "speed";
+type Mood = "morning" | "dusk" | "haze";
+type Instrument = "bell" | "piano" | "voice" | "strings" | "lead";
+type Slider = "breath" | "room" | "tape" | "strings" | "count" | "speed";
 
 /** What the visitor can set; remembered in localStorage */
 type Settings = Record<Slider, number> & { mood: Mood };
 
-/** An aircraft or a ship. Positions are in km from the listener, north is +y. */
-interface Craft {
-  kind: "air" | "sea";
+/** Positions are in km from the listener, north is +y */
+interface Plane {
   id: number;
-  mode: "over" | "arr" | "dep" | "sea";
+  mode: "over" | "arr" | "dep";
   type: string;
   name: string;
   size: number;
@@ -26,9 +24,8 @@ interface Craft {
   speed: number;
   altitude: number;
   cruise: number;
-  /** Ships follow the coast at this distance, north (1) or south (-1) */
-  offset: number;
-  direction: number;
+  /** 1 while climbing, -1 while descending, 0 in level flight */
+  climb: number;
   distance: number;
   gone: boolean;
   fade: number;
@@ -57,7 +54,7 @@ type Envelope = [attack: number, hold: number, release: number];
 const RANGE = 60;
 const INNER_RING = 20;
 const TAU = Math.PI * 2;
-const STORAGE_KEY = "himlen";
+const STORAGE_KEY = "music-by-airplanes";
 const AIRPORT = { x: 24, y: -14 };
 const GLYPH_FONT = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 const NOTES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
@@ -65,28 +62,26 @@ const SLIDERS: Slider[] = [
   "breath",
   "room",
   "tape",
-  "nair",
-  "nsea",
-  "vair",
-  "vsea",
+  "strings",
+  "count",
   "speed",
 ];
 
 /** Four chords per mood, as pitch classes. The first one is the bass. */
 const MOODS: Record<Mood, number[][]> = {
-  ljus: [
+  morning: [
     [0, 2, 4, 7, 11],
     [9, 0, 4, 7, 11],
     [5, 7, 9, 0, 4],
     [7, 9, 0, 2, 4],
   ],
-  sky: [
+  dusk: [
     [2, 4, 5, 9, 0],
     [10, 0, 2, 5, 9],
     [7, 9, 10, 2, 5],
     [5, 7, 9, 0, 2],
   ],
-  dis: [
+  haze: [
     [0, 2, 6, 7, 11],
     [4, 6, 7, 11, 2],
     [9, 11, 2, 4, 6],
@@ -95,36 +90,40 @@ const MOODS: Record<Mood, number[][]> = {
 };
 
 const INSTRUMENT_NAMES: Record<Instrument, string> = {
-  bell: "Klocka",
-  piano: "Dämpat piano",
-  voice: "Röst",
-  sea: "Djup stråke",
+  bell: "Bell",
+  piano: "Felt piano",
+  voice: "Voice",
+  strings: "Strings",
+  lead: "Lead",
 };
 
 const AIRCRAFT = [
-  { type: "Småplan", size: 0.05, altitude: [300, 1500], speed: [170, 250] },
   {
-    type: "Regionalplan",
+    type: "Light aircraft",
+    size: 0.05,
+    altitude: [300, 1500],
+    speed: [170, 250],
+  },
+  {
+    type: "Regional plane",
     size: 0.35,
     altitude: [4000, 7000],
     speed: [430, 520],
   },
-  { type: "Jetplan", size: 0.65, altitude: [9500, 11800], speed: [780, 880] },
-  { type: "Jetplan", size: 0.65, altitude: [9500, 11800], speed: [780, 880] },
-  { type: "Jumbo", size: 1, altitude: [9800, 11500], speed: [860, 920] },
+  { type: "Jet", size: 0.65, altitude: [9500, 11800], speed: [780, 880] },
+  { type: "Jet", size: 0.65, altitude: [9500, 11800], speed: [780, 880] },
+  { type: "Jumbo jet", size: 1, altitude: [9800, 11500], speed: [860, 920] },
 ];
-const SHIP_LENGTHS = [18, 45, 90, 140, 190, 240, 330];
-const SHIP_NAMES = ["Tärnan", "Havsörn", "Gråsej", "Vindil", "Sälen", "Måsen"];
 const CALLSIGNS = ["KST", "NOR", "VIT", "LYS", "DIS"];
 const COMPASS = [
-  "norr",
-  "nordost",
-  "öster",
-  "sydost",
-  "söder",
-  "sydväst",
-  "väster",
-  "nordväst",
+  "north",
+  "northeast",
+  "east",
+  "southeast",
+  "south",
+  "southwest",
+  "west",
+  "northwest",
 ];
 
 const clamp = (value: number, min = 0, max = 1): number =>
@@ -138,69 +137,87 @@ const pick = <T>(items: T[]): T =>
 const coast = (y: number): number =>
   -4 + 7 * Math.sin(y / 19) + 3 * Math.sin(y / 7 + 1) - 3 * Math.sin(1);
 
-/** Fades a craft in and out over the outermost part of the range */
-const edge = (craft: Craft): number =>
-  clamp((RANGE * 1.03 - craft.distance) / (RANGE * 0.12));
-const closeness = (craft: Craft): number =>
-  Math.pow(clamp(1 - craft.distance / RANGE), 1.1) * edge(craft);
+/** Fades a plane in and out over the outermost part of the range */
+const edge = (plane: Plane): number =>
+  clamp((RANGE * 1.03 - plane.distance) / (RANGE * 0.12));
+const closeness = (plane: Plane): number =>
+  Math.pow(clamp(1 - plane.distance / RANGE), 1.1) * edge(plane);
 
-/** The kind and size of a craft decide its instrument */
-function instrumentOf({ kind, size }: Craft): Instrument {
-  if (kind === "sea") return "sea";
+/** The size of a plane decides its instrument */
+function instrumentOf({ size }: Plane): Instrument {
   if (size < 0.1) return "bell";
   return size > 0.9 ? "voice" : "piano";
 }
 
-/** MIDI note: heading picks the chord tone and altitude the octave; for ships, length does both */
-function noteOf(craft: Craft, chord: number[]): number {
-  if (craft.kind === "sea") {
-    const pitch = craft.size > 0.4 ? chord[0] : chord[3];
-    return 36 + pitch - (craft.size > 0.9 && pitch > 4 ? 12 : 0);
+/** MIDI note: heading picks the chord tone and altitude the octave */
+function noteOf(plane: Plane, chord: number[]): number {
+  const tone = chord[Math.floor((((plane.heading / TAU + 2) % 1) * 5) % 5)];
+  if (plane.altitude < 2000) return 72 + tone;
+  return (plane.altitude < 8000 || plane.size > 0.9 ? 48 : 60) + tone;
+}
+
+/** Low note for the strings: the bass going down, a tone above it going up */
+const stringNoteOf = (plane: Plane, chord: number[]): number =>
+  36 + (plane.climb < 0 ? chord[0] : chord[3]);
+
+/**
+ * A short improvised phrase for the lead, as [MIDI note, seconds from start].
+ * It moves in small steps through the chord: upwards when the plane climbs,
+ * downwards when it descends, and wandering in level flight.
+ */
+function createPhrase(plane: Plane, chord: number[]): [number, number][] {
+  const scale = [60, 72]
+    .flatMap((octave) => chord.map((tone) => octave + tone))
+    .sort((a, b) => a - b);
+  const pace = clamp((plane.speed - 150) / 780);
+  const length = Math.floor(random(3, 7));
+  const last = scale.length - 1;
+  let index = Math.round(last * (0.5 - plane.climb * 0.3) + random(-1, 1));
+  let time = 0;
+  return Array.from({ length }, () => {
+    const note: [number, number] = [scale[clamp(index, 0, last)], time];
+    index = clamp(
+      index + (plane.climb || pick([-1, 1])) * pick([1, 1, 2]),
+      0,
+      last,
+    );
+    time += (1.5 - pace * 0.9) * pick([1, 1, 1.5, 2]);
+    return note;
+  });
+}
+
+/** Seconds between a plane's notes. The id keeps two loops from being equally long. */
+function loopLength(plane: Plane, breath: number): number {
+  const pace = clamp((plane.speed - 150) / 780);
+  const own = ((plane.id * 0.618) % 1) * 8;
+  return ((13 + (1 - pace) * 14 + own) * breath) / 100;
+}
+
+/** Moves a plane along its route for a number of simulated seconds */
+function move(plane: Plane, seconds: number): void {
+  const step = (plane.speed / 3600) * seconds;
+  const dx = AIRPORT.x - plane.x;
+  const dy = AIRPORT.y - plane.y;
+  const toAirport = Math.hypot(dx, dy);
+  if (plane.mode === "arr") {
+    plane.heading = Math.atan2(dx, dy);
+    plane.altitude = 60 + toAirport * 62;
+    plane.speed = 240 + toAirport * 5;
+    plane.climb = -1;
+    if (toAirport < 1) plane.gone = true;
   }
-  const tone = chord[Math.floor((((craft.heading / TAU + 2) % 1) * 5) % 5)];
-  if (craft.altitude < 2000) return 72 + tone;
-  return (craft.altitude < 8000 || craft.size > 0.9 ? 48 : 60) + tone;
-}
-
-/** Seconds between a craft's notes. The id keeps two loops from being equally long. */
-function loopLength(craft: Craft, breath: number): number {
-  const sea = craft.kind === "sea";
-  const pace = sea ? craft.speed / 40 : clamp((craft.speed - 150) / 780);
-  const own = ((craft.id * 0.618) % 1) * 8;
-  return (((sea ? 24 : 13) + (1 - pace) * 14 + own) * breath) / 100;
-}
-
-/** Moves a craft along its route for a number of simulated seconds */
-function move(craft: Craft, seconds: number): void {
-  const step = (craft.speed / 3600) * seconds;
-  if (craft.kind === "sea") {
-    const slope = coast(craft.y + 0.5) - coast(craft.y - 0.5);
-    craft.heading = Math.atan2(slope * craft.direction, craft.direction);
-    craft.y += Math.cos(craft.heading) * step;
-    craft.x = coast(craft.y) - craft.offset;
-  } else {
-    const dx = AIRPORT.x - craft.x;
-    const dy = AIRPORT.y - craft.y;
-    const toAirport = Math.hypot(dx, dy);
-    if (craft.mode === "arr") {
-      craft.heading = Math.atan2(dx, dy);
-      craft.altitude = 60 + toAirport * 62;
-      craft.speed = 240 + toAirport * 5;
-      if (toAirport < 1) craft.gone = true;
-    }
-    if (craft.mode === "dep") {
-      craft.altitude = Math.min(80 + toAirport * 150, craft.cruise);
-      craft.speed = clamp(280 + toAirport * 14, 280, 860);
-    }
-    craft.x += Math.sin(craft.heading) * step;
-    craft.y += Math.cos(craft.heading) * step;
+  if (plane.mode === "dep") {
+    plane.altitude = Math.min(80 + toAirport * 150, plane.cruise);
+    plane.speed = clamp(280 + toAirport * 14, 280, 860);
+    plane.climb = plane.altitude < plane.cruise ? 1 : 0;
   }
-  craft.distance = Math.hypot(craft.x, craft.y);
-  if (craft.distance > RANGE * 1.03) craft.gone = true;
+  plane.x += Math.sin(plane.heading) * step;
+  plane.y += Math.cos(plane.heading) * step;
+  plane.distance = Math.hypot(plane.x, plane.y);
+  if (plane.distance > RANGE * 1.03) plane.gone = true;
 }
 
-const newCraft = (values: globalThis.Partial<Craft>): Craft => ({
-  kind: "air",
+const newPlane = (values: globalThis.Partial<Plane>): Plane => ({
   id: 0,
   mode: "over",
   type: "",
@@ -212,8 +229,7 @@ const newCraft = (values: globalThis.Partial<Craft>): Craft => ({
   speed: 0,
   altitude: 0,
   cruise: 0,
-  offset: 0,
-  direction: 1,
+  climb: 0,
   distance: 0,
   gone: false,
   fade: 0,
@@ -225,16 +241,16 @@ const newCraft = (values: globalThis.Partial<Craft>): Craft => ({
   ...values,
 });
 
-/** A new aircraft at the edge, or somewhere along its route when underway */
-function createAircraft(id: number, underway: boolean): Craft {
+/** A new plane at the edge, or somewhere along its route when underway */
+function createPlane(id: number, underway: boolean): Plane {
   const model = pick(AIRCRAFT);
   const mode =
     model.size < 0.1
       ? "over"
-      : pick<Craft["mode"]>(["over", "over", "arr", "dep"]);
+      : pick<Plane["mode"]>(["over", "over", "arr", "dep"]);
   const angle = random(0, TAU);
   const altitude = random(model.altitude[0], model.altitude[1]);
-  const craft = newCraft({
+  const plane = newPlane({
     id,
     mode,
     type: model.type,
@@ -245,45 +261,19 @@ function createAircraft(id: number, underway: boolean): Craft {
     speed: random(model.speed[0], model.speed[1]),
   });
   if (mode === "dep") {
-    Object.assign(craft, { ...AIRPORT, heading: angle });
+    Object.assign(plane, { ...AIRPORT, heading: angle });
   } else {
-    craft.x = Math.sin(angle) * RANGE;
-    craft.y = Math.cos(angle) * RANGE;
+    plane.x = Math.sin(angle) * RANGE;
+    plane.y = Math.cos(angle) * RANGE;
     const target =
       mode === "arr" ? AIRPORT : { x: random(-32, 32), y: random(-32, 32) };
-    craft.heading = Math.atan2(target.x - craft.x, target.y - craft.y);
+    plane.heading = Math.atan2(target.x - plane.x, target.y - plane.y);
   }
   if (underway) {
-    const steps = (Math.random() * 2 * RANGE * 3600) / craft.speed / 8;
-    for (let i = 0; i < steps && !craft.gone; i++) move(craft, 8);
+    const steps = (Math.random() * 2 * RANGE * 3600) / plane.speed / 8;
+    for (let i = 0; i < steps && !plane.gone; i++) move(plane, 8);
   }
-  return craft;
-}
-
-/** A new ship at the north or south edge, or along the coast when underway */
-function createShip(id: number, underway: boolean): Craft {
-  const length = pick(SHIP_LENGTHS);
-  const direction = pick([1, -1]);
-  const types: [number, string][] = [
-    [30, "Fiskebåt"],
-    [100, "Kustfartyg"],
-    [200, "Lastfartyg"],
-    [Infinity, "Tanker"],
-  ];
-  const craft = newCraft({
-    id,
-    kind: "sea",
-    mode: "sea",
-    type: types.find(([max]) => length < max)?.[1],
-    name: `M/S ${pick(SHIP_NAMES)}`,
-    size: length / 330,
-    direction,
-    offset: random(9, 30),
-    y: underway ? random(-48, 48) : -direction * RANGE * 0.94,
-    speed: random(14, 36),
-  });
-  move(craft, 0.01);
-  return craft;
+  return plane;
 }
 
 /** Builds the tape, echo and room that all notes pass through */
@@ -363,26 +353,28 @@ function createAudio(): Audio {
 /** Plays one note. The nodes stop and disconnect by themselves. */
 function playNote(
   { context, bus, send }: Audio,
-  craft: Craft,
+  plane: Plane,
+  instrument: Instrument,
   midi: number,
   volume: number,
 ): void {
   const start = context.currentTime + 0.03;
   const pitch = 440 * Math.pow(2, (midi - 69) / 12);
-  const instrument = instrumentOf(craft);
-  const near = closeness(craft);
+  // The lead stays in front wherever its plane is
+  const near = Math.max(closeness(plane), instrument === "lead" ? 0.7 : 0);
 
   const levels: Record<Instrument, number> = {
     bell: 0.3,
     piano: 0.5,
     voice: 1.1,
-    sea: 0.6,
+    strings: 0.6,
+    lead: 0.62,
   };
   const out = new GainNode(context, {
-    gain: volume * (0.12 + 0.88 * near) * edge(craft) * levels[instrument],
+    gain: volume * (0.12 + 0.88 * near) * edge(plane) * levels[instrument],
   });
   const pan = new StereoPannerNode(context, {
-    pan: clamp(craft.x / RANGE, -0.85, 0.85),
+    pan: clamp(plane.x / RANGE, -0.85, 0.85),
   });
   const dry = new GainNode(context, { gain: 0.25 + 0.65 * near });
   const wet = new GainNode(context, { gain: 0.9 - 0.35 * near });
@@ -419,7 +411,13 @@ function playNote(
   const lowpass = (frequency: number) =>
     new BiquadFilterNode(context, { type: "lowpass", frequency });
 
-  if (instrument === "bell") {
+  if (instrument === "lead") {
+    const breath = lowpass(pitch * 3 + 400);
+    breath.connect(out);
+    tone("sine", [1, 0.55], [0.22, 0.5, 4.5], breath);
+    tone("triangle", [1.002, 0.22], [0.35, 0.4, 3.5], breath);
+    tone("sine", [2.001, 0.1], [0.5, 0.2, 2.5], breath);
+  } else if (instrument === "bell") {
     tone("sine", [1, 0.5], [0.006, 0, 6]);
     tone("sine", [2.005, 0.16], [0.006, 0, 4]);
     tone("sine", [3.01, 0.09], [0.006, 0, 2]);
@@ -456,7 +454,12 @@ function playNote(
   } else {
     const bow = lowpass(140);
     bow.frequency.setValueAtTime(140, start);
-    bow.frequency.linearRampToValueAtTime(520, start + 6);
+    // Climbing planes open up late in the stroke, descending ones close early
+    const peak = plane.climb > 0 ? 8 : 4;
+    bow.frequency.linearRampToValueAtTime(
+      plane.climb > 0 ? 680 : 440,
+      start + peak,
+    );
     bow.frequency.linearRampToValueAtTime(160, start + 16);
     bow.connect(out);
     tone("sawtooth", [1, 0.2], [5.5, 3, 8], bow);
@@ -472,7 +475,7 @@ function playNote(
   });
 }
 
-/** Traces an aircraft seen from above, nose up */
+/** Traces an airplane seen from above, nose up */
 function tracePlane(g: CanvasRenderingContext2D, s: number): void {
   const half: [number, number][] = [
     [0.16, -0.3],
@@ -491,24 +494,13 @@ function tracePlane(g: CanvasRenderingContext2D, s: number): void {
   g.quadraticCurveTo(-s * 0.16, -s * 0.8, 0, -s);
 }
 
-/** Traces a hull seen from above, bow up */
-function traceShip(g: CanvasRenderingContext2D, s: number): void {
-  g.beginPath();
-  g.moveTo(0, -s);
-  g.quadraticCurveTo(s * 0.36, -s * 0.5, s * 0.3, s * 0.8);
-  g.lineTo(-s * 0.3, s * 0.8);
-  g.quadraticCurveTo(-s * 0.36, -s * 0.5, 0, -s);
-}
-
 const defaults: Settings = {
-  mood: "ljus",
+  mood: "morning",
   breath: 100,
   room: 65,
   tape: 45,
-  nair: 6,
-  nsea: 3,
-  vair: 75,
-  vsea: 65,
+  strings: 65,
+  count: 8,
   speed: 3,
 };
 
@@ -527,10 +519,10 @@ function loadSettings(): Settings {
  * Starts the piece inside its root element.
  * Returns a function that stops the sound, timers and drawing.
  */
-export function startHimlen(root: HTMLElement): () => void {
+export function startMusicByAirplanes(root: HTMLElement): () => void {
   const find = <T extends HTMLElement>(selector: string): T => {
     const element = root.querySelector<T>(selector);
-    if (!element) throw new Error(`Himlen: ${selector} is missing`);
+    if (!element) throw new Error(`Music by Airplanes: ${selector} is missing`);
     return element;
   };
   const canvas = find<HTMLCanvasElement>("canvas");
@@ -551,8 +543,8 @@ export function startHimlen(root: HTMLElement): () => void {
   const dark = matchMedia("(prefers-color-scheme: dark)");
 
   let settings = { ...loadSettings() };
-  let crafts: Craft[] = [];
-  let selected: Craft | null = null;
+  let planes: Plane[] = [];
+  let selected: Plane | null = null;
   let nextId = 0;
   let chordIndex = 0;
   let lastShift = -Infinity;
@@ -561,6 +553,9 @@ export function startHimlen(root: HTMLElement): () => void {
   let playing = false;
   let lastStep = performance.now();
   let spawnTimer = 0;
+  /** Notes left in the lead phrase, as [MIDI note, audio time] */
+  let phrase: [number, number][] = [];
+  let nextPhrase = 0;
   let frame = 0;
   let width = 0;
   let height = 0;
@@ -571,23 +566,17 @@ export function startHimlen(root: HTMLElement): () => void {
   const toX = (x: number) => width / 2 + x * scale;
   const toY = (y: number) => height / 2 - y * scale;
 
-  /** Moves the number of craft of each kind one step towards the setting */
+  /** Moves the number of planes one step towards the setting */
   const balance = (underway: boolean): void => {
-    const kinds = [
-      ["air", settings.nair, createAircraft],
-      ["sea", settings.nsea, createShip],
-    ] as const;
-    for (const [kind, wanted, create] of kinds) {
-      const present = crafts.filter((craft) => craft.kind === kind);
-      if (present.length < wanted) {
-        const craft = create(++nextId, underway || wanted - present.length > 1);
-        if (!craft.gone) crafts.push(craft);
-      } else if (present.length > wanted) {
-        const farthest = present
-          .filter((craft) => craft !== selected)
-          .sort((a, b) => b.distance - a.distance)[0];
-        crafts = crafts.filter((craft) => craft !== farthest);
-      }
+    const missing = settings.count - planes.length;
+    if (missing > 0) {
+      const plane = createPlane(++nextId, underway || missing > 1);
+      if (!plane.gone) planes.push(plane);
+    } else if (missing < 0) {
+      const farthest = planes
+        .filter((plane) => plane !== selected)
+        .sort((a, b) => b.distance - a.distance)[0];
+      planes = planes.filter((plane) => plane !== farthest);
     }
   };
 
@@ -595,18 +584,24 @@ export function startHimlen(root: HTMLElement): () => void {
     const now = performance.now();
     const elapsed = clamp((now - lastStep) / 1000, 0, 1.5);
     lastStep = now;
-    for (const craft of crafts) {
-      move(craft, elapsed * settings.speed);
-      craft.fade = Math.min(1, craft.fade + elapsed);
-      craft.trailTimer += elapsed * settings.speed;
-      if (craft.trailTimer > 4) {
-        craft.trailTimer = 0;
-        craft.trail.push([craft.x, craft.y]);
-        if (craft.trail.length > 26) craft.trail.shift();
+    for (const plane of planes) {
+      move(plane, elapsed * settings.speed);
+      plane.fade = Math.min(1, plane.fade + elapsed);
+      plane.trailTimer += elapsed * settings.speed;
+      if (plane.trailTimer > 4) {
+        plane.trailTimer = 0;
+        plane.trail.push([plane.x, plane.y]);
+        if (plane.trail.length > 26) plane.trail.shift();
       }
     }
-    if (selected?.gone) selected = null;
-    crafts = crafts.filter((craft) => !craft.gone);
+    // The lead passes to the nearest plane when its own leaves
+    if (selected?.gone) {
+      const [heir] = planes
+        .filter((plane) => !plane.gone)
+        .sort((a, b) => a.distance - b.distance);
+      select(heir ?? null);
+    }
+    planes = planes.filter((plane) => !plane.gone);
     spawnTimer += elapsed;
     if (spawnTimer > 0.7) {
       spawnTimer = 0;
@@ -624,36 +619,58 @@ export function startHimlen(root: HTMLElement): () => void {
     set(audio.feedback.gain, (settings.tape / 100) * 0.72);
   };
 
-  /** Plays the notes that are due, and changes chord when an aircraft comes close */
+  /** Lets the chosen plane play its phrase, then rest before the next one */
+  const playLead = (current: Audio, now: number): void => {
+    if (!selected) return;
+    if (!phrase.length && now >= nextPhrase) {
+      phrase = createPhrase(selected, chord()).map(([note, at]) => [
+        note,
+        now + at,
+      ]);
+      const end = phrase[phrase.length - 1][1];
+      nextPhrase = end + (random(4, 9) * settings.breath) / 100;
+    }
+    while (phrase.length && now >= phrase[0][1]) {
+      const [note] = phrase.shift()!;
+      playNote(current, selected, "lead", note, 1);
+      selected.playedAt = performance.now();
+    }
+  };
+
+  /** Plays the notes that are due, and changes chord when a plane comes close */
   const schedule = (): void => {
     if (!audio || !playing) return;
     const now = audio.context.currentTime;
+    playLead(audio, now);
     let entry = 0;
-    for (const craft of crafts) {
-      const loop = loopLength(craft, settings.breath);
+    for (const plane of planes) {
+      const loop = loopLength(plane, settings.breath);
       // The first notes come one by one, later arrivals anywhere in their loop
-      craft.nextNote ??=
+      plane.nextNote ??=
         now + (now < 1 ? 0.2 + entry++ * 1.9 : random(1, loop / 2));
-      if (craft.nextNote - now > loop * 1.05) craft.nextNote = now + loop;
-      if (now >= craft.nextNote) {
-        const level = craft.kind === "air" ? settings.vair : settings.vsea;
-        const solo = selected && selected !== craft ? 0.15 : 1;
-        playNote(audio, craft, noteOf(craft, chord()), (level / 75) * solo);
-        craft.playedAt = performance.now();
-        craft.nextNote = now + loop;
+      if (plane.nextNote - now > loop * 1.05) plane.nextNote = now + loop;
+      if (now >= plane.nextNote) {
+        playNote(audio, plane, instrumentOf(plane), noteOf(plane, chord()), 1);
+        if (plane.climb !== 0 && settings.strings > 0) {
+          const level = settings.strings / 75;
+          playNote(
+            audio,
+            plane,
+            "strings",
+            stringNoteOf(plane, chord()),
+            level,
+          );
+        }
+        plane.playedAt = performance.now();
+        plane.nextNote = now + loop;
       }
-      const inside = craft.distance < INNER_RING;
-      if (
-        craft.kind === "air" &&
-        inside &&
-        craft.wasInside === false &&
-        now - lastShift > 45
-      ) {
+      const inside = plane.distance < INNER_RING;
+      if (inside && plane.wasInside === false && now - lastShift > 45) {
         chordIndex++;
         lastShift = now;
         ringLit = performance.now();
       }
-      craft.wasInside = inside;
+      plane.wasInside = inside;
     }
   };
 
@@ -726,47 +743,50 @@ export function startHimlen(root: HTMLElement): () => void {
     g.fillText(text, x, y);
   };
 
-  const drawCraft = (craft: Craft, time: number): void => {
-    const x = toX(craft.x);
-    const y = toY(craft.y);
-    const air = craft.kind === "air";
-    const dim =
-      (selected && selected !== craft ? 0.35 : 1) *
-      craft.fade *
-      (0.35 + 0.65 * edge(craft));
-    g.strokeStyle = g.fillStyle = air ? colors.accent : colors.fg;
+  const drawPlane = (plane: Plane, time: number): void => {
+    const x = toX(plane.x);
+    const y = toY(plane.y);
+    const dim = plane.fade * (0.35 + 0.65 * edge(plane));
+    g.strokeStyle = g.fillStyle = colors.accent;
 
     g.globalAlpha = dim * 0.5;
     g.lineWidth = 1.5;
     g.beginPath();
-    craft.trail.forEach(([tx, ty]) => g.lineTo(toX(tx), toY(ty)));
+    plane.trail.forEach(([tx, ty]) => g.lineTo(toX(tx), toY(ty)));
     g.lineTo(x, y);
     g.stroke();
 
-    const age = (time - craft.playedAt) / 7000;
+    const age = (time - plane.playedAt) / 7000;
     if (age < 1) {
       const rings = still ? [0.4] : [age, age - 0.12];
       for (const ring of rings.filter((value) => value > 0)) {
         g.globalAlpha = (1 - age) * 0.8 * dim;
-        circle(x, y, 16 + ring * (30 + closeness(craft) * 70));
+        circle(x, y, 16 + ring * (30 + closeness(plane) * 70));
         g.stroke();
       }
     }
-    if (playing && audio && craft.nextNote !== null) {
-      const left = craft.nextNote - audio.context.currentTime;
-      const progress = 1 - clamp(left / loopLength(craft, settings.breath));
+    if (playing && audio && plane.nextNote !== null) {
+      const left = plane.nextNote - audio.context.currentTime;
+      const progress = 1 - clamp(left / loopLength(plane, settings.breath));
       g.globalAlpha = dim * 0.8;
       g.beginPath();
       g.arc(x, y, 19, -TAU / 4, -TAU / 4 + progress * TAU);
       g.stroke();
     }
 
+    if (plane.climb !== 0) {
+      g.globalAlpha = dim * 0.7;
+      g.setLineDash([2, 4]);
+      circle(x, y, 23);
+      g.stroke();
+      g.setLineDash([]);
+    }
+
     g.globalAlpha = dim;
     g.save();
     g.translate(x, y);
-    g.rotate(craft.heading);
-    if (air) tracePlane(g, 8 + craft.size * 9);
-    else traceShip(g, 8 + craft.size * 12);
+    g.rotate(plane.heading);
+    tracePlane(g, 8 + plane.size * 9);
     // An edge in page colour lifts the shape off the glyphs
     g.strokeStyle = colors.bg;
     g.lineWidth = 3;
@@ -774,13 +794,13 @@ export function startHimlen(root: HTMLElement): () => void {
     g.fill();
     g.restore();
 
-    if (selected === craft) {
-      g.strokeStyle = air ? colors.accent : colors.fg;
+    if (selected === plane) {
+      g.strokeStyle = colors.accent;
       g.lineWidth = 2;
-      circle(x, y, 25);
+      circle(x, y, 28);
       g.stroke();
       const nameY = y < 50 ? y + 40 : y - 38;
-      label(craft.name, clamp(x, 45, width - 45), nameY, colors.fg);
+      label(plane.name, clamp(x, 45, width - 45), nameY, colors.fg);
     }
     g.globalAlpha = 1;
   };
@@ -814,8 +834,8 @@ export function startHimlen(root: HTMLElement): () => void {
     g.fillStyle = colors.fg;
     g.fillRect(-2, -11, 4, 22);
     g.restore();
-    label("Flygplats", toX(AIRPORT.x), toY(AIRPORT.y) + 27, colors.muted);
-    crafts.forEach((craft) => drawCraft(craft, time));
+    label("Airport", toX(AIRPORT.x), toY(AIRPORT.y) + 27, colors.muted);
+    planes.forEach((plane) => drawPlane(plane, time));
     g.fillStyle = colors.bg;
     circle(width / 2, height / 2, 9);
     g.fill();
@@ -826,37 +846,41 @@ export function startHimlen(root: HTMLElement): () => void {
 
   /** Writes what is being followed, or what is closest, under the map */
   const describe = (): void => {
-    const craft =
-      selected ?? [...crafts].sort((a, b) => a.distance - b.distance)[0];
-    if (craft) {
+    const plane =
+      selected ?? [...planes].sort((a, b) => a.distance - b.distance)[0];
+    if (plane) {
       const direction =
-        COMPASS[Math.round((Math.atan2(craft.x, craft.y) / TAU) * 8 + 8) % 8];
-      title.textContent = `${selected ? "Följer" : "Närmast"}: ${craft.type} ${craft.name}`;
+        COMPASS[Math.round((Math.atan2(plane.x, plane.y) / TAU) * 8 + 8) % 8];
+      const strings =
+        plane.climb === 0
+          ? ""
+          : ` and strings, ${plane.climb > 0 ? "climbing" : "descending"}`;
+      title.textContent = `${selected ? "Lead" : "Nearest"}: ${plane.type} ${plane.name}`;
       details.textContent =
-        `${INSTRUMENT_NAMES[instrumentOf(craft)]}, ton ${NOTES[noteOf(craft, chord()) % 12]}, ` +
-        `var ${Math.round(loopLength(craft, settings.breath))}:e sekund. ` +
-        `${Math.round(craft.distance)} km i ${direction}.`;
+        `${INSTRUMENT_NAMES[instrumentOf(plane)]}${strings}. ` +
+        `${NOTES[noteOf(plane, chord()) % 12]} every ${Math.round(loopLength(plane, settings.breath))} seconds, ` +
+        `${Math.round(plane.distance)} km ${direction}.`;
     } else {
-      title.textContent = "Tom himmel, tyst hav.";
+      title.textContent = "Empty sky.";
       details.textContent = "";
     }
-    harmony.textContent = `Harmoni ${(chordIndex % 4) + 1} av 4: ${chord()
+    harmony.textContent = `Chord ${(chordIndex % 4) + 1} of 4: ${chord()
       .map((tone) => NOTES[tone])
       .join(" ")}`;
   };
 
-  const select = (craft: Craft | null): void => {
-    selected = craft;
-    if (craft && playing && audio) craft.nextNote = audio.context.currentTime;
+  const select = (plane: Plane | null): void => {
+    selected = plane;
+    phrase = [];
+    nextPhrase = 0;
     describe();
   };
 
   const showValues = (): void => {
     const speed = settings.speed;
-    const texts: globalThis.Partial<Record<Slider, string>> = {
-      nair: String(settings.nair),
-      nsea: String(settings.nsea),
-      speed: speed === 1 ? "verkligt" : `${speed} gånger`,
+    const texts = {
+      count: String(settings.count),
+      speed: speed === 1 ? "real time" : `${speed} times`,
     };
     for (const [name, text] of Object.entries(texts)) {
       find(`[data-value=${name}]`).textContent = text;
@@ -887,14 +911,14 @@ export function startHimlen(root: HTMLElement): () => void {
         if (!playing && context.state === "running") void context.suspend();
       }, 1600);
     }
-    playButton.textContent = playing ? "Pausa" : "Spela";
+    playButton.textContent = playing ? "Pause" : "Play";
   };
 
   playButton.addEventListener("click", togglePlay, { signal });
   nextButton.addEventListener(
     "click",
     () => {
-      const ordered = [...crafts].sort((a, b) => a.id - b.id);
+      const ordered = [...planes].sort((a, b) => a.id - b.id);
       const index = selected ? ordered.indexOf(selected) : -1;
       select(ordered[index + 1] ?? null);
     },
@@ -904,12 +928,12 @@ export function startHimlen(root: HTMLElement): () => void {
     "click",
     (event) => {
       const box = canvas.getBoundingClientRect();
-      const reach = (craft: Craft) =>
+      const reach = (plane: Plane) =>
         Math.hypot(
-          toX(craft.x) - event.clientX + box.left,
-          toY(craft.y) - event.clientY + box.top,
+          toX(plane.x) - event.clientX + box.left,
+          toY(plane.y) - event.clientY + box.top,
         );
-      const hit = [...crafts].sort((a, b) => reach(a) - reach(b))[0];
+      const hit = [...planes].sort((a, b) => reach(a) - reach(b))[0];
       select(hit && reach(hit) < 34 && hit !== selected ? hit : null);
     },
     { signal },

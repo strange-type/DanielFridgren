@@ -6,72 +6,70 @@ import Spacer from "../components/Spacer.astro";
 
 /** Unlisted page: not linked, not in the sitemap and closed to search engines */
 const moods = [
-  { value: "ljus", label: "Morgon" },
-  { value: "sky", label: "Skymning" },
-  { value: "dis", label: "Dis" },
+  { value: "morning", label: "Morning" },
+  { value: "dusk", label: "Dusk" },
+  { value: "haze", label: "Haze" },
 ];
 
 const character = [
-  { name: "breath", label: "Andrum mellan tonerna", min: 40, max: 300 },
-  { name: "room", label: "Rummets storlek", min: 0, max: 100 },
-  { name: "tape", label: "Bandeko", min: 0, max: 100 },
+  { name: "breath", label: "Space between notes", min: 40, max: 300 },
+  { name: "room", label: "Room", min: 0, max: 100 },
+  { name: "tape", label: "Tape echo", min: 0, max: 100 },
+  { name: "strings", label: "Strings", min: 0, max: 100 },
 ];
 
 const traffic = [
-  { name: "nair", label: "Flygplan", min: 0, max: 14, shown: true },
-  { name: "nsea", label: "Fartyg", min: 0, max: 8, shown: true },
-  { name: "vair", label: "Volym flyg", min: 0, max: 100 },
-  { name: "vsea", label: "Volym fartyg", min: 0, max: 100 },
-  { name: "speed", label: "Tempo", min: 1, max: 30, shown: true },
+  { name: "count", label: "Planes", min: 0, max: 14, shown: true },
+  { name: "speed", label: "Speed", min: 1, max: 30, shown: true },
 ];
 ---
 
-<Layout lang="sv" noindex>
+<Layout noindex>
   <Seo
     slot="head"
-    title="Himlen, långsamt"
-    description="Flygplan och fartyg spelar varsin återkommande ton. Slingorna är olika långa."
+    title="Music by Airplanes"
+    description="Every plane in the sky repeats one note. The loops are all of different lengths."
     pathname={Astro.url.pathname}
   />
   <PageWrapper>
     <Spacer size="2xl" />
     <div class="rule" data-rule></div>
     <p class="index-label">
-      <span>01</span>Ljudverk
+      <span>01</span>Sound piece
     </p>
     <div class="grid-12">
       <h1 class="display" data-split style="--col: 1 / 8">
-        Himlen, långsamt
+        Music by Airplanes
       </h1>
       <p class="text intro" style="--col: 8 / 13">
-        Varje farkost har en egen ton som återkommer. Slingorna är olika långa.
-        Trafiken är simulerad och du sitter i mitten.
+        Every plane has one note that keeps coming back. The loops are all of
+        different lengths. The traffic is simulated, and you sit in the middle.
       </p>
     </div>
 
-    <div class="himlen" data-himlen>
+    <div class="piece" data-airplanes>
       <div class="map">
         <canvas
           role="img"
-          aria-label="Karta med flygplan och fartyg runt lyssnaren"
+          aria-label="Map of the planes around the listener"
         ></canvas>
       </div>
       <div class="transport">
         <button type="button" class="button" data-play>
-          Spela
+          Play
         </button>
         <p class="status">
           <span class="status-title" data-title></span>
           <span data-details></span>
         </p>
         <button type="button" class="button button--outline" data-next>
-          Nästa farkost
+          Next lead
         </button>
       </div>
 
       <div class="grid-12 controls">
         <fieldset style="--col: 1 / 5">
-          <legend>Stämning</legend>
+          <legend>Mood</legend>
           <div class="moods">
             {moods.map(({ value, label }) => (
               <label class="mood">
@@ -83,8 +81,8 @@ const traffic = [
           <p class="text-sm" data-harmony></p>
         </fieldset>
         {[
-          { legend: "Karaktär", sliders: character, col: "5 / 9" },
-          { legend: "Trafiken", sliders: traffic, col: "9 / 13" },
+          { legend: "Character", sliders: character, col: "5 / 9" },
+          { legend: "Traffic", sliders: traffic, col: "9 / 13" },
         ].map(({ legend, sliders, col }) => (
           <fieldset style={`--col: ${col}`}>
             <legend>{legend}</legend>
@@ -105,45 +103,47 @@ const traffic = [
     <Spacer size="large" />
     <div class="rule" data-rule></div>
     <p class="index-label">
-      <span>02</span>Så spelar himlen
+      <span>02</span>How it plays
     </p>
     <div class="grid-12">
       <ul class="text how" style="--col: 3 / 11">
+        <li>A plane's heading picks its note and its altitude the octave.</li>
         <li>
-          För plan väljer kursen ton och höjden oktav. För fartyg avgör längden.
+          Its speed decides how often the note returns. The arc around the plane
+          shows how long is left.
         </li>
         <li>
-          Farten bestämmer hur ofta tonen kommer. Bågen runt farkosten visar hur
-          långt det är kvar.
+          Light aircraft are bells, jets a felt piano and jumbo jets voices.
         </li>
         <li>
-          Småplan är klockor, jetplan dämpat piano, jumbojetar röster och fartyg
-          djupa stråkar.
+          Planes that climb or descend also play strings. They have a dotted
+          ring on the map.
         </li>
         <li>
-          Harmonin byter när ett plan går in i den innersta ringen, tidigast
-          efter 45 sekunder.
+          The chord changes when a plane enters the innermost ring, at most
+          every 45 seconds.
         </li>
-        <li>Tryck på en farkost på kartan för att följa den. Resten dämpas.</li>
         <li>
-          Hör du inget på en iPhone? Slå av ljudlöst läge. Använd gärna
-          hörlurar.
+          Tap a plane to give it the lead. It improvises on the chord: rising
+          phrases when it climbs, falling when it descends, and quicker ones the
+          faster it flies. Tap it again to end the solo.
         </li>
+        <li>No sound on an iPhone? Turn off silent mode. Headphones help.</li>
       </ul>
     </div>
   </PageWrapper>
 </Layout>
 
 <script>
-  import { startHimlen } from "../scripts/himlen";
+  import { startMusicByAirplanes } from "../scripts/music-by-airplanes";
 
   let stop: (() => void) | null = null;
 
   // Runs on the first load and after every client-side navigation
   document.addEventListener("astro:page-load", () => {
     stop?.();
-    const root = document.querySelector<HTMLElement>("[data-himlen]");
-    stop = root ? startHimlen(root) : null;
+    const root = document.querySelector<HTMLElement>("[data-airplanes]");
+    stop = root ? startMusicByAirplanes(root) : null;
   });
   document.addEventListener("astro:before-swap", () => {
     stop?.();
@@ -157,7 +157,7 @@ const traffic = [
     margin-bottom: var(--space-s);
   }
 
-  .himlen {
+  .piece {
     margin-top: var(--space-m);
   }
 
