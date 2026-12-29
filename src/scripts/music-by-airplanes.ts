@@ -3,13 +3,17 @@ import { createPlayer, type Player } from "./airplanes-player";
 import {
   STEP,
   WAVE_LENGTH,
+  createOstinato,
   createWave,
   figureNote,
   placeInFigure,
   takeNotes,
+  takeOstinato,
+  type Ostinato,
   type Wave,
 } from "./airplanes-pulse";
 import {
+  LEAD_NEAR,
   TAU,
   clamp,
   createAudio,
@@ -723,6 +727,8 @@ export function startMusicByAirplanes(
   /** Notes left in the lead phrase, as [MIDI note, audio time] */
   let phrase: [number, number][] = [];
   let nextPhrase = 0;
+  /** The marimba that goes with the lead in the Pulse mood */
+  let ostinato: Ostinato | null = null;
   /** The latest live planes, or null before the first answer and when it fails */
   let reports: Report[] | null = null;
   let lastPoll = -Infinity;
@@ -927,6 +933,7 @@ export function startMusicByAirplanes(
   const changeScene = (): void => {
     phrase = [];
     nextPhrase = 0;
+    ostinato = null;
     for (const plane of planes) {
       plane.wave = null;
       plane.nextNote = null;
@@ -944,7 +951,8 @@ export function startMusicByAirplanes(
 
   /**
    * Lets the chosen plane play its phrase, then rest before the next one. Notes
-   * that are due before the horizon are written now.
+   * that are due before the horizon are written now. In the Pulse mood a marimba
+   * keeps the figure going under the phrases.
    */
   const playLead = (current: Audio, now: number, horizon: number): void => {
     if (!selected) return;
@@ -965,6 +973,20 @@ export function startMusicByAirplanes(
       const delay = Math.max(0, at - now);
       playNote(current, "lead", note, 1, placeOf(selected), { delay });
       selected.playedAt = performance.now();
+    }
+    if (!isPulse()) return;
+    ostinato ??= createOstinato(selected, now);
+    const place = placeOf(selected);
+    // In front wherever the plane is, like the lead itself
+    place.near = Math.max(place.near, LEAD_NEAR);
+    for (const { midi, volume, time } of takeOstinato(
+      ostinato,
+      selected,
+      chord(),
+      now,
+      horizon,
+    )) {
+      playNote(current, "marimba", midi, volume, place, { delay: time - now });
     }
   };
 
@@ -1283,6 +1305,7 @@ export function startMusicByAirplanes(
     selected = plane;
     phrase = [];
     nextPhrase = 0;
+    ostinato = null;
     lastDraw = -Infinity;
     describe();
   };
