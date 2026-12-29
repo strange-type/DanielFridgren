@@ -450,6 +450,26 @@
       }
     ]
   },
+  "/images/music-by-airplanes.png": {
+    "hash": "01504ff8e25b",
+    "width": 2048,
+    "height": 1152,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/music-by-airplanes-640.webp"
+      },
+      {
+        "width": 1024,
+        "url": "/images/optimized/music-by-airplanes-1024.webp"
+      },
+      {
+        "width": 1536,
+        "url": "/images/optimized/music-by-airplanes-1536.webp"
+      }
+    ],
+    "useOriginal": true
+  },
   "/images/playbook-1.png": {
     "hash": "8b61766388e2",
     "width": 1920,

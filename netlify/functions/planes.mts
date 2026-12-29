@@ -1,7 +1,7 @@
 /**
  * Live aircraft around Malmö for /music-by-airplanes/.
- * The CDN keeps each answer for 30 seconds, so adsb.lol gets at most one request
- * per half minute no matter how many are listening.
+ * The CDN keeps each answer for 88 seconds, so adsb.lol gets at most 982 requests
+ * a day no matter how many are listening. The API key allows 1,000.
  * Data: adsb.lol, Open Database License. ADSB_API_KEY is optional and raises the
  * daily quota from 500 requests.
  */
@@ -14,6 +14,8 @@ interface Aircraft {
   alt_baro?: number | "ground";
   gs?: number;
   track?: number;
+  /** Degrees per second, only sent by some planes */
+  track_rate?: number;
   baro_rate?: number;
   geom_rate?: number;
   lat?: number;
@@ -28,7 +30,7 @@ const respond = (body: unknown, seconds: number): Response =>
   Response.json(body, {
     headers: {
       "Cache-Control": "public, max-age=0, must-revalidate",
-      "Netlify-CDN-Cache-Control": `public, durable, s-maxage=${seconds}, stale-while-revalidate=30`,
+      "Netlify-CDN-Cache-Control": `public, durable, s-maxage=${seconds}`,
     },
   });
 
@@ -72,14 +74,15 @@ export default async (): Promise<Response> => {
         speed: gs * 1.852,
         altitude: altitude * 0.3048,
         climb: plane.baro_rate ?? plane.geom_rate ?? 0,
+        turn: plane.track_rate ?? null,
         time: now - (plane.seen_pos ?? 0) * 1000,
       };
     });
-    return respond({ planes }, 30);
+    return respond({ planes }, 88);
   } catch (error) {
     console.error(error);
     // Cached as well, so a failing source is left alone for a while
-    return respond({ planes: null }, 60);
+    return respond({ planes: null }, 88);
   }
 };
 

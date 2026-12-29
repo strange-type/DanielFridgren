@@ -14,9 +14,11 @@ interface Props {
   posts: WorkPost[];
   /** Which field is shown as the caption under each image */
   caption?: "title" | "description";
+  /** What the links lead to, for screen readers */
+  kind?: string;
+  /** Column placement for the cards, repeated when there are more of them */
+  placements?: { col: string; offset: string }[];
 }
-
-const { posts, caption = "title" } = Astro.props;
 
 /** Number of columns a placement spans, for example "3 / 13" is 10. */
 const spanOf = (col: string) => {
@@ -28,54 +30,59 @@ const spanOf = (col: string) => {
  * Column placement for the cards, repeated if there are more than four.
  * Images are 16:9, so a card's width also decides its size.
  */
-const placements = [
+const casePlacements = [
   { col: "3 / 13", offset: "0" },
   { col: "1 / 7", offset: "var(--space-xl)" },
   { col: "7 / 13", offset: "var(--space-xl)" },
   { col: "3 / 9", offset: "var(--space-xl)" },
 ];
+
+const {
+  posts,
+  caption = "title",
+  kind = "case study",
+  placements = casePlacements,
+} = Astro.props;
 ---
 
 <div class="grid-12 work-grid">
-  {
-    posts.map((p, i) => {
-      const place = placements[i % placements.length];
-      const image = p.heroImage
-        ? responsiveImage(
-            p.heroImage,
-            `(max-width: 768px) 100vw, ${Math.round((spanOf(place.col) / 12) * 96)}vw`,
-          )
-        : null;
-      return (
-        <a
-          class="portfolio-item link-unstyled"
-          href={p.url}
-          aria-label={`Open case study about ${p.title || p.slug}`}
-          style={`--col: ${place.col}; --offset: ${place.offset}`}
-        >
-          {image ? (
-            <div class="portfolio-media">
-              <figure class="portfolio-figure" data-reveal-image data-ascii-image>
-                <img
-                  {...image}
-                  alt={p.title || ""}
-                  loading="lazy"
-                  decoding="async"
-                />
-                <canvas class="ascii-image" aria-hidden="true"></canvas>
-              </figure>
-            </div>
-          ) : null}
-          <div class="portfolio-card-header">
-            <div class="text portfolio-card-title">
-              {(caption === "description" ? p.description : p.title) || ""}
-            </div>
-            <h3 class="portfolio-card-subtitle">{p.client || p.slug}</h3>
+  {posts.map((p, i) => {
+    const place = placements[i % placements.length];
+    const image = p.heroImage
+      ? responsiveImage(
+          p.heroImage,
+          `(max-width: 768px) 100vw, ${Math.round((spanOf(place.col) / 12) * 96)}vw`,
+        )
+      : null;
+    return (
+      <a
+        class="portfolio-item link-unstyled"
+        href={p.url}
+        aria-label={`Open ${kind} about ${p.title || p.slug}`}
+        style={`--col: ${place.col}; --offset: ${place.offset}`}
+      >
+        {image ? (
+          <div class="portfolio-media">
+            <figure class="portfolio-figure" data-reveal-image data-ascii-image>
+              <img
+                {...image}
+                alt={p.title || ""}
+                loading="lazy"
+                decoding="async"
+              />
+              <canvas class="ascii-image" aria-hidden="true"></canvas>
+            </figure>
           </div>
-        </a>
-      );
-    })
-  }
+        ) : null}
+        <div class="portfolio-card-header">
+          <div class="text portfolio-card-title">
+            {(caption === "description" ? p.description : p.title) || ""}
+          </div>
+          <h3 class="portfolio-card-subtitle">{p.client || p.slug}</h3>
+        </div>
+      </a>
+    );
+  })}
 </div>
 
 <style>

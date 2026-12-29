@@ -12,6 +12,17 @@ const posts = (await getCases()).map((item) => ({
   slug: item.id,
   url: `/work/${item.id}/`,
 }));
+
+/** Things made outside client work, shown apart from the case studies */
+const experiments = [
+  {
+    slug: "music-by-airplanes",
+    url: "/music-by-airplanes/",
+    title: "A sound piece played by the real planes around Malmö",
+    client: "Music by Airplanes",
+    heroImage: "/images/music-by-airplanes.png",
+  },
+];
 ---
 
 <Layout>
@@ -25,7 +36,9 @@ const posts = (await getCases()).map((item) => ({
     <section id="work" class="section">
       <Spacer size="xl" />
       <div class="rule" data-rule></div>
-      <p class="index-label fadeup-st"><span>01</span>Work</p>
+      <p class="index-label fadeup-st">
+        <span>01</span>Work
+      </p>
       <div class="grid-12">
         <h1 class="display" data-split style="--col: 1 / 11">
           Selected case studies
@@ -37,15 +50,34 @@ const posts = (await getCases()).map((item) => ({
       </div>
       <Spacer />
       <WorkGrid posts={posts} caption="title" />
-      {
-        posts.length === 0 ? (
-          <div class="text">
-            <p>No case posts found.</p>
-          </div>
-        ) : null
-      }
+      {posts.length === 0 ? (
+        <div class="text">
+          <p>No case posts found.</p>
+        </div>
+      ) : null}
     </section>
     <Spacer size="xl" />
-    <ContactSection number="02" band />
+    <section id="experiments" class="section">
+      <div class="rule" data-rule></div>
+      <p class="index-label fadeup-st">
+        <span>02</span>Experiments
+      </p>
+      <div class="grid-12">
+        <h2 class="display display--section" data-split style="--col: 1 / 11">
+          Outside client work
+        </h2>
+        <div class="text fadeup-st" style="--col: 1 / 7">
+          Things I make on my own.
+        </div>
+      </div>
+      <Spacer />
+      <WorkGrid
+        posts={experiments}
+        kind="experiment"
+        placements={[{ col: "3 / 13", offset: "0" }]}
+      />
+    </section>
+    <Spacer size="xl" />
+    <ContactSection number="03" band />
   </PageWrapper>
 </Layout>
