@@ -10,6 +10,7 @@ import {
   type Sound,
   type Sounds,
 } from "./airplanes-sound";
+import { STEP, placeInFigure } from "./airplanes-pulse";
 import {
   CITIES,
   COPENHAGEN,
@@ -43,12 +44,13 @@ interface Range {
 const STORAGE_KEY = "music-by-airplanes-studio";
 const PARTS = Object.keys(SOUNDS) as Instrument[];
 /** The sounds that are plucked and can be softened a lot, in contrast to the slow ones */
-const PLUCKED: Instrument[] = ["kalimba", "piano"];
+const PLUCKED: Instrument[] = ["kalimba", "piano", "marimba"];
 /** Seconds between notes while repeating */
 const PAUSES: Record<Instrument, number> = {
   kalimba: 2.5,
   piano: 4,
   voice: 8,
+  marimba: 12 * STEP,
   strings: 14,
   lead: 11,
   answer: 5,
@@ -65,6 +67,7 @@ const PLAYERS: Record<Instrument, string[]> = {
   kalimba: ["Light aircraft", "Helicopter"],
   piano: ["Jet", "Regional plane"],
   voice: ["Wide-body jet"],
+  marimba: ["Jet", "Regional plane", "Light aircraft", "Wide-body jet"],
   strings: ["Jet", "Regional plane", "Wide-body jet"],
   lead: ["Jet"],
   answer: ["Jet"],
@@ -83,8 +86,8 @@ function rangeOf(part: Instrument, property: Property): Range {
     return { min: -2, max: plucked ? 2 : 1, ...doubling };
   }
   if (property === "brightness") {
-    // These two have no filter, so they can only get darker
-    const open = part === "kalimba" || part === "answer";
+    // These have no filter, so they can only get darker
+    const open = ["kalimba", "marimba", "answer"].includes(part);
     return { min: -2, max: open ? 0 : 2, ...doubling };
   }
   return {
@@ -253,7 +256,12 @@ export function startAirplanesStudio(): () => void {
     show("distance", `${slider("distance").value} km`);
     show("altitude", `${slider("altitude").value} km`);
     show("speed", `${slider("speed").value} km/h`);
-    show("heading", NOTES[noteOf(readPlane(), chord()) % 12]);
+    show(
+      "heading",
+      part() === "marimba"
+        ? `step ${placeInFigure(readPlane()) + 1}`
+        : NOTES[noteOf(readPlane(), chord()) % 12],
+    );
   };
 
   const showSound = (): void => {

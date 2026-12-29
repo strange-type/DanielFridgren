@@ -4,7 +4,7 @@
  */
 
 export type Instrument =
-  "kalimba" | "piano" | "voice" | "strings" | "lead" | "answer";
+  "kalimba" | "piano" | "voice" | "marimba" | "strings" | "lead" | "answer";
 
 /** How an instrument is set. Everything but the octave is a factor, 1 as built. */
 export interface Sound {
@@ -74,6 +74,8 @@ export const SOUNDS: Sounds = {
   kalimba: { ...AS_BUILT },
   piano: { ...AS_BUILT, attack: 0.25 },
   voice: { ...AS_BUILT },
+  // A fast pulse needs a drier sound
+  marimba: { ...AS_BUILT, room: 0.5, echo: 0.3 },
   strings: { ...AS_BUILT },
   lead: { ...AS_BUILT },
   answer: { ...AS_BUILT },
@@ -214,6 +216,7 @@ export function playNote(
     kalimba: 0.34,
     piano: 0.5,
     voice: 1.1,
+    marimba: 0.34,
     strings: 0.6,
     lead: 0.62,
     answer: 0.42,
@@ -302,6 +305,13 @@ export function playNote(
     tone("triangle", [1.001, 0.12], [0.004, 0, 0.9], tine);
     tone("sine", [2.76, 0.1], [0.003, 0, 0.5], tine);
     tone("sine", [5.4, 0.05], [0.002, 0, 0.16], tine);
+  } else if (instrument === "marimba") {
+    // Tuned like the bars of a marimba, where low ones ring longer
+    const ring = clamp(1.7 - (midi - 48) / 40, 0.5, 1.7);
+    const bar = shade();
+    tone("sine", [1, 0.7], [0.003, 0, ring], bar);
+    tone("sine", [3.98, 0.14], [0.002, 0, ring * 0.2], bar);
+    tone("sine", [9.6, 0.035], [0.001, 0, 0.06], bar);
   } else if (instrument === "piano") {
     // A smaller plane gets a shorter ring and less body
     const ring = 0.4 + size * 0.9;
