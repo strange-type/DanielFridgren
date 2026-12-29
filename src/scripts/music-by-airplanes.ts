@@ -615,14 +615,13 @@ export const defaults: Settings = {
   traffic: "live",
 };
 
-/** Stored settings, or the defaults when there are none or storage is blocked */
-function loadSettings(): Settings {
+/** Stored settings, or nothing when there are none or storage is blocked */
+function readStored(): Partial<Settings> {
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
-    const settings = { ...defaults, ...stored };
-    return settings.mood in MOODS ? settings : defaults;
+    return stored.mood in MOODS ? stored : {};
   } catch {
-    return defaults;
+    return {};
   }
 }
 
@@ -645,7 +644,7 @@ export function startMusicByAirplanes(
   const playButton = find<HTMLButtonElement>("[data-play]");
   const title = find("[data-title]");
   const details = find("[data-details]");
-  const harmony = find("[data-harmony]");
+  const harmony = root.querySelector("[data-harmony]");
   const notice = find("[data-notice]");
   const trafficInputs = [
     ...root.querySelectorAll<HTMLInputElement>("[name=traffic]"),
@@ -659,7 +658,15 @@ export function startMusicByAirplanes(
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const dark = matchMedia("(prefers-color-scheme: dark)");
 
-  let settings = { ...loadSettings() };
+  // Only what can be set on this page: the studio's choices stay in the studio
+  const controls = [...SLIDERS, "mood", "traffic"].filter((name) =>
+    root.querySelector(`[name=${name}]`),
+  );
+  const pickControls = (values: Partial<Settings>): Partial<Settings> =>
+    Object.fromEntries(
+      Object.entries(values).filter(([name]) => controls.includes(name)),
+    );
+  let settings: Settings = { ...defaults, ...pickControls(readStored()) };
   let planes: Plane[] = [];
   let selected: Plane | null = null;
   let nextId = 0;
@@ -1171,9 +1178,11 @@ export function startMusicByAirplanes(
       title.textContent = waiting && isLive() ? "Looking up." : "Empty sky.";
       details.textContent = "";
     }
-    harmony.textContent = `Chord ${(chordIndex % 4) + 1} of 4: ${chord()
-      .map((tone) => NOTES[tone])
-      .join(" ")}`;
+    if (harmony) {
+      harmony.textContent = `Chord ${(chordIndex % 4) + 1} of 4: ${chord()
+        .map((tone) => NOTES[tone])
+        .join(" ")}`;
+    }
   };
 
   const select = (plane: Plane | null): void => {
@@ -1184,12 +1193,14 @@ export function startMusicByAirplanes(
   };
 
   const showValues = (): void => {
-    find("[data-value=count]").textContent = String(settings.count);
+    const count = root.querySelector("[data-value=count]");
+    if (count) count.textContent = String(settings.count);
   };
 
   const save = (): void => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+      const stored = { ...readStored(), ...pickControls(settings) };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
     } catch {
       // Private browsing: the settings last for this visit only
     }
@@ -1287,7 +1298,8 @@ export function startMusicByAirplanes(
     );
   }
   for (const name of SLIDERS) {
-    const input = find<HTMLInputElement>(`[name=${name}]`);
+    const input = root.querySelector<HTMLInputElement>(`[name=${name}]`);
+    if (!input) continue;
     input.value = String(settings[name]);
     input.addEventListener(
       "input",

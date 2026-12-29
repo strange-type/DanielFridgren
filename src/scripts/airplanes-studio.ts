@@ -239,7 +239,7 @@ export function startAirplanesStudio(): () => void {
 
   const showText = (): void => {
     const changes: Record<string, object> = changesIn(sounds);
-    const character = (["breath", "room", "tape", "strings"] as const)
+    const character = (["breath", "room", "tape", "strings", "count"] as const)
       .map((name) => [name, Number(slider(name, piece).value)] as const)
       .filter(([name, value]) => value !== defaults[name]);
     if (character.length) changes.character = Object.fromEntries(character);

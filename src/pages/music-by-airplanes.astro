@@ -26,9 +26,9 @@ import Piece from "../components/airplanes/Piece.astro";
         Music by Airplanes
       </h1>
       <p class="text intro" style="--col: 8 / 13">
-        Every plane has one note that keeps coming back. The loops are all of
-        different lengths. These are the real planes around Malmö right now, and
-        you sit in the middle.
+        Inspired by Brian Eno's album <cite>Ambient 1: Music for Airports</cite>
+        . The real planes around Malmö play it right now. Flight data decides
+        what each one sounds like, and chance does the rest.
       </p>
     </div>
 
@@ -42,52 +42,28 @@ import Piece from "../components/airplanes/Piece.astro";
     <div class="grid-12">
       <ul class="text how" style="--col: 3 / 11">
         <li>
-          The smaller the plane, the lighter the sound. Wide-body jets are deep
-          voices, jets a felt piano, and regional planes the same piano an
-          octave up with a shorter ring.
+          Every plane repeats its own note in a loop of its own length, so the
+          music never plays the same way twice. Heading picks the note, speed
+          the length of the loop.
         </li>
         <li>
-          Light aircraft play small figures on a kalimba: upwards in a right
-          turn, downwards in a left turn, rocking straight ahead. Helicopters
-          flutter on one note.
+          The smaller the plane, the lighter the sound: deep voices for
+          wide-body jets, felt piano for other airliners and kalimba for light
+          aircraft.
         </li>
         <li>
-          A plane's heading picks its note. The higher it flies, the more you
-          hear of the room around it.
+          Strings join in when a larger plane climbs or descends, and the city
+          it is flying to answers with a note from its direction.
         </li>
+        <li>Tap a plane to let it improvise a solo. Tap it again to end it.</li>
         <li>
-          Its speed decides how often the note returns. The arc around the plane
-          shows how long is left.
-        </li>
-        <li>
-          Larger planes also play strings when they climb or descend. They have
-          a dotted ring on the map.
-        </li>
-        <li>
-          The city a plane is flying to answers it. Every city has its own note,
-          heard from its direction, and the farther away it is, the longer the
-          answer takes.
-        </li>
-        <li>
-          The chord changes when a plane comes within 50 km, or after four
-          minutes. Late at night there may be only one plane, or none.
-        </li>
-        <li>
-          Tap a plane to give it the lead. It improvises on the chord: rising
-          phrases when it climbs, falling when it descends, and quicker ones the
-          faster it flies. Tap it again to end the solo.
-        </li>
-        <li>
-          Live positions come from <a href="https://www.adsb.lol/">adsb.lol</a>,
-          volunteers with small antennas, under the{" "}
+          Positions come from <a href="https://www.adsb.lol/">adsb.lol</a>, run
+          by volunteers, under the{" "}
           <a href="https://opendatacommons.org/licenses/odbl/1-0/">
             Open Database License
           </a>
-          . They are up to half a minute old, and the planes glide in between.
-          Routes come from a volunteer database and are sometimes missing or
-          wrong.
+          . Routes are sometimes missing or wrong.
         </li>
-        <li>No sound on an iPhone? Turn off silent mode. Headphones help.</li>
       </ul>
     </div>
   </PageWrapper>
@@ -114,6 +90,10 @@ import Piece from "../components/airplanes/Piece.astro";
   .intro {
     align-self: end;
     margin-bottom: var(--space-s);
+  }
+
+  cite {
+    font-style: italic;
   }
 
   .how {
