@@ -3,7 +3,14 @@ import Choice from "./Choice.astro";
 import Group from "./Group.astro";
 import Slider from "./Slider.astro";
 
-/** The map, the play button and the controls of Music by Airplanes */
+/** The map and the play button of Music by Airplanes, with a choice of mood */
+interface Props {
+  /** Adds the rest of the controls, for the sound studio */
+  studio?: boolean;
+}
+
+const { studio = false } = Astro.props;
+
 const moods = [
   { value: "morning", label: "Morning" },
   { value: "dusk", label: "Dusk" },
@@ -41,28 +48,36 @@ const character = [
     </p>
   </div>
 
-  <div class="grid-12 controls">
-    <div class="choices" style="--col: 1 / 5">
-      <Choice legend="Sky" name="traffic" options={sources}>
-        <p class="text-sm" data-notice aria-live="polite"></p>
-      </Choice>
+  {studio ? (
+    <div class="grid-12 controls">
+      <div class="choices" style="--col: 1 / 5">
+        <Choice legend="Sky" name="traffic" options={sources}>
+          <p class="text-sm" data-notice aria-live="polite" />
+        </Choice>
+        <Choice legend="Mood" name="mood" options={moods}>
+          <p class="text-sm" data-harmony />
+        </Choice>
+      </div>
+      <div style="--col: 5 / 9">
+        <Group legend="Character">
+          {character.map((slider) => (
+            <Slider {...slider} />
+          ))}
+        </Group>
+      </div>
+      <div style="--col: 9 / 13">
+        <Group legend="Traffic">
+          <Slider name="count" label="Planes playing" min={0} max={14} shown />
+        </Group>
+      </div>
+    </div>
+  ) : (
+    <div class="controls">
       <Choice legend="Mood" name="mood" options={moods}>
-        <p class="text-sm" data-harmony></p>
+        <p class="text-sm" data-notice aria-live="polite" />
       </Choice>
     </div>
-    <div style="--col: 5 / 9">
-      <Group legend="Character">
-        {character.map((slider) => (
-          <Slider {...slider} />
-        ))}
-      </Group>
-    </div>
-    <div style="--col: 9 / 13">
-      <Group legend="Traffic">
-        <Slider name="count" label="Planes playing" min={0} max={14} shown />
-      </Group>
-    </div>
-  </div>
+  )}
 </div>
 
 <style>
