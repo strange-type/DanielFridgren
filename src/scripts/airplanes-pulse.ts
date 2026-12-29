@@ -62,8 +62,8 @@ export function figureNote(
   place: number,
   bar = 0,
 ): number | null {
-  // The largest planes keep the pulse in the bass
-  if (plane.size > 0.9) return place % 2 ? null : 48 + chord[0];
+  // The largest planes keep the pulse in the bass, between E2 and D♯3
+  if (plane.size > 0.9) return place % 2 ? null : 40 + ((chord[0] + 8) % 12);
   const step = FIGURE[place];
   if (step === null) return null;
   // The figure grows by a note per bar in a climb, and shrinks in a descent
