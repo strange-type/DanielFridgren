@@ -1,0 +1,31 @@
+---
+/** A titled group of controls */
+interface Props {
+  legend: string;
+}
+
+const { legend } = Astro.props;
+---
+
+<fieldset>
+  <legend>{legend}</legend>
+  <slot />
+</fieldset>
+
+<style>
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    padding: 0;
+    margin-bottom: var(--space-s);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+</style>

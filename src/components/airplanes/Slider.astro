@@ -1,0 +1,81 @@
+---
+/** A labelled slider. With shown, its value is written beside the label. */
+interface Props {
+  label: string;
+  name: string;
+  min: number;
+  max: number;
+  step?: number;
+  value?: number;
+  shown?: boolean;
+}
+
+const { label, name, min, max, step, value, shown } = Astro.props;
+---
+
+<label class="slider" data-control={name}>
+  <span>
+    {label}
+    {shown && <output data-value={name} />}
+  </span>
+  <input
+    type="range"
+    name={name}
+    min={min}
+    max={max}
+    step={step}
+    value={value}
+  />
+</label>
+
+<style>
+  .slider {
+    display: block;
+    font-size: var(--fs-sm);
+  }
+  .slider > span {
+    display: flex;
+    justify-content: space-between;
+  }
+  .slider output {
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .slider input {
+    display: block;
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+  .slider input::-webkit-slider-runnable-track {
+    height: 1px;
+    background: var(--color-fg);
+  }
+  .slider input::-moz-range-track {
+    height: 1px;
+    background: var(--color-fg);
+  }
+  .slider input::-webkit-slider-thumb {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-orange-text);
+  }
+  .slider input::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-orange-text);
+  }
+  .slider input:focus-visible {
+    outline: 2px solid var(--color-orange);
+    outline-offset: 2px;
+  }
+</style>

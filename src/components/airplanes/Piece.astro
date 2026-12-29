@@ -1,0 +1,159 @@
+---
+import Choice from "./Choice.astro";
+import Group from "./Group.astro";
+import Slider from "./Slider.astro";
+
+/** The map, the play button and the controls of Music by Airplanes */
+const moods = [
+  { value: "morning", label: "Morning" },
+  { value: "dusk", label: "Dusk" },
+  { value: "haze", label: "Haze" },
+];
+
+const sources = [
+  { value: "live", label: "Live" },
+  { value: "simulated", label: "Simulated" },
+];
+
+const character = [
+  { name: "breath", label: "Space between notes", min: 40, max: 300 },
+  { name: "room", label: "Room", min: 0, max: 100 },
+  { name: "tape", label: "Tape echo", min: 0, max: 100 },
+  { name: "strings", label: "Strings", min: 0, max: 100 },
+];
+---
+
+<div class="piece" data-airplanes>
+  <div class="map">
+    <canvas
+      tabindex="0"
+      role="application"
+      aria-label="Map of the planes around the listener. The left and right arrow keys choose which plane leads, Escape ends the lead."
+    ></canvas>
+  </div>
+  <div class="transport">
+    <button type="button" class="button" data-play>
+      Play
+    </button>
+    <p class="status">
+      <span class="status-title" data-title></span>
+      <span data-details></span>
+    </p>
+  </div>
+
+  <div class="grid-12 controls">
+    <div class="choices" style="--col: 1 / 5">
+      <Choice legend="Sky" name="traffic" options={sources}>
+        <p class="text-sm" data-notice aria-live="polite"></p>
+      </Choice>
+      <Choice legend="Mood" name="mood" options={moods}>
+        <p class="text-sm" data-harmony></p>
+      </Choice>
+    </div>
+    <div style="--col: 5 / 9">
+      <Group legend="Character">
+        {character.map((slider) => (
+          <Slider {...slider} />
+        ))}
+      </Group>
+    </div>
+    <div style="--col: 9 / 13">
+      <Group legend="Traffic">
+        <Slider name="count" label="Planes playing" min={0} max={14} shown />
+      </Group>
+    </div>
+  </div>
+</div>
+
+<style>
+  .piece {
+    margin-top: var(--space-m);
+  }
+
+  /* Full width, like the glyph hero */
+  .map {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    height: clamp(22rem, 72svh, 50rem);
+    border-block: 1px solid var(--color-fg);
+  }
+  .map canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+
+  .map canvas:focus-visible {
+    outline: 2px solid var(--color-orange);
+    outline-offset: -2px;
+  }
+
+  .transport {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    padding: var(--space-s) 0;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-subtle);
+    /* Covers the full-width map in the page margins while the bar sticks */
+    box-shadow: 0 0 0 100vw var(--color-bg);
+    clip-path: inset(0 -100vw);
+  }
+  .transport .button {
+    flex: none;
+  }
+  .transport [data-play] {
+    min-width: 9.5rem;
+    justify-content: center;
+  }
+  .status {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .status-title {
+    display: block;
+    font-weight: 500;
+    color: var(--color-fg);
+  }
+
+  .controls {
+    margin-top: var(--space-l);
+    --row-gap: var(--space-l);
+  }
+  .choices {
+    display: grid;
+    gap: var(--space-m);
+    align-content: start;
+  }
+  @media (max-width: 768px) {
+    .transport {
+      flex-wrap: wrap;
+      gap: var(--space-2xs) var(--space-s);
+    }
+    .status {
+      order: -1;
+      flex-basis: 100%;
+      min-height: 5.6em;
+    }
+    .transport .button {
+      flex: 1;
+      justify-content: center;
+      padding-inline: var(--space-2xs);
+    }
+    .transport .button::after {
+      display: none;
+    }
+    .map {
+      height: min(100vw, 62svh);
+    }
+  }
+</style>
