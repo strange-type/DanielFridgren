@@ -180,11 +180,12 @@ export const MOODS: Record<Mood, number[][]> = {
     [9, 11, 2, 4, 6],
     [2, 4, 6, 9, 11],
   ],
+  // B Dorian without major thirds. The notes stay while the bass moves under them.
   pulse: [
-    [2, 4, 6, 9, 1],
-    [11, 2, 4, 6, 9],
-    [7, 9, 11, 2, 6],
-    [9, 11, 1, 4, 6],
+    [11, 1, 2, 4, 6],
+    [4, 11, 1, 2, 6],
+    [6, 9, 11, 1, 4],
+    [8, 11, 1, 4, 6],
   ],
 };
 
