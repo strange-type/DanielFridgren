@@ -100,6 +100,9 @@ export const partOfTurn = (heading: number): number =>
 export const random = (min: number, max: number): number =>
   min + Math.random() * (max - min);
 
+/** How close the lead sounds at least, however far away its plane is */
+export const LEAD_NEAR = 0.7;
+
 /** Seconds it takes to go from one mood to another */
 const CROSSFADE = 1.5;
 
@@ -264,7 +267,7 @@ export function playNote(
   const start = context.currentTime + 0.06 + delay;
   const pitch = 440 * Math.pow(2, (midi - 69) / 12 + sound.octave);
   // The lead stays in front wherever its plane is
-  const near = Math.max(closeBy, instrument === "lead" ? 0.7 : 0);
+  const near = Math.max(closeBy, instrument === "lead" ? LEAD_NEAR : 0);
 
   const levels: Record<Instrument, number> = {
     kalimba: 0.34,

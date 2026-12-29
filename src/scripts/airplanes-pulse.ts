@@ -32,6 +32,19 @@ export interface Wave {
   next: number;
 }
 
+/** The marimba that goes with the lead for as long as a plane has it */
+export interface Ostinato {
+  /** The pulse it starts on, counted from the start of the piece */
+  first: number;
+  /** Where in the figure pulse 0 is */
+  offset: number;
+  /** The next pulse to play, counted from the start of the piece */
+  next: number;
+}
+
+/** The bars in which the lead's figure grows, stays whole and thins out again */
+const OSTINATO_BARS = 24;
+
 /** The place in the figure where a plane starts: its heading, as on a clock */
 export const placeInFigure = (plane: Plane): number =>
   Math.floor(partOfTurn(plane.heading) * BAR);
@@ -104,5 +117,44 @@ export function takeNotes(
   }
   plane.slid = (plane.slid + wave.slides.length) % BAR;
   plane.wave = null;
+  return notes;
+}
+
+/** The lead's marimba from the first pulse after the given time */
+export function createOstinato(plane: Plane, time: number): Ostinato {
+  const first = Math.ceil(time / STEP);
+  return { first, offset: placeInFigure(plane) + plane.slid, next: first };
+}
+
+/**
+ * Takes the lead's notes that are due before the horizon, as MIDI note, volume
+ * and time. They never slide, so the plane's own waves drift against them.
+ */
+export function takeOstinato(
+  ostinato: Ostinato,
+  plane: Plane,
+  chord: number[],
+  now: number,
+  horizon: number,
+): { midi: number; volume: number; time: number }[] {
+  const notes: { midi: number; volume: number; time: number }[] = [];
+  // Every lead plays the whole figure in the same register, above the jets
+  const player = { ...plane, size: 0.35, climb: 1 };
+  // After a hiccup it goes on from the pulse where the others are
+  ostinato.next = Math.max(ostinato.next, Math.ceil(now / STEP));
+  while (ostinato.next * STEP <= horizon) {
+    const pulse = ostinato.next++;
+    const bar = Math.floor((pulse - ostinato.first) / BAR) % OSTINATO_BARS;
+    const midi = figureNote(
+      player,
+      chord,
+      (pulse + ostinato.offset) % BAR,
+      Math.min(bar, OSTINATO_BARS - 1 - bar),
+    );
+    if (midi !== null) {
+      const volume = 0.85 + 0.15 * Math.random();
+      notes.push({ midi, volume, time: pulse * STEP });
+    }
+  }
   return notes;
 }
