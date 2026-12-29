@@ -16,6 +16,7 @@ import {
   playNote,
   random,
   setRoom,
+  startScene,
   type Audio,
   type Desk,
   type Instrument,
@@ -708,6 +709,10 @@ export function startMusicByAirplanes(
   let nextId = 0;
   let chordIndex = 0;
   let lastShift = 0;
+  /** Where the calm moods were in their chords when Pulse took over */
+  let calmIndex = 0;
+  /** Until this time, waves start in the middle after a change of mood */
+  let entering = 0;
   let ringLit = -Infinity;
   let audio: Audio | null = null;
   let player: Player | null = null;
@@ -914,6 +919,25 @@ export function startMusicByAirplanes(
     if (audio) setRoom(audio, settings.room, settings.tape);
   };
 
+  /** Crossfades to the chosen mood, where the planes come in right away */
+  const changeScene = (): void => {
+    phrase = [];
+    nextPhrase = 0;
+    for (const plane of planes) {
+      plane.wave = null;
+      plane.nextNote = null;
+    }
+    if (!audio) return;
+    startScene(audio);
+    applyRoom();
+    const now = audio.context.currentTime;
+    lastShift = now;
+    entering = now + 4;
+    planes.forEach((plane, index) => {
+      plane.nextNote = now + 0.05 + index * 0.35 + random(0, 0.3);
+    });
+  };
+
   /**
    * Lets the chosen plane play its phrase, then rest before the next one. Notes
    * that are due before the horizon are written now.
@@ -958,8 +982,10 @@ export function startMusicByAirplanes(
       if (now + ahead >= plane.nextNote) {
         const wait = Math.max(0, plane.nextNote - now);
         const parts: Instrument[] = [];
-        if (isPulse()) plane.wave = createWave(plane, now + wait);
-        else parts.push(instrumentOf(plane));
+        if (isPulse()) {
+          const into = now < entering ? 36 : 0;
+          plane.wave = createWave(plane, now + wait, into);
+        } else parts.push(instrumentOf(plane));
         if (hasStrings(plane) && settings.strings > 0) parts.push("strings");
         if (plane.route) parts.push("answer");
         for (const part of parts) {
@@ -1337,14 +1363,11 @@ export function startMusicByAirplanes(
         const wasPulse = isPulse();
         settings.mood = input.value as Mood;
         if (wasPulse !== isPulse()) {
-          // Nobody should have to wait half a minute to hear the change
-          phrase = [];
-          nextPhrase = 0;
-          for (const plane of planes) {
-            plane.wave = null;
-            plane.nextNote = null;
-          }
+          // The calm moods go on from the chord where they were left
+          if (isPulse()) calmIndex = chordIndex;
+          chordIndex = isPulse() ? 0 : calmIndex;
         }
+        changeScene();
         describe();
         save();
       },
