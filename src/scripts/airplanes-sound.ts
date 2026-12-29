@@ -27,9 +27,8 @@ export interface Desk {
 }
 
 /** The parts of the audio graph that are used after setup */
-export interface Audio {
-  context: AudioContext;
-  master: GainNode;
+/** The part of the graph that rings: the notes, their echo and their room */
+interface Scene {
   /** Where notes go: straight ahead, to the echo and to the room */
   bus: GainNode;
   echoBus: GainNode;
@@ -37,6 +36,16 @@ export interface Audio {
   wet: GainNode;
   echoIn: GainNode;
   feedback: GainNode;
+  /** Fades the scene in from silence */
+  enter: () => void;
+  /** Fades the scene out, with everything that still rings or waits in it */
+  leave: () => void;
+}
+
+export interface Audio extends Scene {
+  context: AudioContext;
+  master: GainNode;
+  impulse: AudioBuffer;
   /** The finished sound, for the caller to connect to the speakers */
   output: AudioNode;
   desk: Desk;
@@ -88,22 +97,97 @@ export const clamp = (value: number, min = 0, max = 1): number =>
 export const random = (min: number, max: number): number =>
   min + Math.random() * (max - min);
 
-/** Builds the tape, echo and room that all notes pass through */
-export function createAudio(desk: Desk = SITE_DESK): Audio {
-  // Larger buffers than for games: a short delay is fine, crackles are not
-  const context = new AudioContext({ latencyHint: "playback" });
-  const rate = context.sampleRate;
+/** Seconds it takes to go from one mood to another */
+const CROSSFADE = 1.5;
+
+/** Builds an empty scene with its own tape, echo and room, silent until setRoom */
+function createScene(
+  context: AudioContext,
+  master: GainNode,
+  impulse: AudioBuffer,
+): Scene {
   const gain = (value: number) => new GainNode(context, { gain: value });
   const lowpass = (frequency: number) =>
     new BiquadFilterNode(context, { type: "lowpass", frequency, Q: 0.3 });
-
-  const master = gain(0);
   const bus = gain(1);
   const echoBus = gain(1);
   const send = gain(1);
   const wet = gain(0);
   const echoIn = gain(0);
   const feedback = gain(0);
+  const mix = gain(1);
+  const room = new ConvolverNode(context, { buffer: impulse });
+
+  // Tape: two slow waves pull on a short delay, so the pitch drifts slightly
+  const wow = new DelayNode(context, { maxDelayTime: 0.1, delayTime: 0.02 });
+  const echoWow = new DelayNode(context, {
+    maxDelayTime: 0.1,
+    delayTime: 0.02,
+  });
+  const drifts = [
+    [0.31, 0.0011],
+    [0.083, 0.0019],
+  ].map(([frequency, depth]) => {
+    const drift = new OscillatorNode(context, { frequency });
+    const pull = gain(depth);
+    drift.connect(pull).connect(wow.delayTime);
+    pull.connect(echoWow.delayTime);
+    drift.start();
+    return drift;
+  });
+  const warm = lowpass(5200);
+  const echo = new DelayNode(context, { maxDelayTime: 10, delayTime: 6.3 });
+  const echoTone = lowpass(1900);
+
+  bus.connect(wow).connect(warm).connect(mix);
+  send.connect(room).connect(wet).connect(mix);
+  echoBus.connect(echoWow).connect(lowpass(5200)).connect(echoIn);
+  echoIn.connect(echo).connect(echoTone);
+  echoTone.connect(feedback).connect(echo);
+  echoTone.connect(mix);
+  echoTone.connect(send);
+  mix.connect(master);
+
+  return {
+    bus,
+    echoBus,
+    send,
+    wet,
+    echoIn,
+    feedback,
+    enter: () => {
+      const now = context.currentTime;
+      mix.gain.setValueAtTime(0, now);
+      mix.gain.linearRampToValueAtTime(1, now + CROSSFADE / 4);
+    },
+    leave: () => {
+      const now = context.currentTime;
+      mix.gain.cancelAndHoldAtTime?.(now);
+      mix.gain.setTargetAtTime(0, now, CROSSFADE / 2);
+      drifts[0].addEventListener("ended", () => {
+        mix.disconnect();
+        feedback.disconnect();
+      });
+      for (const drift of drifts) drift.stop(now + CROSSFADE * 4);
+    },
+  };
+}
+
+/** Crossfades from all that sounds to an empty scene. Call setRoom after it. */
+export function startScene(audio: Audio): void {
+  audio.leave();
+  Object.assign(audio, createScene(audio.context, audio.master, audio.impulse));
+  audio.enter();
+}
+
+/** Builds the tape, echo and room that all notes pass through */
+export function createAudio(desk: Desk = SITE_DESK): Audio {
+  // Larger buffers than for games: a short delay is fine, crackles are not
+  const context = new AudioContext({ latencyHint: "playback" });
+  const rate = context.sampleRate;
+  const gain = (value: number) => new GainNode(context, { gain: value });
+
+  const master = gain(0);
 
   // A six second room that gets darker as it rings out
   const impulse = context.createBuffer(2, rate * 6, rate);
@@ -118,28 +202,6 @@ export function createAudio(desk: Desk = SITE_DESK): Audio {
         level * Math.pow(1 - progress, 2.4) * Math.min(1, i / rate / 0.04);
     }
   }
-  const room = new ConvolverNode(context, { buffer: impulse });
-
-  // Tape: two slow waves pull on a short delay, so the pitch drifts slightly
-  const wow = new DelayNode(context, { maxDelayTime: 0.1, delayTime: 0.02 });
-  const echoWow = new DelayNode(context, {
-    maxDelayTime: 0.1,
-    delayTime: 0.02,
-  });
-  for (const [frequency, depth] of [
-    [0.31, 0.0011],
-    [0.083, 0.0019],
-  ]) {
-    const drift = new OscillatorNode(context, { frequency });
-    const pull = gain(depth);
-    drift.connect(pull).connect(wow.delayTime);
-    pull.connect(echoWow.delayTime);
-    drift.start();
-  }
-  const warm = lowpass(5200);
-  const echo = new DelayNode(context, { maxDelayTime: 10, delayTime: 6.3 });
-  const echoTone = lowpass(1900);
-
   // Evens out busy moments. The ceiling after it leaves normal levels untouched
   // and only rounds off what would otherwise clip.
   const compressor = new DynamicsCompressorNode(context, {
@@ -160,24 +222,13 @@ export function createAudio(desk: Desk = SITE_DESK): Audio {
     }),
   });
 
-  bus.connect(wow).connect(warm).connect(master);
-  send.connect(room).connect(wet).connect(master);
-  echoBus.connect(echoWow).connect(lowpass(5200)).connect(echoIn);
-  echoIn.connect(echo).connect(echoTone);
-  echoTone.connect(feedback).connect(echo);
-  echoTone.connect(master);
-  echoTone.connect(send);
   master.connect(compressor).connect(gain(0.5)).connect(ceiling);
 
   return {
     context,
     master,
-    bus,
-    echoBus,
-    send,
-    wet,
-    echoIn,
-    feedback,
+    impulse,
+    ...createScene(context, master, impulse),
     output: ceiling,
     desk,
   };

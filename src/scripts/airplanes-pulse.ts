@@ -36,16 +36,19 @@ export interface Wave {
 export const placeInFigure = (plane: Plane): number =>
   Math.floor((((plane.heading / TAU + 2) % 1) * BAR) % BAR);
 
-/** A wave from the first pulse after the given time. Fast planes slide more. */
-export function createWave(plane: Plane, time: number): Wave {
+/**
+ * A wave from the first pulse after the given time. Fast planes slide more. With
+ * into, it starts that many pulses into the swell.
+ */
+export function createWave(plane: Plane, time: number, into = 0): Wave {
   const count = clamp(Math.round(plane.speed / 350), 1, 3);
   return {
-    first: Math.ceil(time / STEP),
+    first: Math.ceil(time / STEP) - into,
     offset: placeInFigure(plane) + plane.slid,
     slides: Array.from({ length: count }, (_, index) =>
       Math.floor(((index + 1) * WAVE_BARS) / (count + 1)),
     ),
-    next: 0,
+    next: into,
   };
 }
 
