@@ -1,4 +1,5 @@
 import { coastRings } from "../data/oresund-coast";
+import { createPlayer, type Player } from "./airplanes-player";
 import {
   TAU,
   clamp,
@@ -95,6 +96,8 @@ const KM_PER_DEGREE = 111.2;
 /** Seconds between requests for live positions, while playing and while silent */
 const POLL_PLAYING = 30;
 const POLL_SILENT = 300;
+/** Seconds of music written ahead while hidden, when phones slow down the page */
+const HIDDEN_LEAD_TIME = 10;
 /** Simulated planes fly this many times faster than real ones */
 const SIMULATED_SPEED = 3;
 const STORAGE_KEY = "music-by-airplanes";
@@ -535,7 +538,8 @@ export const placeOf = (plane: Plane): Place => ({
 
 /**
  * Plays what a plane has to say on one instrument. The strings have a volume of
- * their own, from 0 to 100. Returns the notes that were started.
+ * their own, from 0 to 100, and wait is in seconds. Returns the notes that were
+ * started.
  */
 export function playPart(
   audio: Audio,
@@ -543,22 +547,29 @@ export function playPart(
   plane: Plane,
   chord: number[],
   strings: number,
+  wait = 0,
 ): (GainNode | null)[] {
   const place = placeOf(plane);
   const { size, climb } = plane;
   if (part === "strings") {
     const low = stringNoteOf(plane, chord);
-    return [playNote(audio, part, low, strings / 75, place, { climb })];
+    return [
+      playNote(audio, part, low, strings / 75, place, { climb, delay: wait }),
+    ];
   }
   if (part === "answer") {
     if (!plane.route) return [];
     const answer = answerFrom(plane, plane.route, chord);
     const { midi, volume, delay } = answer;
-    return [playNote(audio, part, midi, volume, answer.place, { delay })];
+    return [
+      playNote(audio, part, midi, volume, answer.place, {
+        delay: wait + delay,
+      }),
+    ];
   }
   if (part === "lead") {
     return createPhrase(plane, chord).map(([midi, delay]) =>
-      playNote(audio, part, midi, 1, place, { delay }),
+      playNote(audio, part, midi, 1, place, { delay: wait + delay }),
     );
   }
   const notes: [number, number][] =
@@ -568,7 +579,10 @@ export function playPart(
   return notes.map(([midi, delay], index) => {
     // The first note of a figure carries it, the rest trail off
     const level = 1 - Math.min(index, 4) * 0.13;
-    return playNote(audio, part, midi, level, place, { delay, size });
+    return playNote(audio, part, midi, level, place, {
+      delay: wait + delay,
+      size,
+    });
   });
 }
 
@@ -653,6 +667,7 @@ export function startMusicByAirplanes(
   let lastShift = 0;
   let ringLit = -Infinity;
   let audio: Audio | null = null;
+  let player: Player | null = null;
   let playing = false;
   let lastStep = performance.now();
   let spawnTimer = 0;
@@ -845,20 +860,25 @@ export function startMusicByAirplanes(
     if (audio) setRoom(audio, settings.room, settings.tape);
   };
 
-  /** Lets the chosen plane play its phrase, then rest before the next one */
-  const playLead = (current: Audio, now: number): void => {
+  /**
+   * Lets the chosen plane play its phrase, then rest before the next one. Notes
+   * that are due before the horizon are written now.
+   */
+  const playLead = (current: Audio, now: number, horizon: number): void => {
     if (!selected) return;
-    if (!phrase.length && now >= nextPhrase) {
+    if (!phrase.length && horizon >= nextPhrase) {
+      const start = Math.max(now, nextPhrase);
       phrase = createPhrase(selected, chord()).map(([note, at]) => [
         note,
-        now + at,
+        start + at,
       ]);
       const end = phrase[phrase.length - 1][1];
       nextPhrase = end + (random(4, 9) * settings.breath) / 100;
     }
-    while (phrase.length && now >= phrase[0][1]) {
-      const [note] = phrase.shift()!;
-      playNote(current, "lead", note, 1, placeOf(selected));
+    while (phrase.length && horizon >= phrase[0][1]) {
+      const [note, at] = phrase.shift()!;
+      const delay = Math.max(0, at - now);
+      playNote(current, "lead", note, 1, placeOf(selected), { delay });
       selected.playedAt = performance.now();
     }
   };
@@ -867,23 +887,26 @@ export function startMusicByAirplanes(
   const schedule = (): void => {
     if (!audio || !playing) return;
     const now = audio.context.currentTime;
-    playLead(audio, now);
+    const ahead = document.hidden ? HIDDEN_LEAD_TIME : 0;
+    playLead(audio, now, now + ahead);
     let entry = 0;
     for (const plane of planes) {
       const loop = loopLength(plane, settings.breath);
       // The first notes come one by one, later arrivals anywhere in their loop
       plane.nextNote ??=
         now + (now < 1 ? 0.2 + entry++ * 1.9 : random(1, loop / 2));
-      if (plane.nextNote - now > loop * 1.05) plane.nextNote = now + loop;
-      if (now >= plane.nextNote) {
+      if (plane.nextNote - now > loop * 1.05 + ahead)
+        plane.nextNote = now + loop;
+      if (now + ahead >= plane.nextNote) {
+        const wait = Math.max(0, plane.nextNote - now);
         const parts = [instrumentOf(plane)];
         if (hasStrings(plane) && settings.strings > 0) parts.push("strings");
         if (plane.route) parts.push("answer");
         for (const part of parts) {
-          playPart(audio, part, plane, chord(), settings.strings);
+          playPart(audio, part, plane, chord(), settings.strings, wait);
         }
         plane.playedAt = performance.now();
-        plane.nextNote = now + loop;
+        plane.nextNote = now + wait + loop;
       }
       const inside = plane.distance < INNER_RING;
       if (inside && plane.wasInside === false && now - lastShift > 45) {
@@ -1175,11 +1198,15 @@ export function startMusicByAirplanes(
   const togglePlay = (): void => {
     if (!audio) {
       audio = createAudio(desk);
+      player = createPlayer(audio, (wanted) => {
+        if (wanted !== playing) togglePlay();
+      });
       applyRoom();
     }
     const { context, master } = audio;
     playing = !playing;
     if (playing) void context.resume();
+    player?.setPlaying(playing);
     const now = context.currentTime;
     master.gain.cancelScheduledValues(now);
     master.gain.setTargetAtTime(playing ? 1.1 : 0, now, playing ? 0.8 : 0.3);
@@ -1192,6 +1219,15 @@ export function startMusicByAirplanes(
   };
 
   playButton.addEventListener("click", togglePlay, { signal });
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      // Writes ahead before the phone slows down, and wakes up after an interruption
+      if (document.hidden) schedule();
+      else if (playing) void audio?.context.resume();
+    },
+    { signal },
+  );
   canvas.addEventListener(
     "keydown",
     (event) => {
@@ -1303,6 +1339,8 @@ export function startMusicByAirplanes(
     clearInterval(clock);
     clearInterval(describer);
     playing = false;
+    player?.stop();
+    player = null;
     void audio?.context.close();
     audio = null;
   };

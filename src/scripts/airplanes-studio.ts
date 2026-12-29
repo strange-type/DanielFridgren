@@ -209,6 +209,7 @@ export function startAirplanesStudio(): () => void {
   const strike = (): void => {
     if (!audio) {
       audio = createAudio(benchDesk);
+      audio.output.connect(audio.context.destination);
       audio.master.gain.value = 1.1;
       readRoom();
     }
