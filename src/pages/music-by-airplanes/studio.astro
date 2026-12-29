@@ -13,6 +13,7 @@ const parts = [
   { value: "kalimba", label: "Kalimba" },
   { value: "piano", label: "Felt piano" },
   { value: "voice", label: "Voice" },
+  { value: "marimba", label: "Marimba" },
   { value: "strings", label: "Strings" },
   { value: "lead", label: "Lead" },
   { value: "answer", label: "City answer" },
@@ -115,7 +116,7 @@ const range = { min: 0, max: 1, shown: true };
           </Group>
         </div>
         <div class="choices" style="--col: 9 / 13">
-          <div data-for="kalimba piano strings">
+          <div data-for="kalimba piano marimba strings">
             <Choice legend="Plane" name="plane" options={planes} />
           </div>
           <div data-for="kalimba">
@@ -142,7 +143,7 @@ const range = { min: 0, max: 1, shown: true };
               value={20}
               shown
             />
-            <div data-for="kalimba piano voice strings lead">
+            <div data-for="kalimba piano voice marimba strings lead">
               <Slider
                 name="altitude"
                 label="Altitude"
@@ -153,7 +154,7 @@ const range = { min: 0, max: 1, shown: true };
                 shown
               />
             </div>
-            <div data-for="kalimba piano voice">
+            <div data-for="kalimba piano voice marimba">
               <Slider
                 name="heading"
                 label="Heading, picks the note"

@@ -1,0 +1,105 @@
+import { TAU, clamp } from "./airplanes-sound";
+import type { Plane } from "./music-by-airplanes";
+
+/**
+ * The Pulse mood, after Steve Reich: all planes play the same figure in the same
+ * fast pulse, each from its own place in it. A plane plays in waves that swell
+ * and fade, and slides ahead of the others while it does.
+ */
+
+/** Seconds between the notes of the pulse, and pulses per bar */
+export const STEP = 0.15;
+const BAR = 12;
+const WAVE_BARS = 8;
+const WAVE_STEPS = WAVE_BARS * BAR;
+/** Seconds from the start of a wave to the end of it */
+export const WAVE_LENGTH = WAVE_STEPS * STEP;
+
+/** The figure, as steps in the chord from low to high. Null rests. */
+const FIGURE = [4, 2, null, 3, 1, null, 3, 4, null, 2, null, 1];
+/** The order in which notes join the figure while a plane climbs */
+const ENTRIES = [0, 6, 3, 9, 1, 7, 4, 11];
+
+/** One swell of the figure from one plane */
+export interface Wave {
+  /** The pulse it starts on, counted from the start of the piece */
+  first: number;
+  /** Where in the figure pulse 0 is, for this plane */
+  offset: number;
+  /** The bars in which the plane slides one pulse ahead */
+  slides: number[];
+  /** The next pulse to play, counted from the start of the wave */
+  next: number;
+}
+
+/** The place in the figure where a plane starts: its heading, as on a clock */
+export const placeInFigure = (plane: Plane): number =>
+  Math.floor((((plane.heading / TAU + 2) % 1) * BAR) % BAR);
+
+/** A wave from the first pulse after the given time. Fast planes slide more. */
+export function createWave(plane: Plane, time: number): Wave {
+  const count = clamp(Math.round(plane.speed / 350), 1, 3);
+  return {
+    first: Math.ceil(time / STEP),
+    offset: placeInFigure(plane) + plane.slid,
+    slides: Array.from({ length: count }, (_, index) =>
+      Math.floor(((index + 1) * WAVE_BARS) / (count + 1)),
+    ),
+    next: 0,
+  };
+}
+
+/** When a pulse in the wave sounds. During a slide they come a little closer. */
+function timeOf({ first, slides }: Wave, pulse: number): number {
+  const ahead = slides.reduce((sum, bar) => sum + clamp(pulse / BAR - bar), 0);
+  return (first + pulse - ahead) * STEP;
+}
+
+/** The MIDI note a plane plays at a place in the figure, or null for a rest */
+export function figureNote(
+  plane: Plane,
+  chord: number[],
+  place: number,
+  bar = 0,
+): number | null {
+  // The largest planes keep the pulse in the bass, between E2 and D♯3
+  if (plane.size > 0.9) return place % 2 ? null : 40 + ((chord[0] + 8) % 12);
+  const step = FIGURE[place];
+  if (step === null) return null;
+  // The figure grows by a note per bar in a climb, and shrinks in a descent
+  let entered = ENTRIES.length;
+  if (plane.climb > 0) entered = bar + 2;
+  if (plane.climb < 0) entered -= bar;
+  if (ENTRIES.indexOf(place) >= entered) return null;
+  const register = plane.size < 0.1 ? 84 : plane.size < 0.5 ? 72 : 60;
+  return register + [...chord].sort((a, b) => a - b)[step];
+}
+
+/**
+ * Takes the notes that are due before the horizon out of a plane's wave, as MIDI
+ * note, volume and time. The wave is cleared when it has faded.
+ */
+export function takeNotes(
+  plane: Plane,
+  chord: number[],
+  horizon: number,
+): { midi: number; volume: number; time: number }[] {
+  const { wave } = plane;
+  const notes: { midi: number; volume: number; time: number }[] = [];
+  if (!wave) return notes;
+  while (wave.next < WAVE_STEPS) {
+    const pulse = wave.next;
+    const time = timeOf(wave, pulse);
+    if (time > horizon) return notes;
+    wave.next++;
+    const place = (wave.first + pulse + wave.offset) % BAR;
+    const midi = figureNote(plane, chord, place, Math.floor(pulse / BAR));
+    const swell = Math.sin((Math.PI * (pulse + 1)) / (WAVE_STEPS + 1)) ** 1.5;
+    if (midi !== null) {
+      notes.push({ midi, volume: swell * (0.85 + 0.15 * Math.random()), time });
+    }
+  }
+  plane.slid = (plane.slid + wave.slides.length) % BAR;
+  plane.wave = null;
+  return notes;
+}
