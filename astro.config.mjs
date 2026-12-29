@@ -42,6 +42,9 @@ export default defineConfig({
       ],
     }),
     sitemap({
+      // Unlisted page, also marked noindex. IndexNow reads the sitemap too.
+      filter: (page) =>
+        !page.startsWith("https://fridgren.se/music-by-airplanes"),
       customPages: [
         "https://fridgren.se/documents/examensarbete-daniel-johansson.pdf",
       ],

@@ -1,0 +1,381 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Seo from "../components/seo.astro";
+import PageWrapper from "../components/layouts/PageWrapper.astro";
+import Spacer from "../components/Spacer.astro";
+
+/** Unlisted page: not linked, not in the sitemap and closed to search engines */
+const moods = [
+  { value: "morning", label: "Morning" },
+  { value: "dusk", label: "Dusk" },
+  { value: "haze", label: "Haze" },
+];
+
+const sources = [
+  { value: "live", label: "Live" },
+  { value: "simulated", label: "Simulated" },
+];
+
+const character = [
+  { name: "breath", label: "Space between notes", min: 40, max: 300 },
+  { name: "room", label: "Room", min: 0, max: 100 },
+  { name: "tape", label: "Tape echo", min: 0, max: 100 },
+  { name: "strings", label: "Strings", min: 0, max: 100 },
+];
+
+const traffic = [
+  { name: "count", label: "Planes playing", min: 0, max: 14, shown: true },
+  { name: "speed", label: "Speed", min: 1, max: 30, shown: true },
+];
+---
+
+<Layout noindex>
+  <Seo
+    slot="head"
+    title="Music by Airplanes"
+    description="Every plane in the sky repeats one note. The loops are all of different lengths."
+    pathname={Astro.url.pathname}
+  />
+  <PageWrapper>
+    <Spacer size="2xl" />
+    <div class="rule" data-rule></div>
+    <p class="index-label">
+      <span>01</span>Sound piece
+    </p>
+    <div class="grid-12">
+      <h1 class="display" data-split style="--col: 1 / 8">
+        Music by Airplanes
+      </h1>
+      <p class="text intro" style="--col: 8 / 13">
+        Every plane has one note that keeps coming back. The loops are all of
+        different lengths. These are the real planes around Malmö right now, and
+        you sit in the middle.
+      </p>
+    </div>
+
+    <div class="piece" data-airplanes>
+      <div class="map">
+        <canvas
+          role="img"
+          aria-label="Map of the planes around the listener"
+        ></canvas>
+      </div>
+      <div class="transport">
+        <button type="button" class="button" data-play>
+          Play
+        </button>
+        <p class="status">
+          <span class="status-title" data-title></span>
+          <span data-details></span>
+        </p>
+        <button type="button" class="button button--outline" data-next>
+          Next lead
+        </button>
+      </div>
+
+      <div class="grid-12 controls">
+        <div style="--col: 1 / 5">
+          {[
+            { legend: "Sky", name: "traffic", options: sources },
+            { legend: "Mood", name: "mood", options: moods },
+          ].map(({ legend, name, options }) => (
+            <fieldset class="choice">
+              <legend>{legend}</legend>
+              <div class="options">
+                {options.map(({ value, label }) => (
+                  <label class="option">
+                    <input type="radio" name={name} value={value} />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
+              {name === "traffic" ? (
+                <p class="text-sm" data-notice aria-live="polite" />
+              ) : (
+                <p class="text-sm" data-harmony />
+              )}
+            </fieldset>
+          ))}
+        </div>
+        {[
+          { legend: "Character", sliders: character, col: "5 / 9" },
+          { legend: "Traffic", sliders: traffic, col: "9 / 13" },
+        ].map(({ legend, sliders, col }) => (
+          <fieldset style={`--col: ${col}`}>
+            <legend>{legend}</legend>
+            {sliders.map(({ name, label, min, max, ...rest }) => (
+              <label class="slider">
+                <span>
+                  {label}
+                  {"shown" in rest && <output data-value={name} />}
+                </span>
+                <input type="range" name={name} min={min} max={max} />
+              </label>
+            ))}
+          </fieldset>
+        ))}
+      </div>
+    </div>
+
+    <Spacer size="large" />
+    <div class="rule" data-rule></div>
+    <p class="index-label">
+      <span>02</span>How it plays
+    </p>
+    <div class="grid-12">
+      <ul class="text how" style="--col: 3 / 11">
+        <li>A plane's heading picks its note and its altitude the octave.</li>
+        <li>
+          Its speed decides how often the note returns. The arc around the plane
+          shows how long is left.
+        </li>
+        <li>
+          Light aircraft are bells, jets a felt piano and wide-body jets voices.
+        </li>
+        <li>
+          Planes that climb or descend also play strings. They have a dotted
+          ring on the map.
+        </li>
+        <li>
+          The chord changes when a plane comes within 50 km, or after four
+          minutes. Late at night there may be only one plane, or none.
+        </li>
+        <li>
+          Tap a plane to give it the lead. It improvises on the chord: rising
+          phrases when it climbs, falling when it descends, and quicker ones the
+          faster it flies. Tap it again to end the solo.
+        </li>
+        <li>
+          Live positions come from <a href="https://www.adsb.lol/">adsb.lol</a>,
+          volunteers with small antennas, under the{" "}
+          <a href="https://opendatacommons.org/licenses/odbl/1-0/">
+            Open Database License
+          </a>
+          . They are up to half a minute old, and the planes glide in between.
+        </li>
+        <li>No sound on an iPhone? Turn off silent mode. Headphones help.</li>
+      </ul>
+    </div>
+  </PageWrapper>
+</Layout>
+
+<script>
+  import { startMusicByAirplanes } from "../scripts/music-by-airplanes";
+
+  let stop: (() => void) | null = null;
+
+  // Runs on the first load and after every client-side navigation
+  document.addEventListener("astro:page-load", () => {
+    stop?.();
+    const root = document.querySelector<HTMLElement>("[data-airplanes]");
+    stop = root ? startMusicByAirplanes(root) : null;
+  });
+  document.addEventListener("astro:before-swap", () => {
+    stop?.();
+    stop = null;
+  });
+</script>
+
+<style>
+  .intro {
+    align-self: end;
+    margin-bottom: var(--space-s);
+  }
+
+  .piece {
+    margin-top: var(--space-m);
+  }
+
+  /* Full width, like the glyph hero */
+  .map {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    height: clamp(22rem, 72svh, 50rem);
+    border-block: 1px solid var(--color-fg);
+  }
+  .map canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+
+  .transport {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    padding: var(--space-s) 0;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-subtle);
+    /* Covers the full-width map in the page margins while the bar sticks */
+    box-shadow: 0 0 0 100vw var(--color-bg);
+    clip-path: inset(0 -100vw);
+  }
+  .transport .button {
+    flex: none;
+  }
+  .transport [data-play] {
+    min-width: 9.5rem;
+    justify-content: center;
+  }
+  .status {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .status-title {
+    display: block;
+    font-weight: 500;
+    color: var(--color-fg);
+  }
+
+  .controls {
+    margin-top: var(--space-l);
+    --row-gap: var(--space-l);
+  }
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    padding: 0;
+    margin-bottom: var(--space-s);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .choice + .choice {
+    margin-top: var(--space-m);
+  }
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin-bottom: var(--space-s);
+  }
+  .option {
+    position: relative;
+    cursor: pointer;
+  }
+  .option input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .option span {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--space-s);
+    border: 1px solid var(--color-fg);
+    border-radius: 3px;
+    font-size: var(--fs-sm);
+  }
+  .option input:checked + span {
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+  .option input:focus-visible + span {
+    outline: 2px solid var(--color-orange);
+    outline-offset: 2px;
+  }
+
+  .slider {
+    display: block;
+    font-size: var(--fs-sm);
+  }
+  .slider > span {
+    display: flex;
+    justify-content: space-between;
+  }
+  .slider output {
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .slider input {
+    display: block;
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+  .slider input::-webkit-slider-runnable-track {
+    height: 1px;
+    background: var(--color-fg);
+  }
+  .slider input::-moz-range-track {
+    height: 1px;
+    background: var(--color-fg);
+  }
+  .slider input::-webkit-slider-thumb {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-orange-text);
+  }
+  .slider input::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-orange-text);
+  }
+  .slider input:focus-visible {
+    outline: 2px solid var(--color-orange);
+    outline-offset: 2px;
+  }
+  .slider:has(input:disabled) {
+    opacity: 0.45;
+  }
+
+  .how {
+    padding-left: 1.1em;
+  }
+  .how li + li {
+    margin-top: var(--space-2xs);
+  }
+
+  @media (max-width: 768px) {
+    .transport {
+      flex-wrap: wrap;
+      gap: var(--space-2xs) var(--space-s);
+    }
+    .status {
+      order: -1;
+      flex-basis: 100%;
+      min-height: 4.2em;
+    }
+    .transport .button {
+      flex: 1;
+      justify-content: center;
+      padding-inline: var(--space-2xs);
+    }
+    .transport .button::after {
+      display: none;
+    }
+    .map {
+      height: min(100vw, 62svh);
+    }
+  }
+</style>
