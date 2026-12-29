@@ -11,6 +11,11 @@ const moods = [
   { value: "haze", label: "Haze" },
 ];
 
+const sources = [
+  { value: "live", label: "Live" },
+  { value: "simulated", label: "Simulated" },
+];
+
 const character = [
   { name: "breath", label: "Space between notes", min: 40, max: 300 },
   { name: "room", label: "Room", min: 0, max: 100 },
@@ -19,7 +24,7 @@ const character = [
 ];
 
 const traffic = [
-  { name: "count", label: "Planes", min: 0, max: 14, shown: true },
+  { name: "count", label: "Planes playing", min: 0, max: 14, shown: true },
   { name: "speed", label: "Speed", min: 1, max: 30, shown: true },
 ];
 ---
@@ -43,7 +48,8 @@ const traffic = [
       </h1>
       <p class="text intro" style="--col: 8 / 13">
         Every plane has one note that keeps coming back. The loops are all of
-        different lengths. The traffic is simulated, and you sit in the middle.
+        different lengths. These are the real planes around Malmö right now, and
+        you sit in the middle.
       </p>
     </div>
 
@@ -68,18 +74,29 @@ const traffic = [
       </div>
 
       <div class="grid-12 controls">
-        <fieldset style="--col: 1 / 5">
-          <legend>Mood</legend>
-          <div class="moods">
-            {moods.map(({ value, label }) => (
-              <label class="mood">
-                <input type="radio" name="mood" value={value} />
-                <span>{label}</span>
-              </label>
-            ))}
-          </div>
-          <p class="text-sm" data-harmony></p>
-        </fieldset>
+        <div style="--col: 1 / 5">
+          {[
+            { legend: "Sky", name: "traffic", options: sources },
+            { legend: "Mood", name: "mood", options: moods },
+          ].map(({ legend, name, options }) => (
+            <fieldset class="choice">
+              <legend>{legend}</legend>
+              <div class="options">
+                {options.map(({ value, label }) => (
+                  <label class="option">
+                    <input type="radio" name={name} value={value} />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
+              {name === "traffic" ? (
+                <p class="text-sm" data-notice aria-live="polite" />
+              ) : (
+                <p class="text-sm" data-harmony />
+              )}
+            </fieldset>
+          ))}
+        </div>
         {[
           { legend: "Character", sliders: character, col: "5 / 9" },
           { legend: "Traffic", sliders: traffic, col: "9 / 13" },
@@ -113,20 +130,28 @@ const traffic = [
           shows how long is left.
         </li>
         <li>
-          Light aircraft are bells, jets a felt piano and jumbo jets voices.
+          Light aircraft are bells, jets a felt piano and wide-body jets voices.
         </li>
         <li>
           Planes that climb or descend also play strings. They have a dotted
           ring on the map.
         </li>
         <li>
-          The chord changes when a plane enters the innermost ring, at most
-          every 45 seconds.
+          The chord changes when a plane comes within 50 km, or after four
+          minutes. Late at night there may be only one plane, or none.
         </li>
         <li>
           Tap a plane to give it the lead. It improvises on the chord: rising
           phrases when it climbs, falling when it descends, and quicker ones the
           faster it flies. Tap it again to end the solo.
+        </li>
+        <li>
+          Live positions come from <a href="https://www.adsb.lol/">adsb.lol</a>,
+          volunteers with small antennas, under the{" "}
+          <a href="https://opendatacommons.org/licenses/odbl/1-0/">
+            Open Database License
+          </a>
+          . They are up to half a minute old, and the planes glide in between.
         </li>
         <li>No sound on an iPhone? Turn off silent mode. Headphones help.</li>
       </ul>
@@ -231,17 +256,20 @@ const traffic = [
     color: var(--color-muted);
   }
 
-  .moods {
+  .choice + .choice {
+    margin-top: var(--space-m);
+  }
+  .options {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2xs);
     margin-bottom: var(--space-s);
   }
-  .mood {
+  .option {
     position: relative;
     cursor: pointer;
   }
-  .mood input {
+  .option input {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -250,7 +278,7 @@ const traffic = [
     opacity: 0;
     cursor: pointer;
   }
-  .mood span {
+  .option span {
     display: flex;
     align-items: center;
     min-height: 2.75rem;
@@ -259,11 +287,11 @@ const traffic = [
     border-radius: 3px;
     font-size: var(--fs-sm);
   }
-  .mood input:checked + span {
+  .option input:checked + span {
     background: var(--color-fg);
     color: var(--color-bg);
   }
-  .mood input:focus-visible + span {
+  .option input:focus-visible + span {
     outline: 2px solid var(--color-orange);
     outline-offset: 2px;
   }
@@ -316,6 +344,9 @@ const traffic = [
   .slider input:focus-visible {
     outline: 2px solid var(--color-orange);
     outline-offset: 2px;
+  }
+  .slider:has(input:disabled) {
+    opacity: 0.45;
   }
 
   .how {

@@ -1,20 +1,46 @@
+import { coastRings } from "../data/oresund-coast";
+
 /**
- * Music by Airplanes: simulated airplane around a listener, where every plane
- * repeats one note on a loop of its own length. Everything runs in the browser
- * with Web Audio, without samples or network calls.
+ * Music by Airplanes: the aircraft around Malmö, where every plane repeats one
+ * note on a loop of its own length. Positions come from /api/planes, or from a
+ * simulation. All sound is made in the browser with Web Audio, without samples.
  */
 
+type Traffic = "live" | "simulated";
 type Mood = "morning" | "dusk" | "haze";
 type Instrument = "bell" | "piano" | "voice" | "strings" | "lead";
 type Slider = "breath" | "room" | "tape" | "strings" | "count" | "speed";
 
 /** What the visitor can set; remembered in localStorage */
-type Settings = Record<Slider, number> & { mood: Mood };
+type Settings = Record<Slider, number> & { mood: Mood; traffic: Traffic };
+
+/** A plane as /api/planes describes it */
+interface Report {
+  id: string;
+  name: string;
+  category: string;
+  lat: number;
+  lon: number;
+  /** Degrees */
+  heading: number;
+  /** km/h */
+  speed: number;
+  /** Metres */
+  altitude: number;
+  /** Feet per minute */
+  climb: number;
+  /** When the position was measured, in epoch milliseconds */
+  time: number;
+}
 
 /** Positions are in km from the listener, north is +y */
 interface Plane {
   id: number;
-  mode: "over" | "arr" | "dep";
+  mode: "over" | "arr" | "dep" | "live";
+  /** Identity in the live data */
+  hex: string;
+  /** What is left to glide towards the latest live position, in km */
+  drift: { x: number; y: number };
   type: string;
   name: string;
   size: number;
@@ -51,11 +77,17 @@ interface Audio {
 type Partial = [ratio: number, level: number];
 type Envelope = [attack: number, hold: number, release: number];
 
-const RANGE = 60;
-const INNER_RING = 20;
+const RANGE = 150;
+const INNER_RING = 50;
+const HOME = { lat: 55.605, lon: 13 };
+const KM_PER_DEGREE = 111.2;
+/** Seconds between requests for live positions, while playing and while silent */
+const POLL_PLAYING = 30;
+const POLL_SILENT = 300;
 const TAU = Math.PI * 2;
 const STORAGE_KEY = "music-by-airplanes";
-const AIRPORT = { x: 24, y: -14 };
+/** Copenhagen Airport */
+const AIRPORT = { x: -21.6, y: 1.4 };
 const GLYPH_FONT = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 const NOTES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
 const SLIDERS: Slider[] = [
@@ -133,10 +165,6 @@ const random = (min: number, max: number): number =>
 const pick = <T>(items: T[]): T =>
   items[Math.floor(Math.random() * items.length)];
 
-/** East-west position of the shoreline at a given northing */
-const coast = (y: number): number =>
-  -4 + 7 * Math.sin(y / 19) + 3 * Math.sin(y / 7 + 1) - 3 * Math.sin(1);
-
 /** Fades a plane in and out over the outermost part of the range */
 const edge = (plane: Plane): number =>
   clamp((RANGE * 1.03 - plane.distance) / (RANGE * 0.12));
@@ -202,7 +230,7 @@ function move(plane: Plane, seconds: number): void {
   if (plane.mode === "arr") {
     plane.heading = Math.atan2(dx, dy);
     plane.altitude = 60 + toAirport * 62;
-    plane.speed = 240 + toAirport * 5;
+    plane.speed = clamp(240 + toAirport * 5, 240, 780);
     plane.climb = -1;
     if (toAirport < 1) plane.gone = true;
   }
@@ -220,6 +248,8 @@ function move(plane: Plane, seconds: number): void {
 const newPlane = (values: globalThis.Partial<Plane>): Plane => ({
   id: 0,
   mode: "over",
+  hex: "",
+  drift: { x: 0, y: 0 },
   type: "",
   name: "",
   size: 0,
@@ -266,7 +296,7 @@ function createPlane(id: number, underway: boolean): Plane {
     plane.x = Math.sin(angle) * RANGE;
     plane.y = Math.cos(angle) * RANGE;
     const target =
-      mode === "arr" ? AIRPORT : { x: random(-32, 32), y: random(-32, 32) };
+      mode === "arr" ? AIRPORT : { x: random(-80, 80), y: random(-80, 80) };
     plane.heading = Math.atan2(target.x - plane.x, target.y - plane.y);
   }
   if (underway) {
@@ -276,9 +306,47 @@ function createPlane(id: number, underway: boolean): Plane {
   return plane;
 }
 
+/** Type and size from the ADS-B category, or a guess when a plane sends none */
+function classify({ category, speed, altitude }: Report): {
+  type: string;
+  size: number;
+} {
+  if (category === "A7") return { type: "Helicopter", size: 0.05 };
+  if (category === "A5") return { type: "Wide-body jet", size: 1 };
+  if (category === "A2") return { type: "Regional plane", size: 0.35 };
+  if (category === "A3" || category === "A4")
+    return { type: "Jet", size: 0.65 };
+  const slow = speed < 330 && altitude < 4000;
+  return category || slow
+    ? { type: "Light aircraft", size: 0.05 }
+    : { type: "Jet", size: 0.65 };
+}
+
+/** Where a reported plane should be right now, given its heading and speed */
+function locate(report: Report): { x: number; y: number } {
+  const age = clamp((Date.now() - report.time) / 1000, 0, 120);
+  const travelled = (report.speed / 3600) * age;
+  const heading = (report.heading / 360) * TAU;
+  const eastScale = KM_PER_DEGREE * Math.cos((HOME.lat / 360) * TAU);
+  return {
+    x: (report.lon - HOME.lon) * eastScale + Math.sin(heading) * travelled,
+    y: (report.lat - HOME.lat) * KM_PER_DEGREE + Math.cos(heading) * travelled,
+  };
+}
+
+/** The parts of a plane that every live report updates */
+const readReport = (report: Report) => ({
+  ...classify(report),
+  heading: (report.heading / 360) * TAU,
+  speed: report.speed,
+  altitude: report.altitude,
+  climb: Math.abs(report.climb) < 300 ? 0 : Math.sign(report.climb),
+});
+
 /** Builds the tape, echo and room that all notes pass through */
 function createAudio(): Audio {
-  const context = new AudioContext();
+  // Larger buffers than for games: a short delay is fine, crackles are not
+  const context = new AudioContext({ latencyHint: "playback" });
   const rate = context.sampleRate;
   const gain = (value: number) => new GainNode(context, { gain: value });
   const lowpass = (frequency: number) =>
@@ -291,8 +359,8 @@ function createAudio(): Audio {
   const echoIn = gain(0);
   const feedback = gain(0);
 
-  // An eight second room that gets darker as it rings out
-  const impulse = context.createBuffer(2, rate * 8, rate);
+  // A six second room that gets darker as it rings out
+  const impulse = context.createBuffer(2, rate * 6, rate);
   for (let channel = 0; channel < 2; channel++) {
     const data = impulse.getChannelData(channel);
     let level = 0;
@@ -320,19 +388,24 @@ function createAudio(): Audio {
   const echo = new DelayNode(context, { maxDelayTime: 10, delayTime: 6.3 });
   const echoTone = lowpass(1900);
 
-  // A soft ceiling, so many notes at once never clip
+  // Evens out busy moments. The ceiling after it leaves normal levels untouched
+  // and only rounds off what would otherwise clip.
   const compressor = new DynamicsCompressorNode(context, {
-    threshold: -20,
-    ratio: 3,
-    attack: 0.05,
-    release: 0.6,
+    threshold: -24,
+    knee: 20,
+    ratio: 4,
+    attack: 0.02,
+    release: 0.5,
   });
+  const linear = 0.8;
   const ceiling = new WaveShaperNode(context, {
-    curve: Float32Array.from(
-      { length: 4097 },
-      (_, i) => Math.tanh((i / 2048 - 1) * 1.6) / 1.6,
-    ),
-    oversample: "2x",
+    curve: Float32Array.from({ length: 8193 }, (_, i) => {
+      const input = i / 4096 - 1;
+      const over = Math.max(0, Math.abs(input) - linear);
+      const rounded =
+        Math.min(Math.abs(input), linear) + 0.12 * Math.tanh(over / 0.12);
+      return Math.sign(input) * rounded;
+    }),
   });
 
   bus.connect(wow).connect(warm).connect(master);
@@ -343,7 +416,7 @@ function createAudio(): Audio {
   echoTone.connect(send);
   master
     .connect(compressor)
-    .connect(gain(0.6))
+    .connect(gain(0.5))
     .connect(ceiling)
     .connect(context.destination);
 
@@ -358,7 +431,7 @@ function playNote(
   midi: number,
   volume: number,
 ): void {
-  const start = context.currentTime + 0.03;
+  const start = context.currentTime + 0.06;
   const pitch = 440 * Math.pow(2, (midi - 69) / 12);
   // The lead stays in front wherever its plane is
   const near = Math.max(closeness(plane), instrument === "lead" ? 0.7 : 0);
@@ -502,6 +575,7 @@ const defaults: Settings = {
   strings: 65,
   count: 8,
   speed: 3,
+  traffic: "live",
 };
 
 /** Stored settings, or the defaults when there are none or storage is blocked */
@@ -533,6 +607,11 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
   const title = find("[data-title]");
   const details = find("[data-details]");
   const harmony = find("[data-harmony]");
+  const notice = find("[data-notice]");
+  const speedInput = find<HTMLInputElement>("[name=speed]");
+  const trafficInputs = [
+    ...root.querySelectorAll<HTMLInputElement>("[name=traffic]"),
+  ];
   const moodInputs = [
     ...root.querySelectorAll<HTMLInputElement>("[name=mood]"),
   ];
@@ -547,7 +626,7 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
   let selected: Plane | null = null;
   let nextId = 0;
   let chordIndex = 0;
-  let lastShift = -Infinity;
+  let lastShift = 0;
   let ringLit = -Infinity;
   let audio: Audio | null = null;
   let playing = false;
@@ -556,6 +635,11 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
   /** Notes left in the lead phrase, as [MIDI note, audio time] */
   let phrase: [number, number][] = [];
   let nextPhrase = 0;
+  /** The latest live planes, or null before the first answer and when it fails */
+  let reports: Report[] | null = null;
+  let lastPoll = -Infinity;
+  /** Whether the first live request is still on its way */
+  let waiting = settings.traffic === "live";
   let frame = 0;
   let width = 0;
   let height = 0;
@@ -566,12 +650,40 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
   const toX = (x: number) => width / 2 + x * scale;
   const toY = (y: number) => height / 2 - y * scale;
 
+  /** Simulated planes also stand in when the live data does not answer */
+  const isLive = (): boolean =>
+    settings.traffic === "live" && (waiting || reports !== null);
+
+  /** A live plane that is not on the map yet, from anywhere in range */
+  const createLivePlane = (): Plane | null => {
+    const present = new Set(planes.map((plane) => plane.hex));
+    const report = pick(
+      (reports ?? []).filter((candidate) => {
+        const { x, y } = locate(candidate);
+        return !present.has(candidate.id) && Math.hypot(x, y) < RANGE;
+      }),
+    );
+    if (!report) return null;
+    const plane = newPlane({
+      id: ++nextId,
+      mode: "live",
+      hex: report.id,
+      name: report.name,
+      ...readReport(report),
+      ...locate(report),
+    });
+    move(plane, 0);
+    return plane;
+  };
+
   /** Moves the number of planes one step towards the setting */
   const balance = (underway: boolean): void => {
     const missing = settings.count - planes.length;
     if (missing > 0) {
-      const plane = createPlane(++nextId, underway || missing > 1);
-      if (!plane.gone) planes.push(plane);
+      const plane = isLive()
+        ? createLivePlane()
+        : createPlane(++nextId, underway || missing > 1);
+      if (plane && !plane.gone) planes.push(plane);
     } else if (missing < 0) {
       const farthest = planes
         .filter((plane) => plane !== selected)
@@ -580,14 +692,86 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
     }
   };
 
+  /** Removes every plane; notes that are sounding ring out */
+  const clearSky = (): void => {
+    planes = [];
+    selected = null;
+  };
+
+  /** Steers the planes on the map towards a new set of live reports */
+  const receive = (next: Report[]): void => {
+    reports = next;
+    const byId = new Map(next.map((report) => [report.id, report]));
+    for (const plane of planes) {
+      const report = byId.get(plane.hex);
+      if (report) {
+        const { x, y } = locate(report);
+        Object.assign(plane, readReport(report));
+        plane.drift = { x: x - plane.x, y: y - plane.y };
+      } else {
+        plane.gone = true;
+      }
+    }
+  };
+
+  const showNotice = (): void => {
+    speedInput.disabled = isLive();
+    if (settings.traffic === "simulated") {
+      notice.textContent = "Made-up planes over the real map.";
+    } else if (waiting) {
+      notice.textContent = "Fetching planes.";
+    } else if (reports === null) {
+      notice.textContent =
+        "The live data is not answering, so these planes are simulated.";
+    } else {
+      const { length } = reports;
+      const sky = `${length} ${length === 1 ? "plane" : "planes"} in the air within ${RANGE} km.`;
+      notice.textContent =
+        length < 4 ? `${sky} Quiet skies make quiet music.` : sky;
+    }
+  };
+
+  /** Fetches live positions when it is time, more often while playing */
+  const poll = async (): Promise<void> => {
+    const now = performance.now();
+    const pause = playing ? POLL_PLAYING : POLL_SILENT;
+    const due = now - lastPoll > pause * 1000;
+    if (settings.traffic !== "live" || !due || (document.hidden && !playing)) {
+      return;
+    }
+    lastPoll = now;
+    let next: Report[] | null = null;
+    try {
+      const response = await fetch("/api/planes", { signal });
+      if (response.ok) next = (await response.json()).planes ?? null;
+    } catch {
+      // Handled like an answer without planes
+    }
+    if (signal.aborted || settings.traffic !== "live") return;
+    // Simulated and live planes never share the sky
+    if (waiting || (next === null) !== (reports === null)) clearSky();
+    waiting = false;
+    if (next) receive(next);
+    else reports = null;
+    for (let i = 0; i < 20; i++) balance(true);
+    showNotice();
+    describe();
+  };
+
   const simulate = (): void => {
     const now = performance.now();
     const elapsed = clamp((now - lastStep) / 1000, 0, 1.5);
     lastStep = now;
     for (const plane of planes) {
-      move(plane, elapsed * settings.speed);
+      const seconds = elapsed * (plane.mode === "live" ? 1 : settings.speed);
+      const glide = 1 - Math.exp(-elapsed / 4);
+      plane.x += plane.drift.x * glide;
+      plane.y += plane.drift.y * glide;
+      plane.drift.x *= 1 - glide;
+      plane.drift.y *= 1 - glide;
+      move(plane, seconds);
       plane.fade = Math.min(1, plane.fade + elapsed);
-      plane.trailTimer += elapsed * settings.speed;
+      plane.trailTimer += seconds;
       if (plane.trailTimer > 4) {
         plane.trailTimer = 0;
         plane.trail.push([plane.x, plane.y]);
@@ -672,6 +856,11 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
       }
       plane.wasInside = inside;
     }
+    // A quiet sky still moves on, just more slowly
+    if (now - lastShift > 240) {
+      chordIndex++;
+      lastShift = now;
+    }
   };
 
   /** Draws the land once as a field of glyphs, like the site's other canvases */
@@ -681,29 +870,46 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
     land.height = canvas.height;
     const l = land.getContext("2d")!;
     l.setTransform(ratio, 0, 0, ratio, 0, 0);
-    l.font = `12px ${GLYPH_FONT}`;
+    l.font = `9px ${GLYPH_FONT}`;
     l.textAlign = "center";
     l.textBaseline = "middle";
-    const cell = 13;
-    for (let py = cell / 2; py < height; py += cell) {
-      for (let px = cell / 2; px < width; px += cell * 0.8) {
-        const x = (px - width / 2) / scale;
-        const y = (height / 2 - py) / scale;
-        const island = 1 - Math.hypot((x + 49) / 5, (y - 17) / 8);
-        const inland = Math.max(x - coast(y), island * 6);
-        const relief = Math.sin(x / 6 + Math.sin(y / 9) * 2) + Math.cos(y / 7);
-        if (inland > 0) {
-          const glyphs = inland < 2.2 ? "#" : relief > 0.7 ? "+" : ":";
-          l.fillStyle = inland < 2.2 ? colors.muted : colors.subtle;
-          l.fillText(relief < -1 && inland >= 2.2 ? "·" : glyphs, px, py);
-        }
+    const across = 8;
+    const down = 10;
+    const coastline = new Path2D();
+    for (const ring of coastRings) {
+      ring.split(" ").forEach((pair, index) => {
+        const [x, y] = pair.split(",").map(Number);
+        if (index === 0) coastline.moveTo(toX(x), toY(y));
+        else coastline.lineTo(toX(x), toY(y));
+      });
+      coastline.closePath();
+    }
+    // Tested in page pixels, not in the scaled ones the glyphs are drawn with
+    const tester = document.createElement("canvas").getContext("2d")!;
+    // Outside the map counts as land, so its edge is not drawn as a shore
+    const isLand = (px: number, py: number): boolean =>
+      px < 0 ||
+      py < 0 ||
+      px > width ||
+      py > height ||
+      tester.isPointInPath(coastline, px, py, "evenodd");
+    for (let py = down / 2; py < height; py += down) {
+      for (let px = across / 2; px < width; px += across) {
+        if (!isLand(px, py)) continue;
+        const shore = !(
+          isLand(px - across, py) &&
+          isLand(px + across, py) &&
+          isLand(px, py - down) &&
+          isLand(px, py + down)
+        );
+        const x = px / 38;
+        const y = py / 38;
+        const relief = Math.sin(x + Math.sin(y * 0.8) * 2) + Math.cos(y);
+        const inland = relief > 0.7 ? "+" : relief < -1 ? "·" : ":";
+        l.fillStyle = shore ? colors.muted : colors.subtle;
+        l.fillText(shore ? "#" : inland, px, py);
       }
     }
-    // A quiet patch behind the runway
-    l.globalCompositeOperation = "destination-out";
-    l.beginPath();
-    l.arc(toX(AIRPORT.x), toY(AIRPORT.y), 16, 0, TAU);
-    l.fill();
   };
 
   const readColors = (): void => {
@@ -800,7 +1006,12 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
       circle(x, y, 28);
       g.stroke();
       const nameY = y < 50 ? y + 40 : y - 38;
-      label(plane.name, clamp(x, 45, width - 45), nameY, colors.fg);
+      label(
+        plane.name || plane.type,
+        clamp(x, 45, width - 45),
+        nameY,
+        colors.fg,
+      );
     }
     g.globalAlpha = 1;
   };
@@ -811,7 +1022,7 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
     g.font = `12px ${GLYPH_FONT}`;
     g.textAlign = "center";
     g.textBaseline = "middle";
-    for (const radius of [20, 40, 60]) {
+    for (const radius of [50, 100, 150]) {
       const lit =
         radius === INNER_RING ? clamp(1 - (time - ringLit) / 6000) : 0;
       g.strokeStyle = lit ? colors.accent : colors.fg;
@@ -832,9 +1043,9 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
     g.translate(toX(AIRPORT.x), toY(AIRPORT.y));
     g.rotate(0.6);
     g.fillStyle = colors.fg;
-    g.fillRect(-2, -11, 4, 22);
+    g.fillRect(-1.5, -7, 3, 14);
     g.restore();
-    label("Airport", toX(AIRPORT.x), toY(AIRPORT.y) + 27, colors.muted);
+
     planes.forEach((plane) => drawPlane(plane, time));
     g.fillStyle = colors.bg;
     circle(width / 2, height / 2, 9);
@@ -855,13 +1066,14 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
         plane.climb === 0
           ? ""
           : ` and strings, ${plane.climb > 0 ? "climbing" : "descending"}`;
-      title.textContent = `${selected ? "Lead" : "Nearest"}: ${plane.type} ${plane.name}`;
+      title.textContent =
+        `${selected ? "Lead" : "Nearest"}: ${plane.type} ${plane.name}`.trim();
       details.textContent =
         `${INSTRUMENT_NAMES[instrumentOf(plane)]}${strings}. ` +
         `${NOTES[noteOf(plane, chord()) % 12]} every ${Math.round(loopLength(plane, settings.breath))} seconds, ` +
         `${Math.round(plane.distance)} km ${direction}.`;
     } else {
-      title.textContent = "Empty sky.";
+      title.textContent = waiting && isLive() ? "Looking up." : "Empty sky.";
       details.textContent = "";
     }
     harmony.textContent = `Chord ${(chordIndex % 4) + 1} of 4: ${chord()
@@ -880,7 +1092,7 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
     const speed = settings.speed;
     const texts = {
       count: String(settings.count),
-      speed: speed === 1 ? "real time" : `${speed} times`,
+      speed: `${speed}×`,
     };
     for (const [name, text] of Object.entries(texts)) {
       find(`[data-value=${name}]`).textContent = text;
@@ -905,7 +1117,7 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
     if (playing) void context.resume();
     const now = context.currentTime;
     master.gain.cancelScheduledValues(now);
-    master.gain.setTargetAtTime(playing ? 2.2 : 0, now, playing ? 0.8 : 0.3);
+    master.gain.setTargetAtTime(playing ? 1.1 : 0, now, playing ? 0.8 : 0.3);
     if (!playing) {
       setTimeout(() => {
         if (!playing && context.state === "running") void context.suspend();
@@ -950,6 +1162,25 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
       { signal },
     );
   }
+  for (const input of trafficInputs) {
+    input.checked = input.value === settings.traffic;
+    input.addEventListener(
+      "change",
+      () => {
+        settings.traffic = input.value as Traffic;
+        waiting = settings.traffic === "live";
+        reports = null;
+        lastPoll = -Infinity;
+        clearSky();
+        for (let i = 0; i < 40; i++) balance(true);
+        void poll();
+        showNotice();
+        describe();
+        save();
+      },
+      { signal },
+    );
+  }
   for (const name of SLIDERS) {
     const input = find<HTMLInputElement>(`[name=${name}]`);
     input.value = String(settings[name]);
@@ -976,7 +1207,9 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
 
   for (let i = 0; i < 40; i++) balance(true);
   showValues();
+  showNotice();
   describe();
+  void poll();
 
   const loop = (time: number): void => {
     simulate();
@@ -989,7 +1222,10 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
     if (document.hidden) simulate();
     schedule();
   }, 90);
-  const describer = setInterval(describe, 300);
+  const describer = setInterval(() => {
+    describe();
+    void poll();
+  }, 300);
 
   return () => {
     abort.abort();
