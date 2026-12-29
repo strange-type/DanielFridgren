@@ -37,6 +37,8 @@ export interface Audio {
   wet: GainNode;
   echoIn: GainNode;
   feedback: GainNode;
+  /** The finished sound, for the caller to connect to the speakers */
+  output: AudioNode;
   desk: Desk;
 }
 
@@ -163,11 +165,7 @@ export function createAudio(desk: Desk = SITE_DESK): Audio {
   echoTone.connect(feedback).connect(echo);
   echoTone.connect(master);
   echoTone.connect(send);
-  master
-    .connect(compressor)
-    .connect(gain(0.5))
-    .connect(ceiling)
-    .connect(context.destination);
+  master.connect(compressor).connect(gain(0.5)).connect(ceiling);
 
   return {
     context,
@@ -178,6 +176,7 @@ export function createAudio(desk: Desk = SITE_DESK): Audio {
     wet,
     echoIn,
     feedback,
+    output: ceiling,
     desk,
   };
 }
