@@ -41,6 +41,8 @@ interface Report {
   altitude: number;
   /** Feet per minute */
   climb: number;
+  /** Degrees per second to the right, when the plane sends it */
+  turn: number | null;
   /** When the position was measured, in epoch milliseconds */
   time: number;
 }
@@ -94,7 +96,7 @@ const INNER_RING = 50;
 const HOME = { lat: 55.605, lon: 13 };
 const KM_PER_DEGREE = 111.2;
 /** Seconds between requests for live positions, while playing and while silent */
-const POLL_PLAYING = 30;
+const POLL_PLAYING = 90;
 const POLL_SILENT = 300;
 /** Seconds of music written ahead while hidden, when phones slow down the page */
 const HIDDEN_LEAD_TIME = 10;
@@ -775,8 +777,12 @@ export function startMusicByAirplanes(
         const { x, y } = locate(report);
         const before = plane.heading;
         Object.assign(plane, readReport(report));
+        // Without a turn rate, the change since the last report has to do
         const turned = Math.sin(plane.heading - before);
-        plane.turn = Math.abs(turned) < 0.15 ? 0 : Math.sign(turned);
+        plane.turn =
+          report.turn === null
+            ? Math.sign(Math.abs(turned) < 0.15 ? 0 : turned)
+            : Math.sign(Math.abs(report.turn) < 0.5 ? 0 : report.turn);
         void findRoute(plane);
         plane.drift = { x: x - plane.x, y: y - plane.y };
       } else {

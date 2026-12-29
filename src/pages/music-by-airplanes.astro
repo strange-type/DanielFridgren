@@ -5,15 +5,16 @@ import PageWrapper from "../components/layouts/PageWrapper.astro";
 import Spacer from "../components/Spacer.astro";
 import Piece from "../components/airplanes/Piece.astro";
 
-/** Unlisted page: not linked, not in the sitemap and closed to search engines */
+/** Sound piece, linked from the experiments on the work page */
 ---
 
-<Layout noindex>
+<Layout>
   <Seo
     slot="head"
     title="Music by Airplanes"
-    description="Every plane in the sky repeats one note. The loops are all of different lengths."
+    description="A generative sound piece played by the real planes around Malmö, inspired by Brian Eno's Music for Airports."
     pathname={Astro.url.pathname}
+    ogImage="/images/music-by-airplanes.png"
   />
   <PageWrapper>
     <Spacer size="2xl" />
