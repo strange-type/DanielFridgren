@@ -30,7 +30,7 @@ import {
  */
 
 type Traffic = "live" | "simulated";
-export type Mood = "morning" | "dusk" | "haze" | "pulse";
+export type Mood = "morning" | "dusk" | "pulse";
 type Slider = "breath" | "room" | "tape" | "strings" | "count";
 
 /** What the visitor can set; remembered in localStorage */
@@ -174,12 +174,6 @@ export const MOODS: Record<Mood, number[][]> = {
     [10, 0, 2, 5, 9],
     [7, 9, 10, 2, 5],
     [5, 7, 9, 0, 2],
-  ],
-  haze: [
-    [0, 2, 6, 7, 11],
-    [4, 6, 7, 11, 2],
-    [9, 11, 2, 4, 6],
-    [2, 4, 6, 9, 11],
   ],
   // B Dorian without major thirds. The notes stay while the bass moves under them.
   pulse: [
