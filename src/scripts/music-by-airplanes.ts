@@ -1,14 +1,25 @@
 import { coastRings } from "../data/oresund-coast";
+import {
+  TAU,
+  clamp,
+  createAudio,
+  playNote,
+  random,
+  setRoom,
+  type Audio,
+  type Desk,
+  type Instrument,
+  type Place,
+} from "./airplanes-sound";
 
 /**
  * Music by Airplanes: the aircraft around Malmö, where every plane repeats one
  * note on a loop of its own length. Positions come from /api/planes, or from a
- * simulation. All sound is made in the browser with Web Audio, without samples.
+ * simulation. The sounds are in airplanes-sound.ts.
  */
 
 type Traffic = "live" | "simulated";
-type Mood = "morning" | "dusk" | "haze";
-type Instrument = "kalimba" | "piano" | "voice" | "strings" | "lead" | "answer";
+export type Mood = "morning" | "dusk" | "haze";
 type Slider = "breath" | "room" | "tape" | "strings" | "count";
 
 /** What the visitor can set; remembered in localStorage */
@@ -46,7 +57,7 @@ interface Route {
 }
 
 /** Positions are in km from the listener, north is +y */
-interface Plane {
+export interface Plane {
   id: number;
   mode: "over" | "arr" | "dep" | "wander" | "live";
   /** Identity in the live data */
@@ -77,31 +88,6 @@ interface Plane {
   wasInside: boolean | null;
 }
 
-/** The parts of the audio graph that are used after setup */
-interface Audio {
-  context: AudioContext;
-  master: GainNode;
-  bus: GainNode;
-  send: GainNode;
-  wet: GainNode;
-  echoIn: GainNode;
-  feedback: GainNode;
-}
-
-/** Where a note is heard: -1 to 1 from left to right, and 0 to 1 in closeness */
-interface Place {
-  pan: number;
-  near: number;
-  /** 0 near the ground to 1 at cruising height: more room, less of the plane itself */
-  air: number;
-  /** Fades notes from planes at the edge of the range */
-  presence: number;
-}
-
-/** Peak level, then seconds of attack, hold and release */
-type Partial = [ratio: number, level: number];
-type Envelope = [attack: number, hold: number, release: number];
-
 const RANGE = 150;
 const INNER_RING = 50;
 const HOME = { lat: 55.605, lon: 13 };
@@ -111,13 +97,16 @@ const POLL_PLAYING = 30;
 const POLL_SILENT = 300;
 /** Simulated planes fly this many times faster than real ones */
 const SIMULATED_SPEED = 3;
-const TAU = Math.PI * 2;
 const STORAGE_KEY = "music-by-airplanes";
-const COPENHAGEN: Airport = { city: "Copenhagen", lat: 55.618, lon: 12.656 };
+export const COPENHAGEN: Airport = {
+  city: "Copenhagen",
+  lat: 55.618,
+  lon: 12.656,
+};
 /** Copenhagen Airport on the map */
 const AIRPORT = { x: -21.6, y: 1.4 };
 /** Destinations for the simulated planes */
-const CITIES: Airport[] = [
+export const CITIES: Airport[] = [
   { city: "Oslo", lat: 60.19, lon: 11.1 },
   { city: "Stockholm", lat: 59.65, lon: 17.92 },
   { city: "Helsinki", lat: 60.32, lon: 24.96 },
@@ -135,11 +124,24 @@ const CITIES: Airport[] = [
   { city: "Tokyo", lat: 35.77, lon: 140.39 },
 ];
 const GLYPH_FONT = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
-const NOTES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+export const NOTES = [
+  "C",
+  "C♯",
+  "D",
+  "D♯",
+  "E",
+  "F",
+  "F♯",
+  "G",
+  "G♯",
+  "A",
+  "A♯",
+  "B",
+];
 const SLIDERS: Slider[] = ["breath", "room", "tape", "strings", "count"];
 
 /** Four chords per mood, as pitch classes. The first one is the bass. */
-const MOODS: Record<Mood, number[][]> = {
+export const MOODS: Record<Mood, number[][]> = {
   morning: [
     [0, 2, 4, 7, 11],
     [9, 0, 4, 7, 11],
@@ -160,7 +162,7 @@ const MOODS: Record<Mood, number[][]> = {
   ],
 };
 
-const INSTRUMENT_NAMES: Record<Instrument, string> = {
+export const INSTRUMENT_NAMES: Record<Instrument, string> = {
   kalimba: "Kalimba",
   piano: "Felt piano",
   voice: "Voice",
@@ -198,10 +200,6 @@ const COMPASS = [
   "northwest",
 ];
 
-const clamp = (value: number, min = 0, max = 1): number =>
-  Math.min(max, Math.max(min, value));
-const random = (min: number, max: number): number =>
-  min + Math.random() * (max - min);
 const pick = <T>(items: T[]): T =>
   items[Math.floor(Math.random() * items.length)];
 
@@ -290,7 +288,7 @@ function instrumentOf(plane: Plane): Instrument {
 }
 
 /** MIDI note: heading picks the chord tone, and the smaller the plane the higher the octave */
-function noteOf(plane: Plane, chord: number[]): number {
+export function noteOf(plane: Plane, chord: number[]): number {
   const tone = chord[Math.floor((((plane.heading / TAU + 2) % 1) * 5) % 5)];
   if (isLight(plane)) return 84 + tone;
   if (plane.size < 0.5) return 72 + tone;
@@ -329,7 +327,7 @@ function createFigure(plane: Plane, chord: number[]): [number, number][] {
  * The answer from a plane's destination. Every city has its own chord tone, and
  * the farther away it is, the later and softer the answer.
  */
-function answerFrom(plane: Plane, { to }: Route, chord: number[]) {
+export function answerFrom(plane: Plane, { to }: Route, chord: number[]) {
   const here = positionOf(plane);
   const distance = distanceBetween(here, to);
   // 0 for a plane that is landing, 1 on the other side of the earth
@@ -420,7 +418,7 @@ function move(plane: Plane, seconds: number): void {
   if (plane.distance > RANGE * 1.03) plane.gone = true;
 }
 
-const newPlane = (values: globalThis.Partial<Plane>): Plane => ({
+export const newPlane = (values: globalThis.Partial<Plane>): Plane => ({
   id: 0,
   mode: "over",
   hex: "",
@@ -528,226 +526,49 @@ const readReport = (report: Report) => ({
 });
 
 /** A plane's own notes are heard from where it is on the map */
-const placeOf = (plane: Plane): Place => ({
+export const placeOf = (plane: Plane): Place => ({
   pan: clamp(plane.x / RANGE, -0.85, 0.85),
   near: closeness(plane),
   air: clamp(plane.altitude / 11000),
   presence: edge(plane),
 });
 
-/** Builds the tape, echo and room that all notes pass through */
-function createAudio(): Audio {
-  // Larger buffers than for games: a short delay is fine, crackles are not
-  const context = new AudioContext({ latencyHint: "playback" });
-  const rate = context.sampleRate;
-  const gain = (value: number) => new GainNode(context, { gain: value });
-  const lowpass = (frequency: number) =>
-    new BiquadFilterNode(context, { type: "lowpass", frequency, Q: 0.3 });
-
-  const master = gain(0);
-  const bus = gain(1);
-  const send = gain(1);
-  const wet = gain(0);
-  const echoIn = gain(0);
-  const feedback = gain(0);
-
-  // A six second room that gets darker as it rings out
-  const impulse = context.createBuffer(2, rate * 6, rate);
-  for (let channel = 0; channel < 2; channel++) {
-    const data = impulse.getChannelData(channel);
-    let level = 0;
-    for (let i = 0; i < data.length; i++) {
-      const progress = i / data.length;
-      const brightness = 0.5 * Math.pow(1 - progress, 2) + 0.03;
-      level += brightness * (Math.random() * 2 - 1 - level);
-      data[i] =
-        level * Math.pow(1 - progress, 2.4) * Math.min(1, i / rate / 0.04);
-    }
+/**
+ * Plays what a plane has to say on one instrument. The strings have a volume of
+ * their own, from 0 to 100. Returns the notes that were started.
+ */
+export function playPart(
+  audio: Audio,
+  part: Instrument,
+  plane: Plane,
+  chord: number[],
+  strings: number,
+): (GainNode | null)[] {
+  const place = placeOf(plane);
+  const { size, climb } = plane;
+  if (part === "strings") {
+    const low = stringNoteOf(plane, chord);
+    return [playNote(audio, part, low, strings / 75, place, { climb })];
   }
-  const room = new ConvolverNode(context, { buffer: impulse });
-
-  // Tape: two slow waves pull on a short delay, so the pitch drifts slightly
-  const wow = new DelayNode(context, { maxDelayTime: 0.1, delayTime: 0.02 });
-  for (const [frequency, depth] of [
-    [0.31, 0.0011],
-    [0.083, 0.0019],
-  ]) {
-    const drift = new OscillatorNode(context, { frequency });
-    drift.connect(gain(depth)).connect(wow.delayTime);
-    drift.start();
+  if (part === "answer") {
+    if (!plane.route) return [];
+    const answer = answerFrom(plane, plane.route, chord);
+    const { midi, volume, delay } = answer;
+    return [playNote(audio, part, midi, volume, answer.place, { delay })];
   }
-  const warm = lowpass(5200);
-  const echo = new DelayNode(context, { maxDelayTime: 10, delayTime: 6.3 });
-  const echoTone = lowpass(1900);
-
-  // Evens out busy moments. The ceiling after it leaves normal levels untouched
-  // and only rounds off what would otherwise clip.
-  const compressor = new DynamicsCompressorNode(context, {
-    threshold: -24,
-    knee: 20,
-    ratio: 4,
-    attack: 0.02,
-    release: 0.5,
-  });
-  const linear = 0.8;
-  const ceiling = new WaveShaperNode(context, {
-    curve: Float32Array.from({ length: 8193 }, (_, i) => {
-      const input = i / 4096 - 1;
-      const over = Math.max(0, Math.abs(input) - linear);
-      const rounded =
-        Math.min(Math.abs(input), linear) + 0.12 * Math.tanh(over / 0.12);
-      return Math.sign(input) * rounded;
-    }),
-  });
-
-  bus.connect(wow).connect(warm).connect(master);
-  send.connect(room).connect(wet).connect(master);
-  warm.connect(echoIn).connect(echo).connect(echoTone);
-  echoTone.connect(feedback).connect(echo);
-  echoTone.connect(master);
-  echoTone.connect(send);
-  master
-    .connect(compressor)
-    .connect(gain(0.5))
-    .connect(ceiling)
-    .connect(context.destination);
-
-  return { context, master, bus, send, wet, echoIn, feedback };
-}
-
-/** Plays one note. The nodes stop and disconnect by themselves. */
-function playNote(
-  { context, bus, send }: Audio,
-  instrument: Instrument,
-  midi: number,
-  volume: number,
-  { pan: side, near: closeBy, air, presence }: Place,
-  { climb = 0, delay = 0, size = 0.65 } = {},
-): void {
-  const start = context.currentTime + 0.06 + delay;
-  const pitch = 440 * Math.pow(2, (midi - 69) / 12);
-  // The lead stays in front wherever its plane is
-  const near = Math.max(closeBy, instrument === "lead" ? 0.7 : 0);
-
-  const levels: Record<Instrument, number> = {
-    kalimba: 0.34,
-    piano: 0.5,
-    voice: 1.1,
-    strings: 0.6,
-    lead: 0.62,
-    answer: 0.42,
-  };
-  const out = new GainNode(context, {
-    gain: volume * (0.12 + 0.88 * near) * presence * levels[instrument],
-  });
-  const pan = new StereoPannerNode(context, {
-    pan: side,
-  });
-  const dry = new GainNode(context, {
-    gain: (0.25 + 0.65 * near) * (1.15 - 0.45 * air),
-  });
-  const wet = new GainNode(context, {
-    gain: (0.9 - 0.35 * near) * (0.75 + 0.35 * air),
-  });
-  out.connect(pan);
-  pan.connect(dry).connect(bus);
-  pan.connect(wet).connect(send);
-
-  let last: OscillatorNode | null = null;
-  let lastEnd = 0;
-  const tone = (
-    type: OscillatorType,
-    [ratio, level]: Partial,
-    [attack, hold, release]: Envelope,
-    target: AudioNode = out,
-  ): void => {
-    const oscillator = new OscillatorNode(context, {
-      type,
-      frequency: pitch * ratio,
-      detune: random(-4, 4),
-    });
-    const envelope = new GainNode(context, { gain: 0 });
-    const end = start + attack + hold + release * 1.6;
-    envelope.gain.setValueAtTime(0, start);
-    envelope.gain.linearRampToValueAtTime(level, start + attack);
-    envelope.gain.setTargetAtTime(0, start + attack + hold, release / 4.5);
-    oscillator.connect(envelope).connect(target);
-    oscillator.start(start);
-    oscillator.stop(end);
-    if (end > lastEnd) {
-      last = oscillator;
-      lastEnd = end;
-    }
-  };
-  const lowpass = (frequency: number) =>
-    new BiquadFilterNode(context, { type: "lowpass", frequency });
-
-  if (instrument === "lead") {
-    const breath = lowpass(pitch * 3 + 400);
-    breath.connect(out);
-    tone("sine", [1, 0.55], [0.22, 0.5, 4.5], breath);
-    tone("triangle", [1.002, 0.22], [0.35, 0.4, 3.5], breath);
-    tone("sine", [2.001, 0.1], [0.5, 0.2, 2.5], breath);
-  } else if (instrument === "answer") {
-    // A glass tone without attack, so it reads as a reply and not a new plane
-    tone("sine", [1, 0.5], [0.5, 0.1, 5]);
-    tone("sine", [1.004, 0.3], [0.9, 0.1, 4]);
-    tone("sine", [3.002, 0.05], [0.3, 0, 1.5]);
-  } else if (instrument === "kalimba") {
-    tone("sine", [1, 0.55], [0.004, 0, 2.2]);
-    tone("triangle", [1.001, 0.12], [0.004, 0, 0.9]);
-    tone("sine", [2.76, 0.1], [0.003, 0, 0.5]);
-    tone("sine", [5.4, 0.05], [0.002, 0, 0.16]);
-  } else if (instrument === "piano") {
-    // A smaller plane gets a shorter ring and less body
-    const ring = 0.4 + size * 0.9;
-    const body = clamp(size * 1.5);
-    const felt = lowpass(pitch * 5 + 300);
-    felt.frequency.setValueAtTime(pitch * 5 + 300, start);
-    felt.frequency.setTargetAtTime(pitch * 1.6 + 150, start, 0.6);
-    felt.connect(out);
-    tone("sine", [1, 0.62], [0.012, 0, 8 * ring], felt);
-    tone("sine", [2, 0.26 * body], [0.012, 0, 5 * ring], felt);
-    tone("sine", [3.003, 0.12], [0.012, 0, 3 * ring], felt);
-    tone("sine", [4.01, 0.06], [0.012, 0, 2 * ring], felt);
-    tone("triangle", [0.998, 0.2 * body], [0.02, 0, 6 * ring], felt);
-  } else if (instrument === "voice") {
-    // Three resonances shape the saw waves into an open vowel
-    const throat = new GainNode(context);
-    for (const [frequency, Q, level] of [
-      [620, 5, 1],
-      [1050, 7, 0.5],
-      [2600, 8, 0.12],
-    ]) {
-      throat
-        .connect(
-          new BiquadFilterNode(context, { type: "bandpass", frequency, Q }),
-        )
-        .connect(new GainNode(context, { gain: level }))
-        .connect(out);
-    }
-    throat.connect(lowpass(pitch * 1.6)).connect(out);
-    for (const ratio of [0.996, 1, 1.0045]) {
-      tone("sawtooth", [ratio, 0.13], [2.8, 1.6, 5], throat);
-    }
-  } else {
-    const bow = lowpass(140);
-    bow.frequency.setValueAtTime(140, start);
-    // Climbing planes open up late in the stroke, descending ones close early
-    const peak = climb > 0 ? 8 : 4;
-    bow.frequency.linearRampToValueAtTime(climb > 0 ? 680 : 440, start + peak);
-    bow.frequency.linearRampToValueAtTime(160, start + 16);
-    bow.connect(out);
-    tone("sawtooth", [1, 0.2], [5.5, 3, 8], bow);
-    tone("sawtooth", [1.003, 0.2], [5.5, 3, 8], bow);
-    tone("sawtooth", [2.001, 0.12], [5.5, 3, 8], bow);
-    tone("sine", [1, 0.35], [5, 3, 8]);
+  if (part === "lead") {
+    return createPhrase(plane, chord).map(([midi, delay]) =>
+      playNote(audio, part, midi, 1, place, { delay }),
+    );
   }
-
-  (last as OscillatorNode | null)?.addEventListener("ended", () => {
-    pan.disconnect();
-    dry.disconnect();
-    wet.disconnect();
+  const notes: [number, number][] =
+    part === "kalimba"
+      ? createFigure(plane, chord)
+      : [[noteOf(plane, chord), 0]];
+  return notes.map(([midi, delay], index) => {
+    // The first note of a figure carries it, the rest trail off
+    const level = 1 - Math.min(index, 4) * 0.13;
+    return playNote(audio, part, midi, level, place, { delay, size });
   });
 }
 
@@ -770,7 +591,7 @@ function tracePlane(g: CanvasRenderingContext2D, s: number): void {
   g.quadraticCurveTo(-s * 0.16, -s * 0.8, 0, -s);
 }
 
-const defaults: Settings = {
+export const defaults: Settings = {
   mood: "morning",
   breath: 100,
   room: 65,
@@ -792,10 +613,13 @@ function loadSettings(): Settings {
 }
 
 /**
- * Starts the piece inside its root element.
+ * Starts the piece inside its root element, with the sounds on the given desk.
  * Returns a function that stops the sound, timers and drawing.
  */
-export function startMusicByAirplanes(root: HTMLElement): () => void {
+export function startMusicByAirplanes(
+  root: HTMLElement,
+  desk?: Desk,
+): () => void {
   const find = <T extends HTMLElement>(selector: string): T => {
     const element = root.querySelector<T>(selector);
     if (!element) throw new Error(`Music by Airplanes: ${selector} is missing`);
@@ -1018,13 +842,7 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
   };
 
   const applyRoom = (): void => {
-    if (!audio) return;
-    const now = audio.context.currentTime;
-    const set = (param: AudioParam, value: number) =>
-      param.setTargetAtTime(value, now, 0.4);
-    set(audio.wet.gain, (settings.room / 100) * 2.2);
-    set(audio.echoIn.gain, (settings.tape / 100) * 0.7);
-    set(audio.feedback.gain, (settings.tape / 100) * 0.72);
+    if (audio) setRoom(audio, settings.room, settings.tape);
   };
 
   /** Lets the chosen plane play its phrase, then rest before the next one */
@@ -1058,27 +876,11 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
         now + (now < 1 ? 0.2 + entry++ * 1.9 : random(1, loop / 2));
       if (plane.nextNote - now > loop * 1.05) plane.nextNote = now + loop;
       if (now >= plane.nextNote) {
-        const place = placeOf(plane);
-        const { size } = plane;
-        const instrument = instrumentOf(plane);
-        const notes: [number, number][] = isLight(plane)
-          ? createFigure(plane, chord())
-          : [[noteOf(plane, chord()), 0]];
-        notes.forEach(([midi, delay], index) => {
-          // The first note of a figure carries it, the rest trail off
-          const level = 1 - Math.min(index, 4) * 0.13;
-          playNote(audio!, instrument, midi, level, place, { delay, size });
-        });
-        if (hasStrings(plane) && settings.strings > 0) {
-          const { climb } = plane;
-          const level = settings.strings / 75;
-          const low = stringNoteOf(plane, chord());
-          playNote(audio, "strings", low, level, place, { climb });
-        }
-        if (plane.route) {
-          const answer = answerFrom(plane, plane.route, chord());
-          const { midi, volume, delay } = answer;
-          playNote(audio, "answer", midi, volume, answer.place, { delay });
+        const parts = [instrumentOf(plane)];
+        if (hasStrings(plane) && settings.strings > 0) parts.push("strings");
+        if (plane.route) parts.push("answer");
+        for (const part of parts) {
+          playPart(audio, part, plane, chord(), settings.strings);
         }
         plane.playedAt = performance.now();
         plane.nextNote = now + loop;
@@ -1372,7 +1174,7 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
 
   const togglePlay = (): void => {
     if (!audio) {
-      audio = createAudio();
+      audio = createAudio(desk);
       applyRoom();
     }
     const { context, master } = audio;

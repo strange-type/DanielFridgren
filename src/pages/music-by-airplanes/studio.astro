@@ -1,0 +1,337 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Seo from "../../components/seo.astro";
+import PageWrapper from "../../components/layouts/PageWrapper.astro";
+import Spacer from "../../components/Spacer.astro";
+import Choice from "../../components/airplanes/Choice.astro";
+import Group from "../../components/airplanes/Group.astro";
+import Piece from "../../components/airplanes/Piece.astro";
+import Slider from "../../components/airplanes/Slider.astro";
+
+/** Unlisted page for tuning the sounds of the piece, one at a time and together */
+const parts = [
+  { value: "kalimba", label: "Kalimba" },
+  { value: "piano", label: "Felt piano" },
+  { value: "voice", label: "Voice" },
+  { value: "strings", label: "Strings" },
+  { value: "lead", label: "Lead" },
+  { value: "answer", label: "City answer" },
+];
+
+const versions = [
+  { value: "mine", label: "Mine" },
+  { value: "site", label: "As on the site" },
+];
+
+const planes = [
+  { value: "Light aircraft", label: "Light aircraft" },
+  { value: "Helicopter", label: "Helicopter" },
+  { value: "Regional plane", label: "Regional" },
+  { value: "Jet", label: "Jet" },
+  { value: "Wide-body jet", label: "Wide-body" },
+];
+
+const turns = [
+  { value: "-1", label: "Left" },
+  { value: "0", label: "Straight" },
+  { value: "1", label: "Right" },
+];
+
+const climbs = [
+  { value: "1", label: "Climbing" },
+  { value: "0", label: "Level" },
+  { value: "-1", label: "Descending" },
+];
+
+const cities = ["Oslo", "London", "New York", "Tokyo"].map((city) => ({
+  value: city,
+  label: city,
+}));
+
+/** The script sets the ranges, since they differ between the sounds */
+const range = { min: 0, max: 1, shown: true };
+---
+
+<Layout noindex>
+  <Seo
+    slot="head"
+    title="Sound studio, Music by Airplanes"
+    description="Tune the sounds of Music by Airplanes, one at a time and together."
+    pathname={Astro.url.pathname}
+  />
+  <PageWrapper>
+    <Spacer size="2xl" />
+    <div class="grid-12">
+      <h1 class="display" style="--col: 1 / 8">
+        Sound studio
+      </h1>
+      <p class="text intro" style="--col: 8 / 13">
+        The sounds in <a href="/music-by-airplanes/">Music by Airplanes</a>, one
+        at a time. Changes stay in this browser and do not reach the site.
+      </p>
+    </div>
+
+    <Spacer size="small" />
+    <div class="rule"></div>
+    <h2 class="index-label">
+      <span>01</span>One sound
+    </h2>
+    <div data-bench>
+      <div class="choices">
+        <Choice legend="Sound" name="part" options={parts} value="kalimba" />
+        <Choice legend="Hear" name="version" options={versions} value="mine" />
+      </div>
+      <div class="bar">
+        <button type="button" class="button" data-strike>
+          Play sound
+        </button>
+        <button
+          type="button"
+          class="button button--outline toggle"
+          data-repeat
+          aria-pressed="false"
+        >
+          Repeat
+        </button>
+        <button type="button" class="button button--outline" data-reset>
+          Reset sound
+        </button>
+      </div>
+      <div class="grid-12 columns">
+        <div style="--col: 1 / 5">
+          <Group legend="Shape">
+            <Slider name="level" label="Volume" {...range} />
+            <Slider name="octave" label="Octave" {...range} />
+            <Slider name="attack" label="Attack time" {...range} />
+            <Slider name="release" label="Ring" {...range} />
+          </Group>
+        </div>
+        <div style="--col: 5 / 9">
+          <Group legend="Colour">
+            <Slider name="brightness" label="Brightness" {...range} />
+            <Slider name="overtones" label="Overtones" {...range} />
+            <Slider name="room" label="Room" {...range} />
+            <Slider name="echo" label="Tape echo" {...range} />
+          </Group>
+        </div>
+        <div class="choices" style="--col: 9 / 13">
+          <div data-for="kalimba piano strings">
+            <Choice legend="Plane" name="plane" options={planes} />
+          </div>
+          <div data-for="kalimba">
+            <Choice legend="Turn" name="turn" options={turns} value="1" />
+          </div>
+          <div data-for="strings lead">
+            <Choice legend="Flight" name="climb" options={climbs} value="1" />
+          </div>
+          <div data-for="answer">
+            <Choice
+              legend="Flying to"
+              name="city"
+              options={cities}
+              value="London"
+            />
+          </div>
+          <Group legend="Position">
+            <Slider
+              name="distance"
+              label="Distance"
+              min={0}
+              max={140}
+              step={5}
+              value={20}
+              shown
+            />
+            <div data-for="kalimba piano voice strings lead">
+              <Slider
+                name="altitude"
+                label="Altitude"
+                min={0}
+                max={12}
+                step={0.5}
+                value={3}
+                shown
+              />
+            </div>
+            <div data-for="kalimba piano voice">
+              <Slider
+                name="heading"
+                label="Heading, picks the note"
+                min={0}
+                max={355}
+                step={5}
+                value={0}
+                shown
+              />
+            </div>
+            <div data-for="lead">
+              <Slider
+                name="speed"
+                label="Speed"
+                min={150}
+                max={930}
+                step={10}
+                value={800}
+                shown
+              />
+            </div>
+          </Group>
+        </div>
+      </div>
+    </div>
+
+    <Spacer size="large" />
+    <div class="rule"></div>
+    <h2 class="index-label">
+      <span>02</span>In the mix
+    </h2>
+    <p class="text">
+      The whole piece with your sounds. Changes above are heard from each
+      plane's next note.
+    </p>
+    <ul class="mixer" data-mixer>
+      {parts.map(({ value, label }) => (
+        <li>
+          <span>{label}</span>
+          {["Solo", "Mute"].map((action) => (
+            <button
+              type="button"
+              class="toggle small"
+              data-action={action.toLowerCase()}
+              data-part={value}
+              aria-pressed="false"
+              aria-label={`${action} ${label}`}
+            >
+              {action}
+            </button>
+          ))}
+        </li>
+      ))}
+    </ul>
+    <Piece />
+
+    <Spacer size="large" />
+    <div class="rule"></div>
+    <h2 class="index-label">
+      <span>03</span>Your settings
+    </h2>
+    <div class="grid-12" data-export>
+      <div style="--col: 1 / 9">
+        <p class="text">
+          Everything that differs from the site, ready to paste to Claude.
+        </p>
+        <textarea
+          readonly
+          rows="10"
+          aria-label="Your settings as text"
+          data-text
+        ></textarea>
+        <div class="bar">
+          <button type="button" class="button" data-copy>
+            Copy
+          </button>
+          <button type="button" class="button button--outline" data-reset-all>
+            Reset all sounds
+          </button>
+        </div>
+        <p class="text-sm" data-copied aria-live="polite"></p>
+      </div>
+    </div>
+  </PageWrapper>
+</Layout>
+
+<script>
+  import { startAirplanesStudio } from "../../scripts/airplanes-studio";
+
+  let stop: (() => void) | null = null;
+
+  // Runs on the first load and after every client-side navigation
+  document.addEventListener("astro:page-load", () => {
+    stop?.();
+    stop = document.querySelector("[data-bench]")
+      ? startAirplanesStudio()
+      : null;
+  });
+  document.addEventListener("astro:before-swap", () => {
+    stop?.();
+    stop = null;
+  });
+</script>
+
+<style>
+  .intro {
+    align-self: end;
+    margin-bottom: var(--space-s);
+  }
+  .choices {
+    display: grid;
+    gap: var(--space-m);
+    align-content: start;
+  }
+  [hidden] {
+    display: none;
+  }
+  .columns {
+    --row-gap: var(--space-l);
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-s);
+    margin-block: var(--space-m);
+  }
+
+  .toggle[aria-pressed="true"] {
+    --button-text: var(--color-bg);
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+  .small {
+    min-height: 2.75rem;
+    padding: 0 var(--space-s);
+    border: 1px solid var(--color-fg);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--color-fg);
+    font: inherit;
+    font-size: var(--fs-sm);
+    cursor: pointer;
+  }
+  .small:focus-visible {
+    outline: 2px solid var(--color-orange);
+    outline-offset: 2px;
+  }
+
+  .mixer {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: var(--space-2xs) var(--space-l);
+    margin: var(--space-m) 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mixer li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+  .mixer span {
+    flex: 1;
+  }
+
+  textarea {
+    display: block;
+    width: 100%;
+    margin-top: var(--space-s);
+    padding: var(--space-s);
+    border: 1px solid var(--color-fg);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--color-fg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    /* Below 16px iOS zooms in when the field gets focus */
+    font-size: 1rem;
+    line-height: 1.5;
+    resize: vertical;
+  }
+</style>
