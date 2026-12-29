@@ -8,7 +8,7 @@ import { coastRings } from "../data/oresund-coast";
 
 type Traffic = "live" | "simulated";
 type Mood = "morning" | "dusk" | "haze";
-type Instrument = "bell" | "piano" | "voice" | "strings" | "lead" | "answer";
+type Instrument = "kalimba" | "piano" | "voice" | "strings" | "lead" | "answer";
 type Slider = "breath" | "room" | "tape" | "strings" | "count";
 
 /** What the visitor can set; remembered in localStorage */
@@ -48,7 +48,7 @@ interface Route {
 /** Positions are in km from the listener, north is +y */
 interface Plane {
   id: number;
-  mode: "over" | "arr" | "dep" | "live";
+  mode: "over" | "arr" | "dep" | "wander" | "live";
   /** Identity in the live data */
   hex: string;
   /** What is left to glide towards the latest live position, in km */
@@ -65,6 +65,8 @@ interface Plane {
   cruise: number;
   /** 1 while climbing, -1 while descending, 0 in level flight */
   climb: number;
+  /** 1 while turning right, -1 while turning left, 0 straight ahead */
+  turn: number;
   distance: number;
   gone: boolean;
   fade: number;
@@ -90,6 +92,8 @@ interface Audio {
 interface Place {
   pan: number;
   near: number;
+  /** 0 near the ground to 1 at cruising height: more room, less of the plane itself */
+  air: number;
   /** Fades notes from planes at the edge of the range */
   presence: number;
 }
@@ -157,7 +161,7 @@ const MOODS: Record<Mood, number[][]> = {
 };
 
 const INSTRUMENT_NAMES: Record<Instrument, string> = {
-  bell: "Bell",
+  kalimba: "Kalimba",
   piano: "Felt piano",
   voice: "Voice",
   strings: "Strings",
@@ -276,17 +280,49 @@ const edge = (plane: Plane): number =>
 const closeness = (plane: Plane): number =>
   Math.pow(clamp(1 - plane.distance / RANGE), 1.1) * edge(plane);
 
+const isLight = ({ size }: Plane): boolean => size < 0.1;
+
 /** The size of a plane decides its instrument */
-function instrumentOf({ size }: Plane): Instrument {
-  if (size < 0.1) return "bell";
+function instrumentOf(plane: Plane): Instrument {
+  const { size } = plane;
+  if (isLight(plane)) return "kalimba";
   return size > 0.9 ? "voice" : "piano";
 }
 
-/** MIDI note: heading picks the chord tone and altitude the octave */
+/** MIDI note: heading picks the chord tone, and the smaller the plane the higher the octave */
 function noteOf(plane: Plane, chord: number[]): number {
   const tone = chord[Math.floor((((plane.heading / TAU + 2) % 1) * 5) % 5)];
-  if (plane.altitude < 2000) return 72 + tone;
-  return (plane.altitude < 8000 || plane.size > 0.9 ? 48 : 60) + tone;
+  if (isLight(plane)) return 84 + tone;
+  if (plane.size < 0.5) return 72 + tone;
+  return (plane.size > 0.9 ? 48 : 60) + tone;
+}
+
+/**
+ * Light aircraft play a small figure instead of one note, as [MIDI note, seconds
+ * from start]. It runs up the chord in a right turn, down in a left turn and
+ * rocks between two notes straight ahead. Helicopters flutter on one note.
+ */
+function createFigure(plane: Plane, chord: number[]): [number, number][] {
+  const first = noteOf(plane, chord);
+  if (plane.type === "Helicopter") {
+    return Array.from({ length: 7 }, (_, index) => [first, index * 0.105]);
+  }
+  const scale = [72, 84, 96]
+    .flatMap((octave) => chord.map((tone) => octave + tone))
+    .sort((a, b) => a - b);
+  const start = scale.indexOf(first);
+  const steps = plane.turn
+    ? [0, 1, 2, 3, 4].map((step) => step * plane.turn)
+    : [0, 2, 0, 2];
+  let time = 0;
+  return steps.slice(0, Math.floor(random(3, 6))).map((step) => {
+    const note: [number, number] = [
+      scale[clamp(start + step, 0, scale.length - 1)],
+      time,
+    ];
+    time += random(0.15, 0.24);
+    return note;
+  });
 }
 
 /**
@@ -309,14 +345,19 @@ function answerFrom(plane: Plane, { to }: Route, chord: number[]) {
     place: {
       pan: Math.sin(bearing(here, to)) * 0.85,
       near: 0.55 * (1 - far),
+      air: 0.6,
       presence: edge(plane),
     },
   };
 }
 
+/** Planes on their way up or down get strings, except those too light to carry them */
+const hasStrings = (plane: Plane): boolean =>
+  plane.climb !== 0 && !isLight(plane);
+
 /** Low note for the strings: the bass going down, a tone above it going up */
 const stringNoteOf = (plane: Plane, chord: number[]): number =>
-  36 + (plane.climb < 0 ? chord[0] : chord[3]);
+  (plane.size < 0.5 ? 48 : 36) + (plane.climb < 0 ? chord[0] : chord[3]);
 
 /**
  * A short improvised phrase for the lead, as [MIDI note, seconds from start].
@@ -369,6 +410,10 @@ function move(plane: Plane, seconds: number): void {
     plane.speed = clamp(280 + toAirport * 14, 280, 860);
     plane.climb = plane.altitude < plane.cruise ? 1 : 0;
   }
+  if (plane.mode === "wander") {
+    if (Math.random() < seconds / 60) plane.turn = pick([-1, 0, 0, 1]);
+    plane.heading += (plane.turn * seconds * TAU) / 400;
+  }
   plane.x += Math.sin(plane.heading) * step;
   plane.y += Math.cos(plane.heading) * step;
   plane.distance = Math.hypot(plane.x, plane.y);
@@ -391,6 +436,7 @@ const newPlane = (values: globalThis.Partial<Plane>): Plane => ({
   altitude: 0,
   cruise: 0,
   climb: 0,
+  turn: 0,
   distance: 0,
   gone: false,
   fade: 0,
@@ -407,7 +453,7 @@ function createPlane(id: number, underway: boolean): Plane {
   const model = pick(AIRCRAFT);
   const mode =
     model.size < 0.1
-      ? "over"
+      ? "wander"
       : pick<Plane["mode"]>(["over", "over", "arr", "dep"]);
   const angle = random(0, TAU);
   const altitude = random(model.altitude[0], model.altitude[1]);
@@ -485,6 +531,7 @@ const readReport = (report: Report) => ({
 const placeOf = (plane: Plane): Place => ({
   pan: clamp(plane.x / RANGE, -0.85, 0.85),
   near: closeness(plane),
+  air: clamp(plane.altitude / 11000),
   presence: edge(plane),
 });
 
@@ -574,8 +621,8 @@ function playNote(
   instrument: Instrument,
   midi: number,
   volume: number,
-  { pan: side, near: closeBy, presence }: Place,
-  { climb = 0, delay = 0 } = {},
+  { pan: side, near: closeBy, air, presence }: Place,
+  { climb = 0, delay = 0, size = 0.65 } = {},
 ): void {
   const start = context.currentTime + 0.06 + delay;
   const pitch = 440 * Math.pow(2, (midi - 69) / 12);
@@ -583,7 +630,7 @@ function playNote(
   const near = Math.max(closeBy, instrument === "lead" ? 0.7 : 0);
 
   const levels: Record<Instrument, number> = {
-    bell: 0.3,
+    kalimba: 0.34,
     piano: 0.5,
     voice: 1.1,
     strings: 0.6,
@@ -596,8 +643,12 @@ function playNote(
   const pan = new StereoPannerNode(context, {
     pan: side,
   });
-  const dry = new GainNode(context, { gain: 0.25 + 0.65 * near });
-  const wet = new GainNode(context, { gain: 0.9 - 0.35 * near });
+  const dry = new GainNode(context, {
+    gain: (0.25 + 0.65 * near) * (1.15 - 0.45 * air),
+  });
+  const wet = new GainNode(context, {
+    gain: (0.9 - 0.35 * near) * (0.75 + 0.35 * air),
+  });
   out.connect(pan);
   pan.connect(dry).connect(bus);
   pan.connect(wet).connect(send);
@@ -642,21 +693,24 @@ function playNote(
     tone("sine", [1, 0.5], [0.5, 0.1, 5]);
     tone("sine", [1.004, 0.3], [0.9, 0.1, 4]);
     tone("sine", [3.002, 0.05], [0.3, 0, 1.5]);
-  } else if (instrument === "bell") {
-    tone("sine", [1, 0.5], [0.006, 0, 6]);
-    tone("sine", [2.005, 0.16], [0.006, 0, 4]);
-    tone("sine", [3.01, 0.09], [0.006, 0, 2]);
-    tone("sine", [5.4, 0.025], [0.006, 0, 0.7]);
+  } else if (instrument === "kalimba") {
+    tone("sine", [1, 0.55], [0.004, 0, 2.2]);
+    tone("triangle", [1.001, 0.12], [0.004, 0, 0.9]);
+    tone("sine", [2.76, 0.1], [0.003, 0, 0.5]);
+    tone("sine", [5.4, 0.05], [0.002, 0, 0.16]);
   } else if (instrument === "piano") {
+    // A smaller plane gets a shorter ring and less body
+    const ring = 0.4 + size * 0.9;
+    const body = clamp(size * 1.5);
     const felt = lowpass(pitch * 5 + 300);
     felt.frequency.setValueAtTime(pitch * 5 + 300, start);
     felt.frequency.setTargetAtTime(pitch * 1.6 + 150, start, 0.6);
     felt.connect(out);
-    tone("sine", [1, 0.62], [0.012, 0, 8], felt);
-    tone("sine", [2, 0.26], [0.012, 0, 5], felt);
-    tone("sine", [3.003, 0.12], [0.012, 0, 3], felt);
-    tone("sine", [4.01, 0.06], [0.012, 0, 2], felt);
-    tone("triangle", [0.998, 0.2], [0.02, 0, 6], felt);
+    tone("sine", [1, 0.62], [0.012, 0, 8 * ring], felt);
+    tone("sine", [2, 0.26 * body], [0.012, 0, 5 * ring], felt);
+    tone("sine", [3.003, 0.12], [0.012, 0, 3 * ring], felt);
+    tone("sine", [4.01, 0.06], [0.012, 0, 2 * ring], felt);
+    tone("triangle", [0.998, 0.2 * body], [0.02, 0, 6 * ring], felt);
   } else if (instrument === "voice") {
     // Three resonances shape the saw waves into an open vowel
     const throat = new GainNode(context);
@@ -873,7 +927,10 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
       const report = byId.get(plane.hex);
       if (report) {
         const { x, y } = locate(report);
+        const before = plane.heading;
         Object.assign(plane, readReport(report));
+        const turned = Math.sin(plane.heading - before);
+        plane.turn = Math.abs(turned) < 0.15 ? 0 : Math.sign(turned);
         void findRoute(plane);
         plane.drift = { x: x - plane.x, y: y - plane.y };
       } else {
@@ -1002,8 +1059,17 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
       if (plane.nextNote - now > loop * 1.05) plane.nextNote = now + loop;
       if (now >= plane.nextNote) {
         const place = placeOf(plane);
-        playNote(audio, instrumentOf(plane), noteOf(plane, chord()), 1, place);
-        if (plane.climb !== 0 && settings.strings > 0) {
+        const { size } = plane;
+        const instrument = instrumentOf(plane);
+        const notes: [number, number][] = isLight(plane)
+          ? createFigure(plane, chord())
+          : [[noteOf(plane, chord()), 0]];
+        notes.forEach(([midi, delay], index) => {
+          // The first note of a figure carries it, the rest trail off
+          const level = 1 - Math.min(index, 4) * 0.13;
+          playNote(audio!, instrument, midi, level, place, { delay, size });
+        });
+        if (hasStrings(plane) && settings.strings > 0) {
           const { climb } = plane;
           const level = settings.strings / 75;
           const low = stringNoteOf(plane, chord());
@@ -1149,7 +1215,7 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
       g.stroke();
     }
 
-    if (plane.climb !== 0) {
+    if (hasStrings(plane)) {
       g.globalAlpha = dim * 0.7;
       g.setLineDash([2, 4]);
       circle(x, y, 23);
@@ -1261,17 +1327,19 @@ export function startMusicByAirplanes(root: HTMLElement): () => void {
     if (plane) {
       const direction =
         COMPASS[Math.round((Math.atan2(plane.x, plane.y) / TAU) * 8 + 8) % 8];
-      const strings =
-        plane.climb === 0
-          ? ""
-          : ` and strings, ${plane.climb > 0 ? "climbing" : "descending"}`;
+      let manner = "";
+      if (hasStrings(plane)) {
+        manner = ` and strings, ${plane.climb > 0 ? "climbing" : "descending"}`;
+      } else if (isLight(plane) && plane.turn) {
+        manner = `, turning ${plane.turn > 0 ? "right" : "left"}`;
+      }
       title.textContent =
         `${selected ? "Lead" : "Nearest"}: ${plane.type} ${plane.name}`.trim();
       const route = plane.route
         ? `${plane.route.from.city} to ${plane.route.to.city}. `
         : "";
       details.textContent =
-        `${route}${INSTRUMENT_NAMES[instrumentOf(plane)]}${strings}. ` +
+        `${route}${INSTRUMENT_NAMES[instrumentOf(plane)]}${manner}. ` +
         `${NOTES[noteOf(plane, chord()) % 12]} every ${Math.round(loopLength(plane, settings.breath))} seconds, ` +
         `${Math.round(plane.distance)} km ${direction}.`;
     } else {
