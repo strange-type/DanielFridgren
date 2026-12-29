@@ -251,8 +251,8 @@ export function setRoom(audio: Audio, room: number, tape: number): void {
 
 /**
  * Plays one note. The nodes stop and disconnect by themselves. Returns the
- * note's volume, or null when its instrument is silent. Strings, lead and answer
- * have a staccato of their own, for the Pulse mood.
+ * note's volume, or null when its instrument is silent. Voice, piano, strings, lead
+ * and answer have a staccato of their own, for the Pulse mood.
  */
 export function playNote(
   { context, bus, echoBus, send, desk }: Audio,
@@ -260,12 +260,22 @@ export function playNote(
   midi: number,
   volume: number,
   { pan: side, near: closeBy, air, presence }: Place,
-  { climb = 0, delay = 0, size = 0.65, staccato = false } = {},
+  {
+    climb = 0,
+    delay = 0,
+    at = undefined as number | undefined,
+    size = 0.65,
+    staccato = false,
+  } = {},
 ): GainNode | null {
   if (desk.silent.has(instrument)) return null;
   const sound = desk.sounds[instrument];
   const { brightness, overtones } = sound;
-  const start = context.currentTime + 0.06 + delay;
+  // Many notes on one beat share a time, since the clock moves while they are made
+  const start = Math.max(
+    context.currentTime,
+    at === undefined ? context.currentTime + 0.06 + delay : at + 0.06,
+  );
   const pitch = 440 * Math.pow(2, (midi - 69) / 12 + sound.octave);
   // The lead stays in front wherever its plane is
   const near = Math.max(closeBy, instrument === "lead" ? LEAD_NEAR : 0);
@@ -368,6 +378,32 @@ export function playNote(
     const glass = shade();
     tone("sine", [1, 0.55], [0.006, 0.02, 0.5], glass);
     tone("sine", [3.002, 0.08], [0.004, 0, 0.2], glass);
+  } else if (staccato && instrument === "voice") {
+    // One saw wave through two resonances, since these notes come close together
+    const throat = lowpass(pitch * 4);
+    for (const [frequency, Q, level] of [
+      [620, 3, 0.9],
+      [1050, 5, 0.5],
+    ]) {
+      throat
+        .connect(
+          new BiquadFilterNode(context, {
+            type: "bandpass",
+            frequency: frequency * brightness,
+            Q,
+          }),
+        )
+        .connect(new GainNode(context, { gain: level * overtones }))
+        .connect(out);
+    }
+    tone("sawtooth", [1, 0.22], [0.03, 0.08, 0.22], throat);
+    tone("sine", [1, 0.2], [0.03, 0.08, 0.25]);
+  } else if (staccato && instrument === "piano") {
+    const felt = lowpass(pitch * 5 + 300);
+    felt.connect(out);
+    tone("sine", [1, 0.62], [0.006, 0.02, 0.45], felt);
+    tone("sine", [2, 0.26], [0.006, 0, 0.3], felt);
+    tone("triangle", [3.003, 0.08], [0.004, 0, 0.15], felt);
   } else if (instrument === "lead") {
     const breath = lowpass(pitch * 3 + 400);
     breath.connect(out);
