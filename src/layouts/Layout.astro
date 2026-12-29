@@ -9,9 +9,11 @@ export interface Props {
   lang?: "en" | "sv";
   /** Keeps the page out of search engines */
   noindex?: boolean;
+  /** Folder in public/ with a manifest.json and an apple-touch-icon.png, for a page that installs as an app of its own */
+  app?: string;
 }
 
-const { lang = "en", noindex = false } = Astro.props;
+const { lang = "en", noindex = false, app } = Astro.props;
 const robots = noindex ? "noindex, nofollow" : "index, follow";
 ---
 
@@ -43,9 +45,9 @@ const robots = noindex ? "noindex, nofollow" : "index, follow";
     <link
       rel="apple-touch-icon"
       sizes="180x180"
-      href="/images/favicon/apple-touch-icon.png"
+      href={`${app ?? "/images/favicon"}/apple-touch-icon.png`}
     />
-    <link rel="manifest" href="/manifest.json" />
+    <link rel="manifest" href={`${app ?? ""}/manifest.json`} />
 
     <!-- Preload the two text weights and the heading font so the fallback font is not shown first -->
     <link

@@ -80,6 +80,8 @@ Sound piece at `/music-by-airplanes/`, with an unlisted (`noindex`) sound studio
 
 `pnpm dev` does not run the functions, so the piece falls back to simulated planes there.
 
+The page installs as an app of its own: `Layout` gets `app="/music-by-airplanes"`, which points to the manifest and icons in `public/music-by-airplanes/` (the PNGs are rendered from `icon.svg`). Opened from the home screen, `<html>` gets the class `airplanes-app`, which hides the menu and footer and lets the map fill the screen.
+
 ### Integrations
 
 Configured in `astro.config.mjs`:

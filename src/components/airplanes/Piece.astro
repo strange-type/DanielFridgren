@@ -172,4 +172,28 @@ const character = [
       height: min(100vw, 62svh);
     }
   }
+
+  /* Opened from the home screen, see the page: the piece is one screen tall */
+  :global(.airplanes-app) .piece {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 32rem;
+    margin-top: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  :global(.airplanes-app) .map {
+    position: relative;
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    border-top: 0;
+  }
+  :global(.airplanes-app) .map canvas {
+    position: absolute;
+    inset: 0;
+  }
+  :global(.airplanes-app) .controls {
+    margin-top: var(--space-s);
+  }
 </style>
