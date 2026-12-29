@@ -251,7 +251,8 @@ export function setRoom(audio: Audio, room: number, tape: number): void {
 
 /**
  * Plays one note. The nodes stop and disconnect by themselves. Returns the
- * note's volume, or null when its instrument is silent.
+ * note's volume, or null when its instrument is silent. Strings, lead and answer
+ * have a staccato of their own, for the Pulse mood.
  */
 export function playNote(
   { context, bus, echoBus, send, desk }: Audio,
@@ -259,7 +260,7 @@ export function playNote(
   midi: number,
   volume: number,
   { pan: side, near: closeBy, air, presence }: Place,
-  { climb = 0, delay = 0, size = 0.65 } = {},
+  { climb = 0, delay = 0, size = 0.65, staccato = false } = {},
 ): GainNode | null {
   if (desk.silent.has(instrument)) return null;
   const sound = desk.sounds[instrument];
@@ -268,6 +269,9 @@ export function playNote(
   const pitch = 440 * Math.pow(2, (midi - 69) / 12 + sound.octave);
   // The lead stays in front wherever its plane is
   const near = Math.max(closeBy, instrument === "lead" ? LEAD_NEAR : 0);
+
+  // Short notes would drown in a room made for long ones
+  const dryness = staccato ? 0.45 : 1;
 
   const levels: Record<Instrument, number> = {
     kalimba: 0.34,
@@ -293,10 +297,10 @@ export function playNote(
     gain: (0.25 + 0.65 * near) * (1.15 - 0.45 * air),
   });
   const wet = new GainNode(context, {
-    gain: (0.9 - 0.35 * near) * (0.75 + 0.35 * air) * sound.room,
+    gain: (0.9 - 0.35 * near) * (0.75 + 0.35 * air) * sound.room * dryness,
   });
   out.connect(pan);
-  const echo = new GainNode(context, { gain: sound.echo });
+  const echo = new GainNode(context, { gain: sound.echo * dryness });
   pan.connect(dry).connect(bus);
   dry.connect(echo).connect(echoBus);
   pan.connect(wet).connect(send);
@@ -344,7 +348,27 @@ export function playNote(
     return filter;
   };
 
-  if (instrument === "lead") {
+  if (staccato && instrument === "strings") {
+    // A short stroke near the frog: the bite closes before the string stops
+    const bow = lowpass(pitch * 3);
+    const bite = (pitch * 7 + 500) * brightness;
+    bow.frequency.setValueAtTime(bite, start);
+    bow.frequency.setTargetAtTime(pitch * 2 * brightness, start + 0.02, 0.05);
+    bow.connect(out);
+    tone("sawtooth", [1, 0.26], [0.012, 0.04, 0.26], bow);
+    tone("sawtooth", [1.004, 0.22], [0.016, 0.04, 0.26], bow);
+    tone("sine", [1, 0.3], [0.01, 0.03, 0.3]);
+  } else if (staccato && instrument === "lead") {
+    const breath = lowpass(pitch * 4 + 600);
+    breath.connect(out);
+    tone("sine", [1, 0.55], [0.012, 0.07, 0.4], breath);
+    tone("triangle", [1.002, 0.3], [0.012, 0.05, 0.3], breath);
+    tone("sine", [2.001, 0.14], [0.008, 0.02, 0.2], breath);
+  } else if (staccato && instrument === "answer") {
+    const glass = shade();
+    tone("sine", [1, 0.55], [0.006, 0.02, 0.5], glass);
+    tone("sine", [3.002, 0.08], [0.004, 0, 0.2], glass);
+  } else if (instrument === "lead") {
     const breath = lowpass(pitch * 3 + 400);
     breath.connect(out);
     tone("sine", [1, 0.55], [0.22, 0.5, 4.5], breath);
