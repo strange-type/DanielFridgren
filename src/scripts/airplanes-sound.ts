@@ -70,7 +70,7 @@ const AS_BUILT: Sound = {
 /** The settings visitors hear. Values from the studio go here. */
 export const SOUNDS: Sounds = {
   kalimba: { ...AS_BUILT },
-  piano: { ...AS_BUILT },
+  piano: { ...AS_BUILT, attack: 0.25 },
   voice: { ...AS_BUILT },
   strings: { ...AS_BUILT },
   lead: { ...AS_BUILT },
