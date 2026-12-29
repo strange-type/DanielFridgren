@@ -30,13 +30,14 @@ const character = [
 ];
 ---
 
-<div class="piece" data-airplanes>
+<div class="piece" data-airplanes={studio ? "studio" : "page"}>
   <div class="map">
     <canvas
       tabindex="0"
       role="application"
       aria-label="Map of the planes around the listener. The left and right arrow keys choose which plane leads, Escape ends the lead."
     ></canvas>
+    <p class="sr-only" data-announcement aria-live="polite"></p>
   </div>
   <div class="transport">
     <button type="button" class="button" data-play>

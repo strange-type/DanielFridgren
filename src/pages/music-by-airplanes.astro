@@ -83,7 +83,8 @@ import Piece from "../components/airplanes/Piece.astro";
   // Runs on the first load and after every client-side navigation
   document.addEventListener("astro:page-load", () => {
     stop?.();
-    const root = document.querySelector<HTMLElement>("[data-airplanes]");
+    // Not the studio's, which has a script of its own
+    const root = document.querySelector<HTMLElement>("[data-airplanes=page]");
     stop = root ? startMusicByAirplanes(root) : null;
   });
   document.addEventListener("astro:before-swap", () => {
