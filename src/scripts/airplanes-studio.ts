@@ -223,13 +223,19 @@ export function startAirplanesStudio(): () => void {
       for (const note of ringing) note?.gain.setTargetAtTime(0, now, 0.08);
     }
     const plane = readPlane();
+    const staccato = chosen("mood", piece) === "pulse";
     if (part() === "answer" && plane.route) {
       // The piece waits for an answer from far away, the bench does not
       const { midi, volume, place } = answerFrom(plane, plane.route, chord());
-      ringing = [playNote(audio, "answer", midi, volume, place)];
+      ringing = Array.from({ length: staccato ? 4 : 1 }, (_, index) =>
+        playNote(audio!, "answer", midi, volume, place, {
+          delay: index * 3 * STEP,
+          staccato,
+        }),
+      );
     } else {
       const strings = Number(slider("strings", piece).value);
-      ringing = playPart(audio, part(), plane, chord(), strings);
+      ringing = playPart(audio, part(), plane, chord(), strings, 0, staccato);
     }
   };
 
