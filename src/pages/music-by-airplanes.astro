@@ -25,7 +25,6 @@ const character = [
 
 const traffic = [
   { name: "count", label: "Planes playing", min: 0, max: 14, shown: true },
-  { name: "speed", label: "Speed", min: 1, max: 30, shown: true },
 ];
 ---
 
@@ -56,8 +55,9 @@ const traffic = [
     <div class="piece" data-airplanes>
       <div class="map">
         <canvas
-          role="img"
-          aria-label="Map of the planes around the listener"
+          tabindex="0"
+          role="application"
+          aria-label="Map of the planes around the listener. The left and right arrow keys choose which plane leads, Escape ends the lead."
         ></canvas>
       </div>
       <div class="transport">
@@ -68,9 +68,6 @@ const traffic = [
           <span class="status-title" data-title></span>
           <span data-details></span>
         </p>
-        <button type="button" class="button button--outline" data-next>
-          Next lead
-        </button>
       </div>
 
       <div class="grid-12 controls">
@@ -137,6 +134,11 @@ const traffic = [
           ring on the map.
         </li>
         <li>
+          The city a plane is flying to answers it. Every city has its own note,
+          heard from its direction, and the farther away it is, the longer the
+          answer takes.
+        </li>
+        <li>
           The chord changes when a plane comes within 50 km, or after four
           minutes. Late at night there may be only one plane, or none.
         </li>
@@ -152,6 +154,8 @@ const traffic = [
             Open Database License
           </a>
           . They are up to half a minute old, and the planes glide in between.
+          Routes come from a volunteer database and are sometimes missing or
+          wrong.
         </li>
         <li>No sound on an iPhone? Turn off silent mode. Headphones help.</li>
       </ul>
@@ -199,6 +203,11 @@ const traffic = [
     height: 100%;
     cursor: pointer;
     touch-action: pan-y;
+  }
+
+  .map canvas:focus-visible {
+    outline: 2px solid var(--color-orange);
+    outline-offset: -2px;
   }
 
   .transport {
@@ -345,9 +354,6 @@ const traffic = [
     outline: 2px solid var(--color-orange);
     outline-offset: 2px;
   }
-  .slider:has(input:disabled) {
-    opacity: 0.45;
-  }
 
   .how {
     padding-left: 1.1em;
@@ -364,7 +370,7 @@ const traffic = [
     .status {
       order: -1;
       flex-basis: 100%;
-      min-height: 4.2em;
+      min-height: 5.6em;
     }
     .transport .button {
       flex: 1;
