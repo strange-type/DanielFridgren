@@ -85,6 +85,9 @@ const SITE_DESK: Desk = { sounds: SOUNDS, silent: new Set() };
 
 export const clamp = (value: number, min = 0, max = 1): number =>
   Math.min(max, Math.max(min, value));
+/** A direction in radians as a part of a full turn, from 0 up to 1 */
+export const partOfTurn = (heading: number): number =>
+  (((heading / TAU) % 1) + 1) % 1;
 export const random = (min: number, max: number): number =>
   min + Math.random() * (max - min);
 

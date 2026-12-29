@@ -13,6 +13,7 @@ import {
   TAU,
   clamp,
   createAudio,
+  partOfTurn,
   playNote,
   random,
   setRoom,
@@ -117,6 +118,9 @@ const HIDDEN_LEAD_TIME = 10;
 const PULSE_LEAD_TIME = 0.3;
 /** Simulated planes fly this many times faster than real ones */
 const SIMULATED_SPEED = 3;
+/** Milliseconds between drawings of the map, while playing and while silent */
+const DRAW_PLAYING = 33;
+const DRAW_SILENT = 100;
 const STORAGE_KEY = "music-by-airplanes";
 export const COPENHAGEN: Airport = {
   city: "Copenhagen",
@@ -317,7 +321,7 @@ function instrumentOf(plane: Plane): Instrument {
 
 /** MIDI note: heading picks the chord tone, and the smaller the plane the higher the octave */
 export function noteOf(plane: Plane, chord: number[]): number {
-  const tone = chord[Math.floor((((plane.heading / TAU + 2) % 1) * 5) % 5)];
+  const tone = chord[Math.floor(partOfTurn(plane.heading) * chord.length)];
   if (isLight(plane)) return 84 + tone;
   if (plane.size < 0.5) return 72 + tone;
   return (plane.size > 0.9 ? 48 : 60) + tone;
@@ -528,8 +532,10 @@ function classify({ category, speed, altitude }: Report): {
   if (category === "A2") return { type: "Regional plane", size: 0.35 };
   if (category === "A3" || category === "A4")
     return { type: "Jet", size: 0.65 };
+  // A0 means that the plane does not say what it is
+  const known = category !== "" && category !== "A0";
   const slow = speed < 330 && altitude < 4000;
-  return category || slow
+  return known || slow
     ? { type: "Light aircraft", size: 0.05 }
     : { type: "Jet", size: 0.65 };
 }
@@ -682,6 +688,7 @@ export function startMusicByAirplanes(
   const details = find("[data-details]");
   const harmony = root.querySelector("[data-harmony]");
   const notice = find("[data-notice]");
+  const announcement = find("[data-announcement]");
   const trafficInputs = [
     ...root.querySelectorAll<HTMLInputElement>("[name=traffic]"),
   ];
@@ -725,6 +732,9 @@ export function startMusicByAirplanes(
   /** Whether the first live request is still on its way */
   let waiting = settings.traffic === "live";
   let frame = 0;
+  let lastDraw = -Infinity;
+  /** Whether any of the map is on screen */
+  let visible = true;
   let width = 0;
   let height = 0;
   let scale = 1;
@@ -1063,6 +1073,7 @@ export function startMusicByAirplanes(
     g.setTransform(ratio, 0, 0, ratio, 0, 0);
     scale = (Math.min(width, height) / 2 / RANGE) * 0.96;
     if (width && height) drawLand();
+    lastDraw = -Infinity;
   };
 
   const circle = (x: number, y: number, radius: number): void => {
@@ -1252,7 +1263,15 @@ export function startMusicByAirplanes(
     selected = plane;
     phrase = [];
     nextPhrase = 0;
+    lastDraw = -Infinity;
     describe();
+  };
+
+  /** Reads the choice of lead aloud in screen readers */
+  const announce = (): void => {
+    announcement.textContent = selected
+      ? `${title.textContent}. ${details.textContent}`
+      : "No lead.";
   };
 
   const showValues = (): void => {
@@ -1306,12 +1325,16 @@ export function startMusicByAirplanes(
     "keydown",
     (event) => {
       const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-      if (event.key === "Escape") select(null);
+      if (event.key === "Escape") {
+        select(null);
+        announce();
+      }
       if (!step || !planes.length) return;
       event.preventDefault();
       const ordered = [...planes].sort((a, b) => a.x - b.x);
       const start = selected ? ordered.indexOf(selected) : step > 0 ? -1 : 0;
       select(ordered.at((start + step) % ordered.length) ?? null);
+      announce();
     },
     { signal },
   );
@@ -1402,14 +1425,23 @@ export function startMusicByAirplanes(
   void poll();
 
   const loop = (time: number): void => {
+    frame = requestAnimationFrame(loop);
+    // A few milliseconds of slack, since frames do not come exactly on time
+    if (time - lastDraw < (playing ? DRAW_PLAYING : DRAW_SILENT) - 4) return;
+    lastDraw = time;
     simulate();
     draw(time);
-    frame = requestAnimationFrame(loop);
   };
-  frame = requestAnimationFrame(loop);
-  // Timers keep the music going when the tab is in the background
+  // The map rests while it is scrolled out of view
+  const sight = new IntersectionObserver((entries) => {
+    visible = entries[entries.length - 1].isIntersecting;
+    cancelAnimationFrame(frame);
+    if (visible) frame = requestAnimationFrame(loop);
+  });
+  sight.observe(canvas);
+  // Timers keep the music going when the map is out of view or the tab in the background
   const clock = setInterval(() => {
-    if (document.hidden) simulate();
+    if (document.hidden || !visible) simulate();
     schedule();
   }, 90);
   const describer = setInterval(() => {
@@ -1420,6 +1452,7 @@ export function startMusicByAirplanes(
   return () => {
     abort.abort();
     observer.disconnect();
+    sight.disconnect();
     cancelAnimationFrame(frame);
     clearInterval(clock);
     clearInterval(describer);

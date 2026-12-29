@@ -1,7 +1,8 @@
 /**
  * Live aircraft around Malmö for /music-by-airplanes/.
- * The CDN keeps each answer for 88 seconds, so adsb.lol gets at most 982 requests
- * a day no matter how many are listening. The API key allows 1,000.
+ * The CDN keeps each answer for 88 seconds, so adsb.lol gets about 982 requests a
+ * day no matter how many are listening. The API key allows 1,000. Every deploy
+ * empties the cache, which costs a request more.
  * Data: adsb.lol, Open Database License. ADSB_API_KEY is optional and raises the
  * daily quota from 500 requests.
  */
@@ -34,7 +35,12 @@ const respond = (body: unknown, seconds: number): Response =>
     },
   });
 
-export default async (): Promise<Response> => {
+export default async (request: Request): Promise<Response> => {
+  // Query strings and other methods get past the CDN's cache, and would let
+  // anyone use up the daily quota
+  if (request.method !== "GET" || new URL(request.url).search) {
+    return new Response("Only GET without a query", { status: 400 });
+  }
   try {
     const key = process.env.ADSB_API_KEY;
     const response = await fetch(SOURCE, {

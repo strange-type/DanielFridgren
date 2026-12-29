@@ -1,4 +1,4 @@
-import { TAU, clamp } from "./airplanes-sound";
+import { clamp, partOfTurn } from "./airplanes-sound";
 import type { Plane } from "./music-by-airplanes";
 
 /**
@@ -34,7 +34,7 @@ export interface Wave {
 
 /** The place in the figure where a plane starts: its heading, as on a clock */
 export const placeInFigure = (plane: Plane): number =>
-  Math.floor((((plane.heading / TAU + 2) % 1) * BAR) % BAR);
+  Math.floor(partOfTurn(plane.heading) * BAR);
 
 /** A wave from the first pulse after the given time. Fast planes slide more. */
 export function createWave(plane: Plane, time: number): Wave {

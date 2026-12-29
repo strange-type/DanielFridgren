@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a personal website built with Astro, TypeScript, and MDX. The site features a blog and a work/case studies portfolio. It's a static site deployed on Netlify.
+This is a personal website built with Astro, TypeScript, and MDX. The site features a blog and a work/case studies portfolio. It's a static site deployed on Netlify, with two Netlify Functions for the sound piece Music by Airplanes.
 
 **Tech Stack**: Astro 7, TypeScript (strict mode), MDX
 **Package Manager**: pnpm 10.28.1+
@@ -69,7 +69,16 @@ There is no contact page or form. `ContactSection.astro` closes the homepage, Ab
 
 ### Editing content
 
-Blog posts and case studies are plain files in `src/content/`. `main` is protected by the ruleset "Protect Main" (pull request and passing Build check required), so every edit goes through a branch and a PR, including edits made in the GitHub web editor or the mobile app. New posts start as `draft: true`. Keystatic was removed; the site is fully static.
+Blog posts and case studies are plain files in `src/content/`. `main` is protected by the ruleset "Protect Main" (pull request and passing Build check required), so every edit goes through a branch and a PR, including edits made in the GitHub web editor or the mobile app. New posts start as `draft: true`. Keystatic was removed; all pages are static.
+
+### Music by Airplanes
+
+Sound piece at `/music-by-airplanes/`, with an unlisted (`noindex`) sound studio at `/music-by-airplanes/studio/`. The code is in `src/scripts/airplanes-*.ts`, `src/scripts/music-by-airplanes.ts` and `src/components/airplanes/`. Two functions in `netlify/functions/` serve it:
+
+- `planes.mts` (`/api/planes`): live positions from adsb.lol. The CDN cache keeps the requests within the daily quota, so do not shorten it. `ADSB_API_KEY` is optional and raises the quota.
+- `route.mts` (`/api/route/:callsign`): the airports of a flight.
+
+`pnpm dev` does not run the functions, so the piece falls back to simulated planes there.
 
 ### Integrations
 

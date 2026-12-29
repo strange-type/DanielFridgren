@@ -111,21 +111,11 @@ const logoSquares = [
       color: var(--color-bg);
     }
 
-    /* Ensure logo is always white (matches footer text color) */
+    /* The footer stays dark in dark mode, in the colours of the closing band above it */
     @media (prefers-color-scheme: dark) {
-      .footer-logo {
-        color: var(--color-black);
-      }
-    }
-
-    /* After a closing band the footer takes the band's colours, so the two read as one */
-    @media (prefers-color-scheme: dark) {
-      :global(body:has(.band-end)) .footer {
+      .footer {
         --color-fg: var(--band-bg);
         --color-bg: var(--band-fg);
-      }
-      :global(body:has(.band-end)) .footer-logo {
-        color: var(--color-bg);
       }
     }
 
