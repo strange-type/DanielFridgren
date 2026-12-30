@@ -91,10 +91,30 @@ const robots = noindex ? "noindex, nofollow" : "index, follow";
           />
 
           <script is:inline>
-            // Browsers that opted out of GoatCounter are left out of Umami too
+            // GoatCounter reads the same key, so one choice covers both
             window.skipOwnVisits = function (type, payload) {
               return localStorage.getItem("skipgc") === "t" ? null : payload;
             };
+
+            // fridgren.se/#toggle-umami turns the counting off and on in this browser
+            function toggleOwnVisits() {
+              if (location.hash !== "#toggle-umami") return;
+              const skip = localStorage.getItem("skipgc") !== "t";
+              if (skip) localStorage.setItem("skipgc", "t");
+              else localStorage.removeItem("skipgc");
+              // Without the hash, a reload does not switch it back
+              history.replaceState(history.state, "", location.pathname + location.search);
+              const show = () =>
+                alert(
+                  skip
+                    ? "Your visits are NOT counted in this browser (Umami and GoatCounter)."
+                    : "Your visits are counted in this browser (Umami and GoatCounter).",
+                );
+              if (document.readyState === "complete") show();
+              else addEventListener("load", show, { once: true });
+            }
+            toggleOwnVisits();
+            addEventListener("hashchange", toggleOwnVisits);
           </script>
           <script
             defer
