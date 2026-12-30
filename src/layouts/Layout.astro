@@ -89,6 +89,21 @@ const robots = noindex ? "noindex, nofollow" : "index, follow";
             async
             src="//gc.zgo.at/count.js"
           />
+
+          <script is:inline>
+            // Browsers that opted out of GoatCounter are left out of Umami too
+            window.skipOwnVisits = function (type, payload) {
+              return localStorage.getItem("skipgc") === "t" ? null : payload;
+            };
+          </script>
+          <script
+            defer
+            src="https://fridgren-umami.netlify.app/script.js"
+            data-website-id="9c521e9d-1d09-4fc3-9ba2-879fc1eb5cda"
+            data-domains="fridgren.se"
+            data-exclude-hash="true"
+            data-before-send="skipOwnVisits"
+          />
         </>
       )
     }
