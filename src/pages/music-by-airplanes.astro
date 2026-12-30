@@ -74,23 +74,28 @@ import Piece from "../components/airplanes/Piece.astro";
         <p>
           Up to eight planes within 150 km of Malmö play at a time, picked at
           random. Your browser makes every note as you listen, without
-          recordings. A plane's size decides how high it plays, and its position
-          where you hear it from. The chords are written in advance, but the
-          planes affect when they change. Chance also varies the timing and
-          volume, so the music is never the same twice.
+          recordings. The smaller the plane, the higher its pitch. The closer it
+          is, the louder it sounds, on the left if it is to the west and on the
+          right if it is to the east.
+        </p>
+        <p>
+          Each mood has a scale of seven notes: B Dorian in Pulse, C major in
+          Morning and D minor in Dusk. The planes play chords with five of them.
+          The chords are written in advance, but the planes affect when they
+          change. Chance also varies the timing and volume, so the music is
+          never the same twice.
         </p>
         <ul>
           <li>
             In Morning and Dusk, each plane repeats a note or a short figure
             every 13 to 35 seconds. The heading picks the note, and faster
-            planes repeat it sooner. Morning is in C major and Dusk in D minor.
+            planes repeat it sooner.
           </li>
           <li>
             Pulse is inspired by Steve Reich's{" "}
             <cite>Music for 18 Musicians</cite>. The planes come in one at a
             time with the same rhythm over a steady pulse, and the heading
-            decides where in the bar each one starts. It is in B Dorian, a minor
-            scale with a raised sixth.
+            decides where in the bar each one starts.
           </li>
           <li>Tap a plane to hear it play a solo. Tap it again to end it.</li>
           <li>
@@ -155,6 +160,9 @@ import Piece from "../components/airplanes/Piece.astro";
     font-style: italic;
   }
 
+  .how p + p {
+    margin-top: var(--space-s);
+  }
   .how ul {
     margin: var(--space-s) 0 0;
     padding-left: 1.1em;
