@@ -111,6 +111,10 @@ import Piece from "../components/airplanes/Piece.astro";
           . Routes are sometimes missing or wrong.
         </li>
       </ul>
+      <label class="text-sm uncounted" style="--col: 3 / 11">
+        <input type="checkbox" data-uncounted />
+        Don't count my visits in GoatCounter
+      </label>
     </div>
   </PageWrapper>
 </Layout>
@@ -120,12 +124,28 @@ import Piece from "../components/airplanes/Piece.astro";
 
   let stop: (() => void) | null = null;
 
+  /**
+   * Lets the app opt out of GoatCounter. Its script reads the same key, which a
+   * browser sets with #toggle-goatcounter, but an app has no address bar and
+   * does not share its storage with the browser.
+   */
+  function initUncounted(): void {
+    const box = document.querySelector<HTMLInputElement>("[data-uncounted]");
+    if (!box) return;
+    box.checked = localStorage.getItem("skipgc") === "t";
+    box.addEventListener("change", () => {
+      if (box.checked) localStorage.setItem("skipgc", "t");
+      else localStorage.removeItem("skipgc");
+    });
+  }
+
   // Runs on the first load and after every client-side navigation
   document.addEventListener("astro:page-load", () => {
     stop?.();
     // Not the studio's, which has a script of its own
     const root = document.querySelector<HTMLElement>("[data-airplanes=page]");
     stop = root ? startMusicByAirplanes(root) : null;
+    initUncounted();
   });
   document.addEventListener("astro:before-swap", () => {
     stop?.();
@@ -150,6 +170,10 @@ import Piece from "../components/airplanes/Piece.astro";
     margin-top: var(--space-2xs);
   }
 
+  .uncounted {
+    display: none;
+  }
+
   /* As an app: the map fills the screen, and how it plays is a scroll away */
   :global(.airplanes-app :is(.navbar, .nav-scrim, .footer)) {
     display: none;
@@ -160,5 +184,18 @@ import Piece from "../components/airplanes/Piece.astro";
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+  :global(.airplanes-app) .uncounted {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: 2.75rem;
+    margin-top: var(--space-s);
+  }
+  .uncounted input {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    accent-color: var(--color-orange-text);
   }
 </style>
