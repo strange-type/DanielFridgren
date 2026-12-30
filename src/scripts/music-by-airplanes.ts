@@ -791,7 +791,7 @@ function tracePlane(g: CanvasRenderingContext2D, s: number): void {
 }
 
 export const defaults: Settings = {
-  mood: "morning",
+  mood: "pulse",
   breath: 100,
   room: 65,
   tape: 45,
