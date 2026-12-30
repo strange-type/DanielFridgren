@@ -8,7 +8,7 @@ import Piece from "../components/airplanes/Piece.astro";
 /** Sound piece, linked from the experiments on the work page */
 ---
 
-<Layout>
+<Layout app="/music-by-airplanes">
   <Seo
     slot="head"
     title="Music by Airplanes"
@@ -16,22 +16,51 @@ import Piece from "../components/airplanes/Piece.astro";
     pathname={Astro.url.pathname}
     ogImage="/images/music-by-airplanes.png"
   />
+  <Fragment slot="head">
+    <meta name="apple-mobile-web-app-title" content="Airplanes" />
+    <meta
+      name="theme-color"
+      content="#E1E1E1"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#252F38"
+      media="(prefers-color-scheme: dark)"
+    />
+    <script is:inline>
+      // Opened from its own icon on the home screen (start_url in the manifest).
+      // The parameter tells it apart from the whole site installed as an app,
+      // which needs its menu to get out of here.
+      if (
+        new URLSearchParams(location.search).has("app") &&
+        (navigator.standalone ||
+          matchMedia("(display-mode: standalone)").matches)
+      ) {
+        document.documentElement.classList.add("airplanes-app");
+        document.querySelector("meta[name=viewport]").content +=
+          ", viewport-fit=cover";
+      }
+    </script>
+  </Fragment>
   <PageWrapper>
-    <Spacer size="2xl" />
-    <div class="rule" data-rule></div>
-    <p class="index-label">
-      <span>01</span>Sound piece
-    </p>
-    <div class="grid-12">
-      <h1 class="display" data-split style="--col: 1 / 8">
-        Music by Airplanes
-      </h1>
-      <p class="text intro" style="--col: 8 / 13">
-        Generative music played by airplanes around Malmö in real time, inspired
-        by Brian Eno's album <cite>Ambient 1: Music for Airports</cite>. Here,
-        flight data in combination with some randomization decides the sound of
-        each plane.
+    <div class="opening">
+      <Spacer size="2xl" />
+      <div class="rule" data-rule></div>
+      <p class="index-label">
+        <span>01</span>Sound piece
       </p>
+      <div class="grid-12">
+        <h1 class="display" data-split style="--col: 1 / 8">
+          Music by Airplanes
+        </h1>
+        <p class="text intro" style="--col: 8 / 13">
+          Generative music played by airplanes around Malmö in real time,
+          inspired by Brian Eno's album{" "}
+          <cite>Ambient 1: Music for Airports</cite>. Here, flight data in
+          combination with some randomization decides the sound of each plane.
+        </p>
+      </div>
     </div>
 
     <Piece />
@@ -119,5 +148,17 @@ import Piece from "../components/airplanes/Piece.astro";
   }
   .how li + li {
     margin-top: var(--space-2xs);
+  }
+
+  /* As an app: the map fills the screen, and how it plays is a scroll away */
+  :global(.airplanes-app :is(.navbar, .nav-scrim, .footer)) {
+    display: none;
+  }
+  :global(.airplanes-app) .opening {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 </style>
