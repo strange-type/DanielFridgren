@@ -46,10 +46,6 @@ import Piece from "../components/airplanes/Piece.astro";
   <PageWrapper>
     <div class="opening">
       <Spacer size="2xl" />
-      <div class="rule" data-rule></div>
-      <p class="index-label">
-        <span>01</span>Sound piece
-      </p>
       <div class="grid-12">
         <h1 class="display" data-split style="--col: 1 / 8">
           Music by Airplanes
@@ -66,51 +62,58 @@ import Piece from "../components/airplanes/Piece.astro";
     <Piece />
 
     <Spacer size="large" />
-    <div class="rule" data-rule></div>
-    <p class="index-label">
-      <span>02</span>How it plays
-    </p>
     <div class="grid-12">
-      <ul class="text how" style="--col: 3 / 11">
-        <li>
-          Every plane repeats its own note in a loop of its own length, so the
-          music never plays the same way twice. Heading picks the note, speed
-          the length of the loop.
-        </li>
-        <li>
-          The smaller the plane, the lighter the sound: deep voices for
-          wide-body jets, felt piano for other airliners and kalimba for light
-          aircraft.
-        </li>
-        <li>
-          Strings join in when a larger plane climbs or descends, and the city
-          it is flying to answers with a note from its direction.
-        </li>
-        <li>
-          Pulse is the fast mood, after Steve Reich's Music for 18 Musicians.
-          The two largest planes keep a pulse that never stops. It opens with
-          eleven chords in a row, then each chord gets a section of its own.
-        </li>
-        <li>
-          In a section the planes come in one at a time and build up the same
-          short figure, note by note and in canon. Heading picks the place in
-          the canon. Voices and strings repeat a note for as long as a breath
-          lasts. When a plane comes close it gives the signal, and the planes
-          leave in the opposite order.
-        </li>
-        <li>
-          Tap a plane to let it improvise a solo. In Pulse a marimba keeps the
-          beat under it. Tap the plane again to end it.
-        </li>
-        <li>
-          Positions come from <a href="https://www.adsb.lol/">adsb.lol</a>, run
-          by volunteers, under the{" "}
-          <a href="https://opendatacommons.org/licenses/odbl/1-0/">
-            Open Database License
-          </a>
-          . Routes are sometimes missing or wrong.
-        </li>
-      </ul>
+      <h2 class="display display--section" data-split style="--col: 3 / 11">
+        How it works
+      </h2>
+      <div class="text how" style="--col: 3 / 11">
+        <p>
+          Up to eight planes within 150 km of Malmö play at a time, picked at
+          random. Your browser makes every note as you listen, without
+          recordings. The smaller the plane, the higher its pitch. The closer it
+          is, the louder it sounds, on the left if it is to the west and on the
+          right if it is to the east.
+        </p>
+        <p>
+          Each mood has a scale of seven notes: B Dorian in Pulse, C major in
+          Morning and D minor in Dusk. The planes play chords with five of them.
+          The chords are written in advance, but the planes affect when they
+          change. Chance also varies the timing and volume, so the music is
+          never the same twice.
+        </p>
+        <ul>
+          <li>
+            In Morning and Dusk, each plane repeats a note or a short figure
+            every 13 to 35 seconds. The heading picks the note, and faster
+            planes repeat it sooner.
+          </li>
+          <li>
+            Pulse is inspired by Steve Reich's{" "}
+            <cite>Music for 18 Musicians</cite>. The planes come in one at a
+            time with the same rhythm over a steady pulse, and the heading
+            decides where in the bar each one starts.
+          </li>
+          <li>
+            To tell the planes apart, watch the map: a ring spreads from a plane
+            when it plays. A dotted ring marks a larger plane that climbs or
+            descends, which adds strings.
+          </li>
+          <li>
+            In Morning and Dusk you can also hear which is which. Light aircraft
+            play a kalimba, regional planes and most jets a felt piano, and
+            wide-body jets sound like a low voice.
+          </li>
+          <li>Tap a plane to hear it play a solo. Tap it again to end it.</li>
+          <li>
+            Positions come from <a href="https://www.adsb.lol/">adsb.lol</a>,
+            run by volunteers, under the{" "}
+            <a href="https://opendatacommons.org/licenses/odbl/1-0/">
+              Open Database License
+            </a>
+            .
+          </li>
+        </ul>
+      </div>
       <label class="text-sm uncounted" style="--col: 3 / 11">
         <input type="checkbox" data-uncounted />
         Don't count my visits
@@ -163,7 +166,11 @@ import Piece from "../components/airplanes/Piece.astro";
     font-style: italic;
   }
 
-  .how {
+  .how p + p {
+    margin-top: var(--space-s);
+  }
+  .how ul {
+    margin: var(--space-s) 0 0;
     padding-left: 1.1em;
   }
   .how li + li {
@@ -174,7 +181,7 @@ import Piece from "../components/airplanes/Piece.astro";
     display: none;
   }
 
-  /* As an app: the map fills the screen, and how it plays is a scroll away */
+  /* As an app: the map fills the screen, and how it works is a scroll away */
   :global(.airplanes-app :is(.navbar, .nav-scrim, .footer)) {
     display: none;
   }
