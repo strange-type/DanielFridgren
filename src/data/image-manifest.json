@@ -144,18 +144,26 @@
       }
     ]
   },
-  "/images/blog-images/hiroyuki-doi-untitled-1990.jpg": {
-    "hash": "9541065e0b69",
-    "width": 1000,
-    "height": 659,
+  "/images/blog-images/hiroyuki-doi-untitled-2020.jpg": {
+    "hash": "ce0534c69c02",
+    "width": 1942,
+    "height": 1621,
     "variants": [
       {
         "width": 640,
-        "url": "/images/optimized/blog-images/hiroyuki-doi-untitled-1990-640.webp"
+        "url": "/images/optimized/blog-images/hiroyuki-doi-untitled-2020-640.webp"
       },
       {
-        "width": 1000,
-        "url": "/images/optimized/blog-images/hiroyuki-doi-untitled-1990-1000.webp"
+        "width": 1024,
+        "url": "/images/optimized/blog-images/hiroyuki-doi-untitled-2020-1024.webp"
+      },
+      {
+        "width": 1536,
+        "url": "/images/optimized/blog-images/hiroyuki-doi-untitled-2020-1536.webp"
+      },
+      {
+        "width": 1942,
+        "url": "/images/optimized/blog-images/hiroyuki-doi-untitled-2020-1942.webp"
       }
     ]
   },

@@ -5,8 +5,8 @@ pubDate: "2025-12-03"
 draft: false
 tags: ["complexity", "emergence", "distributed intelligence", "systems thinking", "cognition"]
 author: "Daniel Fridgren"
-heroImage: "/images/blog-images/hiroyuki-doi-untitled-1990.jpg"
-heroImageCaption: "Hiroyuki Doi, Untitled, 1990"
+heroImage: "/images/blog-images/hiroyuki-doi-untitled-2020.jpg"
+heroImageCaption: "Hiroyuki Doi, Untitled, 2020"
 ---
 
 *We like to think of ourselves as the ones doing the thinking, choosing, deciding. But in complex systems - whether minds, hives, or societies - the agency rarely sit in the center. And yet we continue to imagine a single mind, a single will, a single point of control.*
