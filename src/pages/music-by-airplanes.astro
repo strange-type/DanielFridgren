@@ -113,7 +113,7 @@ import Piece from "../components/airplanes/Piece.astro";
       </ul>
       <label class="text-sm uncounted" style="--col: 3 / 11">
         <input type="checkbox" data-uncounted />
-        Don't count my visits in GoatCounter
+        Don't count my visits
       </label>
     </div>
   </PageWrapper>
@@ -125,8 +125,8 @@ import Piece from "../components/airplanes/Piece.astro";
   let stop: (() => void) | null = null;
 
   /**
-   * Lets the app opt out of GoatCounter. Its script reads the same key, which a
-   * browser sets with #toggle-goatcounter, but an app has no address bar and
+   * Lets the app opt out of GoatCounter and Umami. Both read the same key, which
+   * a browser sets with #toggle-goatcounter, but an app has no address bar and
    * does not share its storage with the browser.
    */
   function initUncounted(): void {
