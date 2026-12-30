@@ -1,0 +1,429 @@
+---
+/**
+ * A music track in the site's own style, docked to the bottom of the screen:
+ * a play button, the title, a progress line that can be dragged to seek and a
+ * close button. The sound is a plain `<audio>` element.
+ *
+ * The player sits in the layout with `transition:persist`, so it stays and
+ * keeps playing when the visitor moves between pages. It stays hidden, and
+ * loads no audio, until a page with `[data-sc-show]` (About) opens it. It is
+ * paused and hidden on Music by Airplanes, which has sound of its own.
+ *
+ * On first opening the track starts at `start` seconds and tries to play.
+ * Browsers block sound before the visitor has interacted with the page, so if
+ * that is refused it starts at the first click, tap or key press instead.
+ */
+interface Props {
+  /** Path to the audio file in public/ */
+  src: string;
+  /** Page for the track elsewhere (e.g. SoundCloud), linked from the title */
+  href: string;
+  /** Title shown next to the button */
+  title: string;
+  /** Artist shown under the title */
+  artist: string;
+  /** Start position in seconds */
+  start?: number;
+}
+
+const { src, href, title, artist, start = 0 } = Astro.props;
+---
+
+<div
+  class="sc-player"
+  data-sc-player
+  data-start={start}
+  aria-hidden="true"
+  inert
+>
+  <div class="sc-inner">
+    <button
+      class="sc-toggle"
+      type="button"
+      aria-label={`Play ${title}`}
+      data-sc-toggle
+    >
+      <svg class="sc-icon sc-icon-play" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M4 2.5v11l9-5.5z" fill="currentColor"></path>
+      </svg>
+      <svg class="sc-icon sc-icon-pause" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"></path>
+      </svg>
+    </button>
+    <div class="sc-meta">
+      <a class="sc-title" href={href} target="_blank" rel="noopener noreferrer">
+        {title}
+      </a>
+      <span class="sc-artist">{artist}</span>
+      <div class="sc-progress">
+        <span class="sc-track" aria-hidden="true">
+          <span data-sc-bar></span>
+        </span>
+        <input
+          class="sc-seek"
+          type="range"
+          min="0"
+          max="1000"
+          step="1"
+          value="0"
+          aria-label={`Seek in ${title}`}
+          aria-valuetext="0:00"
+          data-sc-seek
+        />
+      </div>
+    </div>
+    <span class="sc-time" data-sc-time>
+      0:00
+    </span>
+    <button
+      class="sc-close"
+      type="button"
+      aria-label="Close player"
+      data-sc-close
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path
+          d="M3.5 3.5l9 9M12.5 3.5l-9 9"
+          stroke="currentColor"
+          stroke-width="1.5"
+          fill="none"
+        ></path>
+      </svg>
+    </button>
+  </div>
+  <audio preload="none" data-src={src} data-sc-audio></audio>
+</div>
+
+<style>
+  /* Inverted against the page: dark bar in light mode, light bar in dark mode */
+  .sc-player {
+    --color-bg: var(--color-black);
+    --color-fg: var(--color-white);
+    --color-muted: var(--color-gray-300);
+    --color-subtle: var(--color-gray-600);
+    --ascii-accent: var(--color-orange-bright);
+    color-scheme: dark;
+    color: var(--color-fg);
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--color-bg);
+    border-top: 1px solid var(--color-subtle);
+    transform: translateY(100%);
+    visibility: hidden;
+    transition:
+      transform 400ms ease-in,
+      visibility 0s 400ms;
+  }
+  .sc-player.is-open {
+    transform: none;
+    visibility: visible;
+    transition:
+      transform 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--sc-delay, 0ms),
+      visibility 0s var(--sc-delay, 0ms);
+  }
+  @media (prefers-color-scheme: dark) {
+    .sc-player {
+      --color-bg: var(--color-white);
+      --color-fg: var(--color-black);
+      --color-muted: var(--color-gray-700);
+      --color-subtle: var(--color-gray-400);
+      --ascii-accent: var(--color-orange-dark);
+      color-scheme: light;
+    }
+  }
+  .sc-player.is-open .sc-toggle {
+    animation: sc-ring 1200ms ease-out calc(var(--sc-delay, 0ms) + 800ms) 2;
+  }
+  @keyframes sc-ring {
+    from {
+      box-shadow: 0 0 0 0
+        color-mix(
+          in srgb,
+          var(--ascii-accent, var(--color-orange)) 60%,
+          transparent
+        );
+    }
+    to {
+      box-shadow: 0 0 0 0.75rem transparent;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sc-player,
+    .sc-player.is-open {
+      transition: none;
+    }
+    .sc-player.is-open .sc-toggle {
+      animation: none;
+    }
+  }
+  :global(body:has(.sc-player.is-open)) {
+    padding-bottom: calc(
+      2.75rem + 2 * var(--space-xs) + 1px + env(safe-area-inset-bottom)
+    );
+  }
+  .sc-inner {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: var(--space-s);
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: var(--space-xs) var(--space-l);
+  }
+  @media (max-width: 768px) {
+    .sc-inner {
+      padding-inline: var(--space-m);
+    }
+  }
+  @media (max-width: 576px) {
+    .sc-inner {
+      padding-inline: var(--space-s);
+    }
+  }
+  .sc-toggle {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--color-fg);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-fg);
+    cursor: pointer;
+    transition:
+      background 200ms ease,
+      color 200ms ease;
+  }
+  .sc-toggle:hover,
+  .sc-player.is-playing .sc-toggle {
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+  .sc-close {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: calc(var(--space-xs) * -1);
+    border: 0;
+    background: transparent;
+    color: var(--color-muted);
+    cursor: pointer;
+  }
+  .sc-close:hover {
+    color: var(--color-fg);
+  }
+  .sc-close svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .sc-close:focus-visible,
+  .sc-toggle:focus-visible {
+    outline: 2px solid var(--color-orange);
+    outline-offset: 2px;
+  }
+  .sc-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+  .sc-icon-pause,
+  .sc-player.is-playing .sc-icon-play {
+    display: none;
+  }
+  .sc-player.is-playing .sc-icon-pause {
+    display: block;
+  }
+  .sc-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .sc-title {
+    color: var(--color-fg);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .sc-title:hover {
+    text-decoration: underline;
+  }
+  .sc-artist,
+  .sc-time {
+    color: var(--color-muted);
+    font-size: var(--fs-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .sc-progress {
+    position: relative;
+    height: 1px;
+    margin-top: var(--space-3xs);
+  }
+  .sc-track {
+    display: block;
+    height: 100%;
+    background: var(--color-subtle);
+    transition: transform 150ms ease;
+  }
+  .sc-progress:hover .sc-track,
+  .sc-progress:has(.sc-seek:active) .sc-track {
+    transform: scaleY(3);
+  }
+  .sc-progress:has(.sc-seek:focus-visible) {
+    outline: 2px solid var(--color-orange);
+    outline-offset: 4px;
+  }
+  .sc-seek {
+    position: absolute;
+    inset: -0.75rem 0;
+    width: 100%;
+    height: calc(1.5rem + 1px);
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    touch-action: none;
+  }
+  .sc-track span {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: var(--ascii-accent, var(--color-orange));
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  @media print {
+    .sc-player {
+      display: none;
+    }
+    :global(body:has(.sc-player.is-open)) {
+      padding-bottom: 0;
+    }
+  }
+</style>
+
+<script>
+  /** Session key set when the visitor closes the player, so it no longer autoplays */
+  const CLOSED_KEY = "sc-player-closed";
+  /** Pages with sound of their own, where the player is paused and hidden */
+  const OWN_SOUND = /^\/music-by-airplanes(\/|$)/;
+
+  let audio: HTMLAudioElement | null = null;
+  /** Whether the visitor wants the player on screen (opened on About, not closed since) */
+  let wanted = false;
+
+  /** Formats seconds as m:ss */
+  const clock = (sec: number) => {
+    const s = Math.floor(sec);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  };
+
+  /** Shows or hides the bar */
+  function setOpen(player: HTMLElement, open: boolean, delay = 0) {
+    if (open === player.classList.contains("is-open")) return;
+    player.style.setProperty("--sc-delay", `${delay}ms`);
+    player.classList.toggle("is-open", open);
+    player.setAttribute("aria-hidden", String(!open));
+    player.inert = !open;
+  }
+
+  /** Loads the track and wires up the controls, once */
+  function init(player: HTMLElement, autoplay: boolean) {
+    const el = player.querySelector<HTMLAudioElement>("[data-sc-audio]");
+    const toggle = player.querySelector<HTMLButtonElement>("[data-sc-toggle]");
+    const close = player.querySelector<HTMLButtonElement>("[data-sc-close]");
+    const bar = player.querySelector<HTMLElement>("[data-sc-bar]");
+    const time = player.querySelector<HTMLElement>("[data-sc-time]");
+    const seek = player.querySelector<HTMLInputElement>("[data-sc-seek]");
+    if (!el || !toggle || !close || !bar || !time || !seek) return;
+    const a = el;
+    audio = a;
+    a.src = a.dataset.src ?? "";
+    a.currentTime = Number(player.dataset.start || 0);
+    let dragging = false;
+    const label = toggle.getAttribute("aria-label") ?? "";
+
+    /** Moves the bar, clock and slider to a share (0 to 1) of the track */
+    const show = (share: number, sec: number) => {
+      bar.style.transform = `scaleX(${share})`;
+      time.textContent = clock(sec);
+      seek.value = String(Math.round(share * 1000));
+      seek.setAttribute("aria-valuetext", clock(sec));
+    };
+
+    const firstGesture = (e: Event) => {
+      if (wanted && !player.contains(e.target as Node))
+        a.play().catch(() => {});
+    };
+    const gestures = ["pointerdown", "keydown"] as const;
+    const dropGestures = () =>
+      gestures.forEach((g) =>
+        document.removeEventListener(g, firstGesture, true),
+      );
+
+    a.addEventListener("play", () => {
+      dropGestures();
+      player.classList.add("is-playing");
+      toggle.setAttribute("aria-label", label.replace(/^Play/, "Pause"));
+    });
+    a.addEventListener("pause", () => {
+      player.classList.remove("is-playing");
+      toggle.setAttribute("aria-label", label);
+    });
+    a.addEventListener("timeupdate", () => {
+      if (dragging || !a.duration) return;
+      show(a.currentTime / a.duration, a.currentTime);
+    });
+    seek.addEventListener("input", () => {
+      if (!a.duration) return;
+      dragging = true;
+      const share = Number(seek.value) / 1000;
+      show(share, share * a.duration);
+    });
+    seek.addEventListener("change", () => {
+      dragging = false;
+      if (!a.duration) return;
+      a.currentTime = (Number(seek.value) / 1000) * a.duration;
+      if (a.paused) a.play().catch(() => {});
+    });
+    toggle.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      if (a.paused) a.play().catch(() => {});
+      else a.pause();
+    });
+    close.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      wanted = false;
+      dropGestures();
+      a.pause();
+      sessionStorage.setItem(CLOSED_KEY, "1");
+      setOpen(player, false);
+    });
+
+    if (autoplay) {
+      gestures.forEach((g) => document.addEventListener(g, firstGesture, true));
+      a.play().catch(() => {});
+    } else {
+      a.preload = "metadata";
+    }
+  }
+
+  /** Opens, keeps or hides the player for the page that just loaded */
+  function onPage() {
+    const player = document.querySelector<HTMLElement>("[data-sc-player]");
+    if (!player) return;
+    if (OWN_SOUND.test(location.pathname)) {
+      audio?.pause();
+      setOpen(player, false);
+      return;
+    }
+    if (document.querySelector("[data-sc-show]")) {
+      wanted = true;
+      if (!audio) init(player, !sessionStorage.getItem(CLOSED_KEY));
+      setOpen(player, true, 900);
+      return;
+    }
+    setOpen(player, wanted);
+  }
+
+  document.addEventListener("astro:page-load", onPage);
+</script>

@@ -3,6 +3,7 @@ import { ClientRouter } from "astro:transitions";
 import "../global.css";
 import Footer from "../components/layouts/Footer.astro";
 import Navbar from "../components/layouts/navbar/Navbar.astro";
+import MusicPlayer from "../components/MusicPlayer.astro";
 
 export interface Props {
   /** Language of the page's content */
@@ -146,6 +147,15 @@ const robots = noindex ? "noindex, nofollow" : "index, follow";
       <slot />
       <Footer />
     </main>
+    <!-- Music player opened on About; persists so it keeps playing between pages -->
+    <div transition:persist="sc-player">
+      <MusicPlayer
+        src="/audio/tear-me-not.mp3"
+        href="https://soundcloud.com/fridgren/tear-me-not-1"
+        title="Tear Me Not"
+        artist="Poignant Brother"
+      />
+    </div>
 
     <style is:global>
       /* Prevent horizontal overflow from full-width elements */
