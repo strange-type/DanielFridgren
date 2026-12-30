@@ -46,3 +46,13 @@ export function responsiveImage(src: string, sizes = "100vw"): ResponsiveImage {
     height: entry.height,
   };
 }
+
+/**
+ * Tells whether a post gets a share image of its own at /og/<slug>.jpg, which is made
+ * at build time from the hero image in public/.
+ * @param heroImage Path or URL of the post's hero image
+ * @returns True for a local image
+ */
+export function hasShareImage(heroImage?: string): boolean {
+  return heroImage?.startsWith("/") ?? false;
+}

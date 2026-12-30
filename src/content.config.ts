@@ -29,6 +29,8 @@ const blogCollection = defineCollection({
         readingTime: z.number().optional(),
         heroImage: z.string().optional(),
         heroImageCaption: z.string().optional(),
+        /** How the hero image fills the share image: cropped, or `contain` to show all of it. */
+        shareImageFit: z.enum(['cover', 'contain']).default('cover'),
         /** Language the post is written in. */
         lang: z.enum(['en', 'sv']).default('en'),
     }),
