@@ -47,7 +47,7 @@ const date = new Date(frontmatter.pubDate).toLocaleDateString("sv-SE", {
   <PageWrapper>
     {
       frontmatter.heroImage && (
-        <div class="hero-image-container">
+        <div class="hero-image-container" data-dark-hero>
           <img
             {...responsiveImage(frontmatter.heroImage, "100vw")}
             alt={frontmatter.title}
@@ -146,7 +146,8 @@ const date = new Date(frontmatter.pubDate).toLocaleDateString("sv-SE", {
     justify-content: space-between;
     background: linear-gradient(
       to bottom,
-      rgba(0, 0, 0, 0.5) 0%,
+      rgba(0, 0, 0, 0.7) 0%,
+      rgba(0, 0, 0, 0.6) 160px,
       rgba(0, 0, 0, 0.7) 80%
     );
     padding: var(--space-l);
@@ -167,12 +168,22 @@ const date = new Date(frontmatter.pubDate).toLocaleDateString("sv-SE", {
 
   @media (max-width: 768px) {
     .hero-image-container {
-      height: 50vh;
-      min-height: 300px;
+      /* Grows with long titles, which would otherwise be cut off with the caption */
+      display: grid;
+      height: auto;
+      min-height: max(300px, 50vh);
+      max-height: none;
       margin-top: calc(-1 * var(--space-xl));
     }
 
+    .hero-image {
+      position: absolute;
+      inset: 0;
+    }
+
     .hero-overlay {
+      position: relative;
+      gap: var(--space-s);
       padding: var(--space-s);
       padding-top: var(--space-xl);
     }
@@ -270,12 +281,11 @@ const date = new Date(frontmatter.pubDate).toLocaleDateString("sv-SE", {
 
   .hero-image-caption {
     font-size: var(--fs-xs);
-    color: var(--color-muted);
+    color: var(--color-white);
     text-align: right;
     margin: 0 10px 0 0;
     max-width: 1000px;
     font-style: italic;
     text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
-    opacity: 0.9;
   }
 </style>

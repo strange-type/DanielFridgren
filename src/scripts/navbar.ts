@@ -8,6 +8,9 @@ import { setMobileMenu } from "./mobile-menu";
 let menuToggleHandler: (() => void) | null = null;
 let scrollHandler: (() => void) | null = null;
 
+/** Distance in px from the top of the viewport to the lower edge of the logo and links */
+const NAV_TEXT_BOTTOM = 64;
+
 export function cleanupNavbar() {
     const menuToggle = document.getElementById("menu-toggle");
 
@@ -19,6 +22,16 @@ export function cleanupNavbar() {
     }
 }
 
+/**
+ * Draw the navbar in plain light text while it sits over a darkened hero image
+ * (`[data-dark-hero]`), where the difference blend would turn it mid-grey.
+ */
+function updateOverDarkHero(navbar: Element | null) {
+    const hero = document.querySelector("[data-dark-hero]");
+    const heroBottom = hero?.getBoundingClientRect().bottom ?? 0;
+    navbar?.classList.toggle("over-dark-hero", heroBottom > NAV_TEXT_BOTTOM);
+}
+
 export function initNavbar() {
     // Clean up existing listeners first
     cleanupNavbar();
@@ -27,6 +40,8 @@ export function initNavbar() {
     const mobileMenu = document.getElementById("mobile-menu");
     const navbar = document.querySelector(".navbar");
     const navScrim = document.querySelector(".nav-scrim");
+
+    updateOverDarkHero(navbar);
 
     // Fade in navbar (and its scrim) only on first load
     if (!sessionStorage.getItem('navbarFaded')) {
@@ -68,6 +83,8 @@ export function initNavbar() {
     };
 
     const handleScroll = () => {
+        updateOverDarkHero(navbar);
+
         const scrollTop =
             window.pageYOffset || document.documentElement.scrollTop;
 
