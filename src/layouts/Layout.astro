@@ -197,11 +197,15 @@ const robots = noindex ? "noindex, nofollow" : "index, follow";
   // astro:page-load for the first page, which the call above already set up;
   // starting again there restarts the headline and canvas animations.
   let firstPageLoad = true;
+  let page = location.href;
   document.addEventListener("astro:page-load", () => {
     if (firstPageLoad) {
       firstPageLoad = false;
       return;
     }
+    // GoatCounter counts the first page by itself, but its script is not run again
+    window.goatcounter?.count({ referrer: page });
+    page = location.href;
     setMobileMenu(false);
     initAllAnimations();
   });
