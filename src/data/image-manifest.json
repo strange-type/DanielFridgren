@@ -144,6 +144,21 @@
       }
     ]
   },
+  "/images/blog-images/hiroyuki-doi-untitled-1990.jpg": {
+    "hash": "9541065e0b69",
+    "width": 1000,
+    "height": 659,
+    "variants": [
+      {
+        "width": 640,
+        "url": "/images/optimized/blog-images/hiroyuki-doi-untitled-1990-640.webp"
+      },
+      {
+        "width": 1000,
+        "url": "/images/optimized/blog-images/hiroyuki-doi-untitled-1990-1000.webp"
+      }
+    ]
+  },
   "/images/blog-images/kier-in-sight-archives-bdEVC3OwrkQ-unsplash.jpg": {
     "hash": "24bfc9ad7151",
     "width": 2600,
@@ -286,29 +301,6 @@
       {
         "width": 965,
         "url": "/images/optimized/blog-images/the-rational-man-965.webp"
-      }
-    ]
-  },
-  "/images/blog-images/wiki-sinaloa-3TUgnpxL3sc-unsplash.jpg": {
-    "hash": "57776deeb0b2",
-    "width": 3312,
-    "height": 2700,
-    "variants": [
-      {
-        "width": 640,
-        "url": "/images/optimized/blog-images/wiki-sinaloa-3TUgnpxL3sc-unsplash-640.webp"
-      },
-      {
-        "width": 1024,
-        "url": "/images/optimized/blog-images/wiki-sinaloa-3TUgnpxL3sc-unsplash-1024.webp"
-      },
-      {
-        "width": 1536,
-        "url": "/images/optimized/blog-images/wiki-sinaloa-3TUgnpxL3sc-unsplash-1536.webp"
-      },
-      {
-        "width": 2048,
-        "url": "/images/optimized/blog-images/wiki-sinaloa-3TUgnpxL3sc-unsplash-2048.webp"
       }
     ]
   },
