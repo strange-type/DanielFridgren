@@ -20,13 +20,11 @@ interface Props {
   href: string;
   /** Title shown next to the button */
   title: string;
-  /** Artist shown under the title */
-  artist: string;
   /** Start position in seconds */
   start?: number;
 }
 
-const { src, href, title, artist, start = 0 } = Astro.props;
+const { src, href, title, start = 0 } = Astro.props;
 ---
 
 <div
@@ -54,7 +52,6 @@ const { src, href, title, artist, start = 0 } = Astro.props;
       <a class="sc-title" href={href} target="_blank" rel="noopener noreferrer">
         {title}
       </a>
-      <span class="sc-artist">{artist}</span>
       <div class="sc-progress">
         <span class="sc-track" aria-hidden="true">
           <span data-sc-bar></span>
@@ -248,7 +245,6 @@ const { src, href, title, artist, start = 0 } = Astro.props;
   .sc-title:hover {
     text-decoration: underline;
   }
-  .sc-artist,
   .sc-time {
     color: var(--color-muted);
     font-size: var(--fs-sm);
