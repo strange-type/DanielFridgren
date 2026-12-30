@@ -1,5 +1,5 @@
 ---
-import { responsiveImage } from "../utils/images";
+import { hasShareImage, responsiveImage } from "../utils/images";
 import Layout from "./Layout.astro";
 import PageWrapper from "../components/layouts/PageWrapper.astro";
 import Spacer from "../components/Spacer.astro";
@@ -38,7 +38,11 @@ const date = new Date(frontmatter.pubDate).toLocaleDateString("sv-SE", {
     description={frontmatter.shareDescription ?? frontmatter.description}
     pathname={`/blog/${frontmatter.slug ?? ""}/`}
     pubDate={frontmatter.pubDate}
-    ogImage={frontmatter.heroImage}
+    ogImage={
+      hasShareImage(frontmatter.heroImage)
+        ? `/og/${frontmatter.slug}.jpg`
+        : frontmatter.heroImage
+    }
   />
   <PageWrapper>
     {

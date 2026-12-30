@@ -23,10 +23,14 @@ Varianter som skapas vid bygget på Netlify hamnar inte i repot. Vill du ha dem 
 4. **Kör** `pnpm images`. Det skapar WebP i `public/images/optimized/` och uppdaterar manifestet.
 5. **Titta på resultatet** i `public/images/optimized/`. Kvaliteten är inställd på 85 och ska se likadan ut. Är en bild ovanligt tung, exportera originalet mindre och kör igen.
 6. **Koppla in den:**
-   - Omslagsbilder i frontmatter (`heroImage`, `ogImage`, `secondaryImage`) anger originalets sökväg, till exempel `/images/smart-home-hub.jpg`. Sajten väljer själv rätt variant, och originalet används för delning i sociala medier.
+   - Omslagsbilder i frontmatter (`heroImage`, `ogImage`, `secondaryImage`) anger originalets sökväg, till exempel `/images/smart-home-hub.jpg`. Sajten väljer själv rätt variant, och case använder originalet för delning i sociala medier.
    - Bilder i komponenter använder `responsiveImage(src, sizes)` från `src/utils/images.ts`.
    - Bilder som skrivs direkt i markdown pekar du ut för hand mot en optimerad fil, helst som `<img>` med `srcset` från manifestet.
 7. **Committa** originalet, `public/images/optimized/` och `src/data/image-manifest.json`.
+
+## Delningsbilder för blogginlägg
+
+Varje inlägg med omslagsbild får en egen bild i 1200 × 630 när sajten byggs, `/og/<inlägg>.jpg`. Den beskärs från mitten av `heroImage`, så håll motivet nära mitten på höjden. Förstör beskärningen motivet, till exempel i en teckning med tom yta runt om, skriv `shareImageFit: contain` i inläggets frontmatter. Då visas hela bilden, och sidorna fylls med färgen i bildens övre vänstra hörn.
 
 ## Specialfall
 

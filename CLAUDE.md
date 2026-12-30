@@ -34,7 +34,7 @@ Note: `pnpm build` runs three steps: (1) `scripts/optimize-images.mjs`, (2) `ast
 The site uses Astro's content collections system defined in `src/content.config.ts`:
 
 - **blog** collection: Blog posts in `src/content/blog/`
-  - Schema includes: title, description, shareDescription (optional, shorter text for search results and link previews), pubDate, tags, draft, author, readingTime, heroImage, heroImageCaption, lang (`sv` for posts in Swedish, default `en`)
+  - Schema includes: title, description, shareDescription (optional, shorter text for search results and link previews), pubDate, tags, draft, author, readingTime, heroImage, heroImageCaption, shareImageFit (`contain` shows the whole hero image in link previews instead of cropping it), lang (`sv` for posts in Swedish, default `en`)
   - Draft posts are supported via `draft: true` frontmatter
 
 - **work** collection: Portfolio/case studies in `src/content/work/`
@@ -53,6 +53,7 @@ Both collections use MDX format and have frontmatter validation via Zod schemas.
   - `blog/index.astro`: Blog listing
   - `work/[slug].astro`: Dynamic case study pages
   - `work/index.astro`: Work listing
+  - `og/[slug].jpg.ts`: Share image (1200 × 630) for each blog post, made from its hero image at build time
   - `rss.xml.ts`: RSS feed generation
   - `404.astro`: Custom 404 page
 
@@ -135,7 +136,7 @@ The site uses **custom CSS with design tokens** (CSS custom properties), not Tai
 ### Images
 
 - Put originals in `public/images/`. `pnpm dev` and `pnpm build` run `scripts/optimize-images.mjs` first, and `pnpm images` runs it alone. It writes WebP versions at several widths to `public/images/optimized/` and the list `src/data/image-manifest.json`, skips unchanged images by content hash and removes variants whose original is gone. Commit the originals, the optimised folder and the manifest. Full routine in `docs/bilder.md` (Swedish).
-- Render images with `responsiveImage(src, sizes)` from `src/utils/images.ts` (spread it on an `<img>`), which builds `srcset`, `sizes` and dimensions. Frontmatter keeps the original path (it is also used for social previews). Images written directly in markdown point at an optimized file by hand.
+- Render images with `responsiveImage(src, sizes)` from `src/utils/images.ts` (spread it on an `<img>`), which builds `srcset`, `sizes` and dimensions. Frontmatter keeps the original path (case studies also use it for social previews). Images written directly in markdown point at an optimized file by hand.
 - Blog hero images placed in `public/images/blog-images` are optimised at the next build, so no manual step is needed.
 
 ## Code Style

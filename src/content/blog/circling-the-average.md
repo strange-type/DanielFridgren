@@ -13,6 +13,7 @@ tags:
   - creativity
 readingTime: 2
 heroImage: /images/blog-images/circling-the-average/heroImage.jpg
+shareImageFit: contain
 ---
 Everything with LLMs tends to converge to average. Asking a model to help with researching an area gives you the average of whatever limited knowledge set it may have sampled, it never captures the fringe, the really meaty stuff where things happen. Doing design work together with an LLM is very similar. Really neat when all you need is an average design system or a WCAG compliant design. But you never get to interesting outliers or the weird new connections.
 
