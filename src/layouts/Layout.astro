@@ -99,9 +99,15 @@ const robots = noindex ? "noindex, nofollow" : "index, follow";
             // fridgren.se/#toggle-umami turns the counting off and on in this browser
             function toggleOwnVisits() {
               if (location.hash !== "#toggle-umami") return;
-              const skip = localStorage.getItem("skipgc") !== "t";
+              // Umami also has a key of its own, umami.disabled, set by hand in the console
+              const skip =
+                localStorage.getItem("skipgc") !== "t" &&
+                !localStorage.getItem("umami.disabled");
               if (skip) localStorage.setItem("skipgc", "t");
-              else localStorage.removeItem("skipgc");
+              else {
+                localStorage.removeItem("skipgc");
+                localStorage.removeItem("umami.disabled");
+              }
               // Without the hash, a reload does not switch it back
               history.replaceState(history.state, "", location.pathname + location.search);
               const show = () =>
