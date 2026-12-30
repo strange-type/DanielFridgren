@@ -51,6 +51,11 @@ import { Icon } from "astro-icon/components";
     .navbar {
       mix-blend-mode: difference;
     }
+
+    /* Set by navbar.ts. The open mobile menu is light, so it keeps the blend */
+    .navbar.over-dark-hero:not(:has(.menu-toggle.open)) {
+      mix-blend-mode: normal;
+    }
   }
 
   .navbar.navbar-hidden {
@@ -101,6 +106,11 @@ import { Icon } from "astro-icon/components";
         rgba(0, 0, 0, var(--scrim-alpha)),
         rgba(0, 0, 0, 0)
       );
+    }
+
+    /* The hero darkens its own image, so the scrim would only add a band */
+    .nav-scrim:has(+ .navbar.over-dark-hero) {
+      background: none;
     }
   }
 
