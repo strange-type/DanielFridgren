@@ -3,7 +3,7 @@ import { ClientRouter } from "astro:transitions";
 import "../global.css";
 import Footer from "../components/layouts/Footer.astro";
 import Navbar from "../components/layouts/navbar/Navbar.astro";
-import SoundCloudPlayer from "../components/SoundCloudPlayer.astro";
+import MusicPlayer from "../components/MusicPlayer.astro";
 
 export interface Props {
   /** Language of the page's content */
@@ -149,8 +149,9 @@ const robots = noindex ? "noindex, nofollow" : "index, follow";
     </main>
     <!-- Music player opened on About; persists so it keeps playing between pages -->
     <div transition:persist="sc-player">
-      <SoundCloudPlayer
-        url="https://soundcloud.com/fridgren/tear-me-not-1"
+      <MusicPlayer
+        src="/audio/tear-me-not.mp3"
+        href="https://soundcloud.com/fridgren/tear-me-not-1"
         title="Tear Me Not"
         artist="Poignant Brother"
       />
