@@ -1,0 +1,180 @@
+name: Umami check
+
+# Weekly read-only check of the Umami instance behind fridgren.se: the fork
+# strange-type/umami, its Netlify deploy and its Neon database. Nothing is
+# changed. A failed run is the signal to act; GitHub emails the failure.
+
+on:
+  # Mondays 06:23 UTC
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/umami.yml
+      - .github/umami-audit-baseline.txt
+
+permissions:
+  contents: read
+
+concurrency:
+  group: umami-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORK: strange-type/umami
+  FORK_BRANCH: master
+  UPSTREAM: umami-software/umami
+  NETLIFY_SITE_ID: dcbd9313-597b-49f1-ac00-7bb565f021c8
+  UMAMI_WEBSITE_ID: 9c521e9d-1d09-4fc3-9ba2-879fc1eb5cda
+  # A plain new release is only flagged once it is this old, so updates come
+  # about once a month. Security advisories are flagged at once.
+  RELEASE_GRACE_DAYS: 28
+  MAX_HOURS_WITHOUT_VISITS: 168
+
+jobs:
+  umami:
+    name: Umami check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github
+
+      - name: Checkout fork
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.FORK }}
+          ref: ${{ env.FORK_BRANCH }}
+          path: umami
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          fork=$(node -p "require('./umami/package.json').version")
+          release=$(gh api "repos/$UPSTREAM/releases/latest")
+          latest=$(jq -r '.tag_name | ltrimstr("v")' <<<"$release")
+          published=$(jq -r '.published_at' <<<"$release")
+          url=$(jq -r '.html_url' <<<"$release")
+          age=$(( ( $(date +%s) - $(date -d "$published" +%s) ) / 86400 ))
+          echo "fork=$fork" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Umami"
+            echo "- Fork: $fork"
+            echo "- Latest upstream: [$latest]($url), released $age days ago"
+          } >> "$GITHUB_STEP_SUMMARY"
+          newest=$(printf '%s\n%s\n' "$fork" "$latest" | sort -V | tail -1)
+          if [ "$fork" = "$latest" ] || [ "$newest" = "$fork" ]; then
+            echo "Fork is on the latest release."
+          elif [ "$age" -ge "$RELEASE_GRACE_DAYS" ]; then
+            echo "::error::Umami $latest has been out for $age days, the fork is on $fork. Read $url and update the fork."
+            exit 1
+          else
+            echo "::notice::Umami $latest is out ($age days ago), the fork is on $fork."
+          fi
+
+      - name: Umami advisories
+        if: ${{ !cancelled() && steps.version.outputs.fork }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORK_VERSION: ${{ steps.version.outputs.fork }}
+        run: |
+          gh api "repos/$UPSTREAM/security-advisories?state=published&per_page=100" > advisories.json
+          npm install --silent --no-save --prefix "$RUNNER_TEMP/semver" semver@7
+          NODE_PATH="$RUNNER_TEMP/semver/node_modules" node -e '
+            const semver = require("semver");
+            const v = process.env.FORK_VERSION;
+            const hits = require("./advisories.json").filter((a) =>
+              (a.vulnerabilities || []).some((x) =>
+                x.vulnerable_version_range &&
+                semver.satisfies(v, x.vulnerable_version_range.replace(/,/g, " "))));
+            for (const a of hits) console.log(`::error::${a.ghsa_id} (${a.severity}) affects Umami ${v}: ${a.summary} ${a.html_url}`);
+            if (hits.length) process.exit(1);
+            console.log(`No published Umami advisory affects ${v}.`);
+          '
+
+      - name: Dependency advisories
+        if: ${{ !cancelled() }}
+        working-directory: umami
+        run: |
+          pm=$(node -p "require('./package.json').packageManager")
+          npx -y "$pm" audit --prod --json > ../audit.json || true
+          cd ..
+          node -e '
+            const fs = require("fs");
+            const audit = JSON.parse(fs.readFileSync("audit.json", "utf8"));
+            const accepted = new Set(fs.readFileSync(".github/umami-audit-baseline.txt", "utf8")
+              .split("\n").map((l) => l.replace(/#.*/, "").trim()).filter(Boolean));
+            const all = Object.values(audit.advisories || {});
+            const serious = all.filter((a) => ["high", "critical"].includes(a.severity));
+            const fresh = serious.filter((a) => !accepted.has(a.github_advisory_id));
+            const counts = audit.metadata?.vulnerabilities || {};
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+              `- Dependency advisories (production): ${JSON.stringify(counts)}, ${fresh.length} new high or critical\n`);
+            for (const a of fresh) console.log(`::error::${a.github_advisory_id} (${a.severity}) in ${a.module_name}: ${a.title} ${a.url}`);
+            if (fresh.length) process.exit(1);
+            console.log("No new high or critical advisories.");
+          '
+
+      # Dependabot runs get no secrets, so the next two steps are skipped there.
+      - name: Netlify deploy
+        if: ${{ !cancelled() && github.actor != 'dependabot[bot]' }}
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          if [ -z "$NETLIFY_AUTH_TOKEN" ]; then
+            echo "::error::The secret NETLIFY_AUTH_TOKEN is missing."
+            exit 1
+          fi
+          deploy=$(curl -fsS -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" \
+            "https://api.netlify.com/api/v1/sites/$NETLIFY_SITE_ID/deploys?per_page=1") || {
+            echo "::error::Could not read deploys from Netlify. Check the token."
+            exit 1
+          }
+          state=$(jq -r '.[0].state' <<<"$deploy")
+          created=$(jq -r '.[0].created_at' <<<"$deploy")
+          echo "- Latest Netlify deploy: $state ($created)" >> "$GITHUB_STEP_SUMMARY"
+          case "$state" in
+            ready) echo "Latest deploy is live." ;;
+            building|enqueued|new|processing|uploading|uploaded|preparing|prepared)
+              echo "::notice::A deploy is in progress ($state)." ;;
+            *)
+              echo "::error::The latest Netlify deploy of Umami is $state."
+              exit 1 ;;
+          esac
+
+      # Prints only ok or failed; the repository is public.
+      - name: Visits
+        if: ${{ !cancelled() && github.actor != 'dependabot[bot]' }}
+        env:
+          DATABASE_URL: ${{ secrets.UMAMI_DB_READONLY_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::The secret UMAMI_DB_READONLY_URL is missing."
+            exit 1
+          fi
+          recent=$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -tAc \
+            "select exists (select 1 from website_event
+               where website_id = '$UMAMI_WEBSITE_ID'
+                 and created_at > now() - interval '$MAX_HOURS_WITHOUT_VISITS hours')" 2>/dev/null) || {
+            echo "::error::Could not query the Umami database."
+            exit 1
+          }
+          if [ "$recent" = "t" ]; then
+            echo "- Visits: ok" >> "$GITHUB_STEP_SUMMARY"
+            echo "Visits are coming in."
+          else
+            echo "- Visits: none in the last $MAX_HOURS_WITHOUT_VISITS hours" >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::No visits recorded in the last $MAX_HOURS_WITHOUT_VISITS hours."
+            exit 1
+          fi

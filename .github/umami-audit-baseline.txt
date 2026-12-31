@@ -1,0 +1,10 @@
+# High and critical advisories in Umami's production dependencies that have been
+# reviewed and accepted (build tools, or no fix available upstream yet).
+# The weekly Umami check fails only on advisories not listed here.
+# Remove a line when the fork no longer has it.
+GHSA-2xrw-5p2q-h55j  # js-yaml (high), via @svgr/cli at build time
+GHSA-42h4-gpjh-8xhf  # domutils (high), via @svgr/cli at build time
+GHSA-67qx-9g9r-35qr  # domutils (high), via @svgr/cli at build time
+GHSA-f763-mv98-7rv9  # mysql2 (high), Prisma's MySQL driver; Neon is PostgreSQL
+GHSA-jg5c-8mvg-5wph  # pnpm (critical), package manager, global virtual store not used
+GHSA-w3gc-668g-rf8f  # cross-spawn (high), Windows only
