@@ -1,5 +1,6 @@
 import { coastRings } from "../data/oresund-coast";
 import { createPlayer, type Player } from "./airplanes-player";
+import { melodyOf, numbersOf, stepsFrom } from "./airplanes-melody";
 import {
   BAR,
   STEP,
@@ -9,9 +10,11 @@ import {
   fadeOf,
   figureNote,
   groupAt,
-  leadStage,
   stageOf,
+  soloNotes,
   startSection,
+  stringNotes,
+  strokeNotes,
   type Layer,
   type Piece,
 } from "./airplanes-pulse";
@@ -334,30 +337,45 @@ export function noteOf(plane: Plane, chord: number[]): number {
   return (plane.size > 0.9 ? 48 : 60) + tone;
 }
 
+/** Seconds between the notes of a melody, of which the call sign picks one at a time */
+const GAPS: Partial<Record<Instrument, number[]>> = {
+  kalimba: [0.19, 0.19, 0.38],
+  piano: [0.6, 0.9, 1.35],
+  voice: [2.6, 3.4],
+};
+
 /**
- * Light aircraft play a small figure instead of one note, as [MIDI note, seconds
- * from start]. It runs up the chord in a right turn, down in a left turn and
- * rocks between two notes straight ahead. Helicopters flutter on one note.
+ * The short melody a plane repeats in the calm moods, as [MIDI note, seconds from
+ * start]. The heading picks the first note and the call sign the rest. Light
+ * aircraft go mostly up in a right turn and down in a left, the others mostly up in
+ * a climb and down in a descent. Helicopters flutter on one note.
  */
-function createFigure(plane: Plane, chord: number[]): [number, number][] {
+export function createMelody(
+  plane: Plane,
+  chord: number[],
+): [number, number][] {
   const first = noteOf(plane, chord);
   if (plane.type === "Helicopter") {
     return Array.from({ length: 7 }, (_, index) => [first, index * 0.105]);
   }
-  const scale = [72, 84, 96]
-    .flatMap((octave) => chord.map((tone) => octave + tone))
-    .sort((a, b) => a - b);
+  const part = instrumentOf(plane);
+  const next = numbersOf(plane, `${part} rhythm`);
+  const length = { kalimba: 4 + next(2), voice: 2 }[part as string];
+  const octave = first - (first % 12);
+  const scale = stepsFrom([octave - 12, octave, octave + 12], chord);
   const start = scale.indexOf(first);
-  const steps = plane.turn
-    ? [0, 1, 2, 3, 4].map((step) => step * plane.turn)
-    : [0, 2, 0, 2];
+  const steps = melodyOf(plane, part, {
+    length: length ?? 2 + next(3),
+    low: start - 3,
+    high: start + 4,
+    direction: isLight(plane) ? plane.turn : plane.climb,
+    start,
+  });
+  const gaps = GAPS[part]!;
   let time = 0;
-  return steps.slice(0, Math.floor(random(3, 6))).map((step) => {
-    const note: [number, number] = [
-      scale[clamp(start + step, 0, scale.length - 1)],
-      time,
-    ];
-    time += random(0.15, 0.24);
+  return steps.map((step) => {
+    const note: [number, number] = [scale[step], time];
+    time += gaps[next(gaps.length)] * random(0.96, 1.04);
     return note;
   });
 }
@@ -397,27 +415,30 @@ const stringNoteOf = (plane: Plane, chord: number[]): number =>
   (plane.size < 0.5 ? 48 : 36) + (plane.climb < 0 ? chord[0] : chord[3]);
 
 /**
- * A short improvised phrase for the lead, as [MIDI note, seconds from start].
- * It moves in small steps through the chord: upwards when the plane climbs,
- * downwards when it descends, and wandering in level flight.
+ * A phrase of the plane's own for the lead, as [MIDI note, seconds from start]. It
+ * has two, a question and an answer, and plays them by turns. They move in small
+ * steps through the chord, mostly up when the plane climbs and down when it
+ * descends, and faster the faster it flies.
  */
-function createPhrase(plane: Plane, chord: number[]): [number, number][] {
-  const scale = [60, 72]
-    .flatMap((octave) => chord.map((tone) => octave + tone))
-    .sort((a, b) => a - b);
+function createPhrase(
+  plane: Plane,
+  chord: number[],
+  turn = 0,
+): [number, number][] {
+  const scale = stepsFrom([60, 72], chord);
   const pace = clamp((plane.speed - 150) / 780);
-  const length = Math.floor(random(3, 7));
-  const last = scale.length - 1;
-  let index = Math.round(last * (0.5 - plane.climb * 0.3) + random(-1, 1));
+  const part = `lead ${turn % 2}`;
+  const next = numbersOf(plane, `${part} rhythm`);
+  const steps = melodyOf(plane, part, {
+    length: 4 + next(3),
+    low: 0,
+    high: scale.length - 1,
+    direction: plane.climb,
+  });
   let time = 0;
-  return Array.from({ length }, () => {
-    const note: [number, number] = [scale[clamp(index, 0, last)], time];
-    index = clamp(
-      index + (plane.climb || pick([-1, 1])) * pick([1, 1, 2]),
-      0,
-      last,
-    );
-    time += (1.5 - pace * 0.9) * pick([1, 1, 1.5, 2]);
+  return steps.map((step) => {
+    const note: [number, number] = [scale[step], time];
+    time += (1.5 - pace * 0.9) * [1, 1, 1.5, 2][next(4)] * random(0.97, 1.03);
     return note;
   });
 }
@@ -425,8 +446,8 @@ function createPhrase(plane: Plane, chord: number[]): [number, number][] {
 /** Seconds between a plane's notes. The id keeps two loops from being equally long. */
 function loopLength(plane: Plane, breath: number): number {
   const pace = clamp((plane.speed - 150) / 780);
-  const own = ((plane.id * 0.618) % 1) * 8;
-  return ((13 + (1 - pace) * 14 + own) * breath) / 100;
+  const own = ((plane.id * 0.618) % 1) * 2;
+  return ((13 + (1 - pace) * 20 + own) * breath) / 100;
 }
 
 /** Moves a plane along its route for a number of simulated seconds */
@@ -569,7 +590,7 @@ const readReport = (report: Report) => ({
 
 /** A plane's own notes are heard from where it is on the map */
 export const placeOf = (plane: Plane): Place => ({
-  pan: clamp(plane.x / RANGE, -0.85, 0.85),
+  pan: clamp(plane.x / RANGE, -1, 1),
   near: closeness(plane),
   air: clamp(plane.altitude / 11000),
   presence: edge(plane),
@@ -635,6 +656,7 @@ function playPulse(
 function playLayer(
   { audio, piece, chord, count, at, strings }: Beat,
   plane: Plane,
+  planes: Plane[],
 ): void {
   const stage = stageOf(plane, count);
   if (!plane.layer || !stage) return;
@@ -649,19 +671,24 @@ function playLayer(
     const pulse = (count - piece.from) % BAR;
     const midi = figureNote(plane, chord, pulse, stage);
     if (midi !== null) {
-      const volume = 1.25 * fade * (0.85 + 0.15 * Math.random());
+      const volume = 1.25 * fade * random(0.9, 0.95);
       playNote(audio, "marimba", midi, volume, place, { at });
     }
   }
 
   // Light planes only breathe in the opening, where nobody plays the figure
   const breathes = opening || (!isLight(plane) && bar >= BREATHS_AFTER);
-  if (breathes && own % 2 === 0) {
+  const stringed = hasStrings(plane);
+  if (breathes && (stringed || own % 2 === 0)) {
     const volume = 1.4 * fade * breathOf(plane, piece, count);
-    if (volume > 0.02 && hasStrings(plane)) {
-      const midi = stringNoteOf(plane, chord) + 12;
-      const level = (volume * strings) / 75;
-      if (level) playNote(audio, "strings", midi, level, place, short);
+    if (volume > 0.02 && stringed) {
+      const notes = stringNotes(plane, planes, piece, chord, count);
+      const level = (volume * strings) / 75 / Math.sqrt(notes.length || 1);
+      if (level) {
+        for (const midi of notes) {
+          playNote(audio, "strings", midi, level, place, short);
+        }
+      }
     } else if (volume > 0.02) {
       const register = isLight(plane) ? 72 : 60;
       const midi = register + chord[plane.layer.rank % chord.length];
@@ -716,15 +743,18 @@ export function playPart(
   const place = placeOf(plane);
   const { size, climb } = plane;
   if (part === "strings") {
-    const low = stringNoteOf(plane, chord);
     if (staccato) {
-      return Array.from({ length: BAR / 2 }, (_, index) =>
-        playNote(audio, part, low + 12, strings / 75, place, {
-          delay: wait + index * 2 * STEP,
-          staccato,
-        }),
-      );
+      // Two bars of their own rhythm
+      return Array.from({ length: 2 * BAR }, (_, pulse) =>
+        strokeNotes(plane, chord, pulse).map((midi) =>
+          playNote(audio, part, midi, strings / 75 / Math.SQRT2, place, {
+            delay: wait + pulse * STEP,
+            staccato,
+          }),
+        ),
+      ).flat();
     }
+    const low = stringNoteOf(plane, chord);
     return [
       playNote(audio, part, low, strings / 75, place, { climb, delay: wait }),
     ];
@@ -740,13 +770,19 @@ export function playPart(
     ];
   }
   if (part === "lead") {
+    if (staccato) {
+      // Two bars of the solo, after it has become whole
+      return Array.from({ length: 2 * BAR }, (_, pulse) => {
+        const notes = soloNotes(plane, chord, pulse + 2 * BAR, pulse % BAR);
+        const delay = wait + pulse * STEP;
+        return (
+          notes &&
+          playNote(audio, part, notes[0], 1, place, { delay, staccato })
+        );
+      });
+    }
     return createPhrase(plane, chord).map(([midi, delay]) =>
-      playNote(audio, part, midi, 1, place, {
-        // In the Pulse mood the phrase is quicker
-        delay:
-          wait + (staccato ? Math.ceil((delay * 0.4) / STEP) * STEP : delay),
-        staccato,
-      }),
+      playNote(audio, part, midi, 1, place, { delay: wait + delay }),
     );
   }
   if (part === "marimba") {
@@ -757,12 +793,8 @@ export function playPart(
       return midi !== null && playNote(audio, part, midi, 1, place, { delay });
     }).filter((note) => note !== false);
   }
-  const notes: [number, number][] =
-    part === "kalimba"
-      ? createFigure(plane, chord)
-      : [[noteOf(plane, chord), 0]];
-  return notes.map(([midi, delay], index) => {
-    // The first note of a figure carries it, the rest trail off
+  return createMelody(plane, chord).map(([midi, delay], index) => {
+    // The first note of a melody carries it, the rest trail off
     const level = 1 - Math.min(index, 4) * 0.13;
     return playNote(audio, part, midi, level, place, {
       delay: wait + delay,
@@ -872,6 +904,7 @@ export function startMusicByAirplanes(
   /** Notes left in the lead phrase, as [MIDI note, audio time] */
   let phrase: [number, number][] = [];
   let nextPhrase = 0;
+  let phrases = 0;
   /** The pulse where the lead's marimba came in, in the Pulse mood */
   let leadFrom: number | null = null;
   /** The latest live planes, or null before the first answer and when it fails */
@@ -1100,12 +1133,9 @@ export function startMusicByAirplanes(
     if (!selected) return;
     if (!phrase.length && horizon >= nextPhrase) {
       const start = Math.max(now, nextPhrase);
-      // In the Pulse mood the phrase is quicker and lands on the pulse
-      const place = (at: number) =>
-        isPulse() ? Math.ceil((start + at * 0.4) / STEP) * STEP : start + at;
-      phrase = createPhrase(selected, chord()).map(([note, at]) => [
+      phrase = createPhrase(selected, chord(), phrases++).map(([note, at]) => [
         note,
-        place(at),
+        start + at,
       ]);
       const end = phrase[phrase.length - 1][1];
       nextPhrase = end + (random(4, 9) * settings.breath) / 100;
@@ -1115,26 +1145,25 @@ export function startMusicByAirplanes(
       const delay = Math.max(0, at - now);
       playNote(current, "lead", note, 1, placeOf(selected), {
         delay,
-        staccato: isPulse(),
       });
       selected.playedAt = performance.now();
     }
   };
 
-  /** The lead's marimba keeps the figure going under its phrases, above the jets */
-  const playLeadFigure = ({ audio, piece, chord, count, at }: Beat) => {
+  /** The solo in the Pulse mood lays a rhythm of its own over the others */
+  const playSolo = ({ audio, piece, chord, count, at }: Beat): void => {
     if (!selected) return;
-    leadFrom ??= count;
-    const pulse = (count - piece.from) % BAR;
-    const stage = leadStage(count - leadFrom);
-    const midi = figureNote({ ...selected, size: 0.35 }, chord, pulse, stage);
-    if (midi === null) return;
-    const place = placeOf(selected);
-    // In front wherever the plane is, like the lead itself
-    place.near = Math.max(place.near, LEAD_NEAR);
-    playNote(audio, "marimba", midi, 1.05 + 0.15 * Math.random(), place, {
-      at,
-    });
+    const place = (count - piece.from) % BAR;
+    // From the bar it came in on, so that the melody follows the bars
+    leadFrom ??= count - place;
+    const notes = soloNotes(selected, chord, count - leadFrom, place);
+    if (!notes) return;
+    // In front wherever the plane is
+    const from = placeOf(selected);
+    from.near = Math.max(from.near, LEAD_NEAR);
+    playNote(audio, "lead", notes[0], 1.25, from, { at, staccato: true });
+    playNote(audio, "marimba", notes[1], random(1.1, 1.15), from, { at });
+    selected.playedAt = performance.now();
   };
 
   /** Plays the Pulse mood up to the horizon, one pulse at a time */
@@ -1167,9 +1196,9 @@ export function startMusicByAirplanes(
       };
       playPulse(beat, planes);
       playSignal(beat);
-      playLeadFigure(beat);
+      playSolo(beat);
       for (const plane of planes) {
-        playLayer(beat, plane);
+        playLayer(beat, plane, planes);
         const played = count - (plane.layer?.from ?? Infinity);
         if (played >= 0 && played % (4 * BAR) === 0) {
           plane.playedAt = performance.now();
@@ -1209,8 +1238,8 @@ export function startMusicByAirplanes(
     const now = audio.context.currentTime;
     const lead = isPulse() ? PULSE_LEAD_TIME : 0;
     const ahead = document.hidden ? HIDDEN_LEAD_TIME : lead;
-    playLead(audio, now, now + ahead);
     if (isPulse()) playPiece(audio, now, now + ahead);
+    else playLead(audio, now, now + ahead);
     let entry = 0;
     for (const plane of planes) {
       if (!isPulse()) playLoop(audio, plane, now, ahead, () => entry++);
@@ -1488,7 +1517,7 @@ export function startMusicByAirplanes(
         : "Opening";
       const rhythm = isPulse()
         ? `${part}, ${layers} of ${planes.length} planes playing`
-        : `${NOTES[noteOf(plane, chord()) % 12]} every ${Math.round(loopOf(plane))} seconds`;
+        : `Melody from ${NOTES[noteOf(plane, chord()) % 12]} every ${Math.round(loopOf(plane))} seconds`;
       details.textContent =
         `${route}${INSTRUMENT_NAMES[isPulse() ? "marimba" : instrumentOf(plane)]}${manner}. ` +
         `${rhythm}, ` +
@@ -1507,6 +1536,7 @@ export function startMusicByAirplanes(
   const select = (plane: Plane | null): void => {
     selected = plane;
     phrase = [];
+    phrases = 0;
     nextPhrase = 0;
     leadFrom = null;
     lastDraw = -Infinity;

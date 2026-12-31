@@ -48,8 +48,8 @@ const PLUCKED: Instrument[] = ["kalimba", "piano", "marimba"];
 /** Seconds between notes while repeating */
 const PAUSES: Record<Instrument, number> = {
   kalimba: 2.5,
-  piano: 4,
-  voice: 8,
+  piano: 6,
+  voice: 10,
   marimba: 12 * STEP,
   strings: 14,
   lead: 11,
