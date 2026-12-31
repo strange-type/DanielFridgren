@@ -64,6 +64,21 @@ const SOLO_LINES = [
     [3, 4, 5, 6, 8],
   ],
 ];
+/**
+ * The rhythm of the strings, which falls in the rests of the whole figure:
+ *
+ *     . . x . x . . x . x . x
+ */
+const STROKES = [2, 4, 7, 9, 11];
+/** Their melody over two bars, as steps in the chord, when the plane climbs */
+const STRING_LINES = [
+  [0, 2, 1, 3, 4],
+  [1, 3, 2, 4, 6],
+];
+/** The seven notes that all the chords are made of, and two ways to harmonise */
+const SCALE = [11, 1, 2, 4, 6, 8, 9];
+const THIRD = [3, 4];
+const FIFTH = [7, 5];
 /** Pulses between two voices in the canon */
 const CANON = 3;
 
@@ -226,6 +241,34 @@ export function figureNote(
   return register + [...chord].sort((a, b) => a - b)[note[1]];
 }
 
+/** The note a third or a fifth above or below another, whichever kind is in the scale */
+const harmonise = (midi: number, interval: number[], direction: 1 | -1) =>
+  midi +
+  direction *
+    interval.find((size) => SCALE.includes((midi + direction * size) % 12))!;
+
+/**
+ * The MIDI notes of the strings in their own rhythm, on a pulse counted from the
+ * start of a section: a melody in fifths, or fourths where the scale has none. They have a rhythm of their own, in canon like the figure, and
+ * the melody goes up when the plane climbs and down when it descends.
+ */
+export function strokeNotes(
+  plane: Plane,
+  chord: number[],
+  pulse: number,
+): number[] {
+  const at = pulse + BAR - placeInFigure(plane);
+  const index = STROKES.indexOf(at % BAR);
+  if (index < 0) return [];
+  const line = STRING_LINES[Math.floor(at / BAR) % 2];
+  const step = line[plane.climb < 0 ? line.length - 1 - index : index];
+  const low = plane.size < 0.5 ? 60 : 48;
+  const scale = [low, low + 12]
+    .flatMap((octave) => chord.map((tone) => octave + tone))
+    .sort((a, b) => a - b);
+  return [scale[step], harmonise(scale[step], FIFTH, 1)];
+}
+
 /**
  * How the twelve pulses are grouped under the figure, which does not change: four
  * groups of three for eight bars, then three groups of four.
@@ -233,18 +276,55 @@ export function figureNote(
 export const groupAt = ({ from }: Piece, count: number): number =>
   Math.floor((count - from) / BAR / 8) % 2 ? 4 : 3;
 
+/** Which breath a plane is on, how far into it in pulses, and how long it sounds */
+function breathAt(plane: Plane, { section, from }: Piece, count: number) {
+  const together = section === 0;
+  // Silent while the player draws a new breath
+  const inhale = together ? 2 : 8;
+  const sounding = together
+    ? BREATH_BARS * BAR - inhale
+    : 24 + ((plane.id * 7) % 13);
+  const length = sounding + inhale;
+  const turn = Math.floor((count - from) / length);
+  return { turn, at: ((count - from) % length) + 1, sounding };
+}
+
+/**
+ * The MIDI notes of the strings on a pulse of the piece. Every other breath they
+ * play their own rhythm. In between they join the figure of another plane, by turns
+ * a third and a fifth below it, and add its notes until they play all of it.
+ */
+export function stringNotes(
+  plane: Plane,
+  planes: Plane[],
+  piece: Piece,
+  chord: number[],
+  count: number,
+): number[] {
+  const pulse = count - piece.from;
+  const { turn, at } = breathAt(plane, piece, count);
+  // The jet that came in last, since its figure is the newest to the ear
+  const [partner] = planes
+    .filter(
+      (one) => one !== plane && one.size >= 0.1 && stageOf(one, count) > 1,
+    )
+    .sort((a, b) => b.layer!.rank - a.layer!.rank);
+  if (turn % 2 === 0 || !partner || piece.section === 0) {
+    return strokeNotes(plane, chord, pulse);
+  }
+  const reached = Math.min(stageOf(partner, count), 2 + Math.floor(at / 8));
+  const note = figureNote(partner, chord, pulse % BAR, reached);
+  if (note === null) return [];
+  return [harmonise(note, turn % 4 === 1 ? THIRD : FIFTH, -1)];
+}
+
 /**
  * How loud a repeated note is within a breath, from 0 to 1. Every plane breathes in
  * a time of its own, but together in the opening. The peak comes late in a climb
  * and early in a descent.
  */
 export function breathOf(plane: Plane, piece: Piece, count: number): number {
-  const together = piece.section === 0;
-  const length = together ? BREATH_BARS * BAR : 24 + ((plane.id * 7) % 13);
-  // Silent while the player draws a new breath
-  const inhale = together ? 2 : 8;
-  const at = ((count - piece.from) % (length + (together ? 0 : inhale))) + 1;
-  const sounding = together ? length - inhale : length;
+  const { at, sounding } = breathAt(plane, piece, count);
   if (at > sounding) return 0;
   const peak = sounding * (0.5 + 0.2 * plane.climb);
   const rise = at <= peak ? at / peak : (sounding + 1 - at) / (sounding - peak);

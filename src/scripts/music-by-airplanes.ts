@@ -12,6 +12,8 @@ import {
   stageOf,
   soloNotes,
   startSection,
+  stringNotes,
+  strokeNotes,
   type Layer,
   type Piece,
 } from "./airplanes-pulse";
@@ -635,6 +637,7 @@ function playPulse(
 function playLayer(
   { audio, piece, chord, count, at, strings }: Beat,
   plane: Plane,
+  planes: Plane[],
 ): void {
   const stage = stageOf(plane, count);
   if (!plane.layer || !stage) return;
@@ -656,12 +659,17 @@ function playLayer(
 
   // Light planes only breathe in the opening, where nobody plays the figure
   const breathes = opening || (!isLight(plane) && bar >= BREATHS_AFTER);
-  if (breathes && own % 2 === 0) {
+  const stringed = hasStrings(plane);
+  if (breathes && (stringed || own % 2 === 0)) {
     const volume = 1.4 * fade * breathOf(plane, piece, count);
-    if (volume > 0.02 && hasStrings(plane)) {
-      const midi = stringNoteOf(plane, chord) + 12;
-      const level = (volume * strings) / 75;
-      if (level) playNote(audio, "strings", midi, level, place, short);
+    if (volume > 0.02 && stringed) {
+      const notes = stringNotes(plane, planes, piece, chord, count);
+      const level = (volume * strings) / 75 / Math.sqrt(notes.length || 1);
+      if (level) {
+        for (const midi of notes) {
+          playNote(audio, "strings", midi, level, place, short);
+        }
+      }
     } else if (volume > 0.02) {
       const register = isLight(plane) ? 72 : 60;
       const midi = register + chord[plane.layer.rank % chord.length];
@@ -716,15 +724,18 @@ export function playPart(
   const place = placeOf(plane);
   const { size, climb } = plane;
   if (part === "strings") {
-    const low = stringNoteOf(plane, chord);
     if (staccato) {
-      return Array.from({ length: BAR / 2 }, (_, index) =>
-        playNote(audio, part, low + 12, strings / 75, place, {
-          delay: wait + index * 2 * STEP,
-          staccato,
-        }),
-      );
+      // Two bars of their own rhythm
+      return Array.from({ length: 2 * BAR }, (_, pulse) =>
+        strokeNotes(plane, chord, pulse).map((midi) =>
+          playNote(audio, part, midi, strings / 75 / Math.SQRT2, place, {
+            delay: wait + pulse * STEP,
+            staccato,
+          }),
+        ),
+      ).flat();
     }
+    const low = stringNoteOf(plane, chord);
     return [
       playNote(audio, part, low, strings / 75, place, { climb, delay: wait }),
     ];
@@ -1171,7 +1182,7 @@ export function startMusicByAirplanes(
       playSignal(beat);
       playSolo(beat);
       for (const plane of planes) {
-        playLayer(beat, plane);
+        playLayer(beat, plane, planes);
         const played = count - (plane.layer?.from ?? Infinity);
         if (played >= 0 && played % (4 * BAR) === 0) {
           plane.playedAt = performance.now();
