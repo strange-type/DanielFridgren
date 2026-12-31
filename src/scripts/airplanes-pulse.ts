@@ -24,8 +24,6 @@ const FULL_BARS = 8;
 const PATIENCE_BARS = 24;
 /** The shortest a section with few planes can be before the signal */
 const SHORTEST_BARS = 24;
-/** The bars in which the lead's figure grows, stays whole and thins out again */
-const LEAD_BARS = 24;
 
 /**
  * The figure, built up by putting notes in place of rests. Each stage adds notes,
@@ -47,6 +45,23 @@ const STAGES: [place: number, step: number][][] = [
     [1, 4],
     [6, 0],
     [10, 3],
+  ],
+];
+/**
+ * The solo's own rhythm, two long steps and three short ones across the bar:
+ *
+ *     x . . x . . x . x . x .
+ */
+const SOLO = [0, 3, 6, 8, 10];
+/** Its melody over two bars, as steps in the chord: in level flight, and climbing */
+const SOLO_LINES = [
+  [
+    [4, 5, 7, 6, 4],
+    [4, 5, 8, 6, 5],
+  ],
+  [
+    [2, 3, 4, 5, 6],
+    [3, 4, 5, 6, 8],
   ],
 ];
 /** Pulses between two voices in the canon */
@@ -168,11 +183,31 @@ export function fadeOf({ layer, climb }: Plane, count: number): number {
   return clamp(Math.min((count - layer.from + 1) / BAR, out));
 }
 
-/** The stage of the lead's figure, a number of pulses after the lead was chosen */
-export function leadStage(pulses: number): number {
-  const bar = Math.floor(pulses / BAR) % LEAD_BARS;
-  const step = Math.min(bar, LEAD_BARS - 1 - bar);
-  return Math.min(STAGES.length, 1 + Math.floor(step / STAGE_BARS));
+/**
+ * The solo's rhythm on a pulse: a pattern of its own that stays the same while it
+ * slides one pulse ahead at a time, until it has gone round the whole bar. Pulses
+ * are counted from when the solo began, and place is where in the bar it is. The
+ * faster the plane, the sooner it slides. Returns the melody note and the one that
+ * goes with it below, or null for a rest.
+ */
+export function soloNotes(
+  plane: Plane,
+  chord: number[],
+  pulses: number,
+  place: number,
+): [upper: number, lower: number] | null {
+  const bar = Math.floor(pulses / BAR);
+  const pace = clamp((plane.speed - 150) / 780);
+  const slid = Math.floor(bar / Math.round(6 - 4 * pace));
+  const index = SOLO.indexOf((place + slid) % BAR);
+  // The rhythm is stated in part before it is whole
+  if (index < 0 || (bar < 2 && index > 2)) return null;
+  const line = SOLO_LINES[plane.climb ? 1 : 0][bar % 2];
+  const step = line[plane.climb < 0 ? line.length - 1 - index : index];
+  const scale = [72, 84]
+    .flatMap((octave) => chord.map((tone) => octave + tone))
+    .sort((a, b) => a - b);
+  return [scale[step], scale[step - 2]];
 }
 
 /** The MIDI note a plane plays on a pulse in the bar, or null for a rest */
