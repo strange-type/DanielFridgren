@@ -1,0 +1,69 @@
+name: Weekly check
+
+on:
+  # Mondays 06:17 UTC
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+  # Tests changes to this file, including Dependabot updates of the actions
+  pull_request:
+    paths:
+      - .github/workflows/weekly.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    name: Site check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Known vulnerabilities
+        run: pnpm audit
+
+      - name: Type check
+        if: ${{ !cancelled() }}
+        run: pnpm check
+
+      - name: Build
+        id: build
+        if: ${{ !cancelled() }}
+        run: pnpm astro build
+
+      # Own URLs are checked against the build. 403, 429 and 999 mean that a site
+      # turns bots away, not that the page is gone.
+      - name: Links
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --no-progress
+            --root-dir ${{ github.workspace }}/dist
+            --index-files index.html
+            --remap "https://fridgren.se file://${{ github.workspace }}/dist"
+            --accept 200..=299,403,429,999
+            --max-retries 3
+            --timeout 30
+            "dist/**/*.html"
+          fail: true
+          jobSummary: true
