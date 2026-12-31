@@ -163,11 +163,19 @@ jobs:
             echo "::error::The secret UMAMI_DB_READONLY_URL is missing."
             exit 1
           fi
+          # Accept the string as Neon shows it, with or without "psql '...'".
+          DATABASE_URL=$(sed -E "s/^[[:space:]]*(psql[[:space:]]+)?['\"]?//; s/['\"]?[[:space:]]*$//" <<<"$DATABASE_URL")
+          case "$DATABASE_URL" in
+            postgres://*@*.neon.tech/*|postgresql://*@*.neon.tech/*) ;;
+            *)
+              echo "::error::UMAMI_DB_READONLY_URL should look like postgresql://umami_check:PASSWORD@HOST.neon.tech/umami?sslmode=require"
+              exit 1 ;;
+          esac
           # The role must only be able to read, never be a Neon superuser.
           super=$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -tAc \
             "select exists (select 1 from pg_roles where rolname = 'neon_superuser')
                and pg_has_role(current_user, 'neon_superuser', 'member')" 2>psql.err) || {
-            reason=$(head -n 1 psql.err | sed -E 's/[A-Za-z0-9.-]+\.neon\.tech/<host>/g; s/"[^"]*"/<name>/g')
+            reason=$(head -n 1 psql.err | sed -E 's/"[^"]*"/<name>/g; s/\([0-9a-f.:]+\)/(<ip>)/g')
             echo "::error::Could not connect to the Umami database: $reason"
             exit 1
           }
