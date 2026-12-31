@@ -4,7 +4,7 @@ import type { Plane } from "./music-by-airplanes";
 /**
  * The Pulse mood, after Steve Reich's Music for 18 Musicians. An opening goes
  * through all the chords, two breaths on each. Then every chord gets a section of
- * its own, where the planes come in one at a time with the same figure, in canon,
+ * its own, where the planes come in one at a time with the same rhythm, in canon,
  * and leave in the opposite order. A plane that comes close gives the signal to
  * move on. Time is counted in pulses from the start of the audio.
  */
@@ -27,54 +27,27 @@ const SHORTEST_BARS = 24;
 
 /**
  * The figure, built up by putting notes in place of rests. Each stage adds notes,
- * as the place in the bar and the step in the chord from low to high:
+ * as places in the bar. The rhythm is the same for all, the melody is the plane's own:
  *
  *     . . . x . . . . . . . .
  *     . . . x . . . . x . . .
  *     x . . x . x . . x . . .
  *     x x . x . x x . x . x .
  */
-const STAGES: [place: number, step: number][][] = [
-  [[3, 4]],
-  [[8, 2]],
-  [
-    [0, 3],
-    [5, 1],
-  ],
-  [
-    [1, 4],
-    [6, 0],
-    [10, 3],
-  ],
-];
+const STAGES = [[3], [8], [0, 5], [1, 6, 10]];
+const FIGURE = STAGES.flat().sort((a, b) => a - b);
 /**
  * The solo's own rhythm, two long steps and three short ones across the bar:
  *
  *     x . . x . . x . x . x .
  */
 const SOLO = [0, 3, 6, 8, 10];
-/** Its melody over two bars, as steps in the chord: in level flight, and climbing */
-const SOLO_LINES = [
-  [
-    [4, 5, 7, 6, 4],
-    [4, 5, 8, 6, 5],
-  ],
-  [
-    [2, 3, 4, 5, 6],
-    [3, 4, 5, 6, 8],
-  ],
-];
 /**
  * The rhythm of the strings, which falls in the rests of the whole figure:
  *
  *     . . x . x . . x . x . x
  */
 const STROKES = [2, 4, 7, 9, 11];
-/** Their melody over two bars, as steps in the chord, when the plane climbs */
-const STRING_LINES = [
-  [0, 2, 1, 3, 4],
-  [1, 3, 2, 4, 6],
-];
 /** The seven notes that all the chords are made of, and two ways to harmonise */
 const SCALE = [11, 1, 2, 4, 6, 8, 9];
 const THIRD = [3, 4];
@@ -198,6 +171,48 @@ export function fadeOf({ layer, climb }: Plane, count: number): number {
   return clamp(Math.min((count - layer.from + 1) / BAR, out));
 }
 
+/** The notes of a chord over two octaves, from low to high */
+const stepsFrom = (low: number, chord: number[]): number[] =>
+  [low, low + 12]
+    .flatMap((octave) => chord.map((tone) => octave + tone))
+    .sort((a, b) => a - b);
+
+/**
+ * A plane's own melody, as steps in the chord between a lowest and a highest. The
+ * call sign decides it, so a flight keeps its melody and hardly shares it with any
+ * other. It moves one or two steps at a time, mostly up in a climb and down in a
+ * descent.
+ */
+function melodyOf(
+  plane: Plane,
+  part: string,
+  length: number,
+  low: number,
+  high: number,
+  climb = 0,
+): number[] {
+  // A hash of the name (FNV-1a), then a small generator of numbers from it
+  let state = 2166136261;
+  for (const letter of `${part} ${plane.name || plane.id}`) {
+    state = Math.imul(state ^ letter.charCodeAt(0), 16777619);
+  }
+  const next = (choices: number): number => {
+    state = Math.imul(state ^ (state >>> 15), 2246822519) + 1831565813;
+    return ((state ^ (state >>> 13)) >>> 0) % choices;
+  };
+  const moves = climb ? [climb, climb, 2 * climb, -climb] : [1, -1, 2, -2];
+  let step = low + next(high - low + 1);
+  if (climb) step = climb > 0 ? low + next(3) : high - next(3);
+  return Array.from({ length }, () => {
+    const now = step;
+    const move = moves[next(moves.length)];
+    // Turns back at the ends, so that no note is played twice in a row
+    const inside = step + move >= low && step + move <= high;
+    step += inside ? move : -move;
+    return now;
+  });
+}
+
 /**
  * The solo's rhythm on a pulse: a pattern of its own that stays the same while it
  * slides one pulse ahead at a time, until it has gone round the whole bar. Pulses
@@ -217,11 +232,10 @@ export function soloNotes(
   const index = SOLO.indexOf((place + slid) % BAR);
   // The rhythm is stated in part before it is whole
   if (index < 0 || (bar < 2 && index > 2)) return null;
-  const line = SOLO_LINES[plane.climb ? 1 : 0][bar % 2];
-  const step = line[plane.climb < 0 ? line.length - 1 - index : index];
-  const scale = [72, 84]
-    .flatMap((octave) => chord.map((tone) => octave + tone))
-    .sort((a, b) => a - b);
+  // Two bars long
+  const line = melodyOf(plane, "solo", 2 * SOLO.length, 2, 8, plane.climb);
+  const step = line[(bar % 2) * SOLO.length + index];
+  const scale = stepsFrom(72, chord);
   return [scale[step], scale[step - 2]];
 }
 
@@ -233,12 +247,12 @@ export function figureNote(
   stage = STAGES.length,
 ): number | null {
   const place = (pulse - placeInFigure(plane) + BAR) % BAR;
-  const note = STAGES.slice(0, stage)
-    .flat()
-    .find(([at]) => at === place);
-  if (!note) return null;
+  if (!STAGES.slice(0, stage).flat().includes(place)) return null;
+  const step = melodyOf(plane, "figure", FIGURE.length, 0, 5)[
+    FIGURE.indexOf(place)
+  ];
   const register = plane.size < 0.1 ? 84 : plane.size < 0.5 ? 72 : 60;
-  return register + [...chord].sort((a, b) => a - b)[note[1]];
+  return stepsFrom(register, chord)[step];
 }
 
 /** The note a third or a fifth above or below another, whichever kind is in the scale */
@@ -249,8 +263,9 @@ const harmonise = (midi: number, interval: number[], direction: 1 | -1) =>
 
 /**
  * The MIDI notes of the strings in their own rhythm, on a pulse counted from the
- * start of a section: a melody in fifths, or fourths where the scale has none. They have a rhythm of their own, in canon like the figure, and
- * the melody goes up when the plane climbs and down when it descends.
+ * start of a section: a melody in fifths, or fourths where the scale has none. It
+ * is in canon like the figure, and mostly goes up when the plane climbs and down
+ * when it descends.
  */
 export function strokeNotes(
   plane: Plane,
@@ -260,13 +275,17 @@ export function strokeNotes(
   const at = pulse + BAR - placeInFigure(plane);
   const index = STROKES.indexOf(at % BAR);
   if (index < 0) return [];
-  const line = STRING_LINES[Math.floor(at / BAR) % 2];
-  const step = line[plane.climb < 0 ? line.length - 1 - index : index];
-  const low = plane.size < 0.5 ? 60 : 48;
-  const scale = [low, low + 12]
-    .flatMap((octave) => chord.map((tone) => octave + tone))
-    .sort((a, b) => a - b);
-  return [scale[step], harmonise(scale[step], FIFTH, 1)];
+  const line = melodyOf(
+    plane,
+    "strings",
+    2 * STROKES.length,
+    0,
+    6,
+    plane.climb,
+  );
+  const step = line[(Math.floor(at / BAR) % 2) * STROKES.length + index];
+  const midi = stepsFrom(plane.size < 0.5 ? 60 : 48, chord)[step];
+  return [midi, harmonise(midi, FIFTH, 1)];
 }
 
 /**
