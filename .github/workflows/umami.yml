@@ -163,6 +163,17 @@ jobs:
             echo "::error::The secret UMAMI_DB_READONLY_URL is missing."
             exit 1
           fi
+          # The role must only be able to read, never be a Neon superuser.
+          super=$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -tAc \
+            "select exists (select 1 from pg_roles where rolname = 'neon_superuser')
+               and pg_has_role(current_user, 'neon_superuser', 'member')" 2>/dev/null) || {
+            echo "::error::Could not connect to the Umami database."
+            exit 1
+          }
+          if [ "$super" != "f" ]; then
+            echo "::error::The database role in UMAMI_DB_READONLY_URL is a member of neon_superuser. Use a role created with SQL that can only read website_event."
+            exit 1
+          fi
           recent=$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -tAc \
             "select exists (select 1 from website_event
                where website_id = '$UMAMI_WEBSITE_ID'
