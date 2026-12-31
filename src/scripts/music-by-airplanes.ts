@@ -357,7 +357,7 @@ function createFigure(plane: Plane, chord: number[]): [number, number][] {
       scale[clamp(start + step, 0, scale.length - 1)],
       time,
     ];
-    time += random(0.15, 0.24);
+    time += random(0.18, 0.21);
     return note;
   });
 }
@@ -425,8 +425,8 @@ function createPhrase(plane: Plane, chord: number[]): [number, number][] {
 /** Seconds between a plane's notes. The id keeps two loops from being equally long. */
 function loopLength(plane: Plane, breath: number): number {
   const pace = clamp((plane.speed - 150) / 780);
-  const own = ((plane.id * 0.618) % 1) * 8;
-  return ((13 + (1 - pace) * 14 + own) * breath) / 100;
+  const own = ((plane.id * 0.618) % 1) * 2;
+  return ((13 + (1 - pace) * 20 + own) * breath) / 100;
 }
 
 /** Moves a plane along its route for a number of simulated seconds */
@@ -569,7 +569,7 @@ const readReport = (report: Report) => ({
 
 /** A plane's own notes are heard from where it is on the map */
 export const placeOf = (plane: Plane): Place => ({
-  pan: clamp(plane.x / RANGE, -0.85, 0.85),
+  pan: clamp(plane.x / RANGE, -1, 1),
   near: closeness(plane),
   air: clamp(plane.altitude / 11000),
   presence: edge(plane),
@@ -649,7 +649,7 @@ function playLayer(
     const pulse = (count - piece.from) % BAR;
     const midi = figureNote(plane, chord, pulse, stage);
     if (midi !== null) {
-      const volume = 1.25 * fade * (0.85 + 0.15 * Math.random());
+      const volume = 1.25 * fade * random(0.9, 0.95);
       playNote(audio, "marimba", midi, volume, place, { at });
     }
   }
@@ -1132,7 +1132,7 @@ export function startMusicByAirplanes(
     const place = placeOf(selected);
     // In front wherever the plane is, like the lead itself
     place.near = Math.max(place.near, LEAD_NEAR);
-    playNote(audio, "marimba", midi, 1.05 + 0.15 * Math.random(), place, {
+    playNote(audio, "marimba", midi, random(1.1, 1.15), place, {
       at,
     });
   };
